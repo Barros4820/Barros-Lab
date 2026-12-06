@@ -10,12 +10,13 @@ from zoneinfo import ZoneInfo
 import requests
 from nba_api.stats.endpoints import (leaguegamelog, leaguedashplayershotlocations,
     leaguedashteamshotlocations, leaguedashplayerptshot, leaguedashoppptshot, playerindex, scheduleleaguev2,
-    synergyplaytypes, leaguedashteamstats)
+    synergyplaytypes, leaguedashteamstats, leaguedashptstats)
 from nba_api.stats.library.http import NBAStatsHTTP
 from nba_api.stats.static import teams as static_teams
 
 ET = ZoneInfo("America/New_York")
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stats.json")
+PA_CACHE = os.path.join(os.path.dirname(__file__), "..", "data", "potast.json")
 ZONES = ["Restricted Area", "In The Paint (Non-RA)", "Mid-Range", "Left Corner 3", "Right Corner 3", "Above the Break 3"]
 SHOTS = ["Catch and Shoot", "Less Than 10 ft", "Pullups"]
 PLAYTYPES = ["Spotup", "Transition", "Cut", "PRBallHandler", "PRRollman", "Isolation", "Postup", "Handoff", "OffScreen", "OffRebound"]
@@ -294,6 +295,43 @@ def main():
     for i in range(len(SHOTS)):
         for a, rk in rank_asc({a: v[i] for a, v in tshot.items()}).items():
             shot_rank[a][i] = rk
+
+    print("Assistências potenciais (por dia, com cache)…")
+    try:
+        with open(PA_CACHE) as f:
+            pa_cache = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        pa_cache = {}
+    recent = (now.astimezone(ET) - timedelta(days=2)).date().isoformat()
+    for d in sorted({g["date"] for gs in team_games.values() for g in gs.values()}):
+        if d in pa_cache and d < recent:
+            continue
+        y, m, dd = d.split("-")
+        try:
+            got = {}
+            for r in rows(call(leaguedashptstats.LeagueDashPtStats, season=season, pt_measure_type="Passing",
+                               player_or_team="Player", per_mode_simple="Totals",
+                               date_from_nullable=f"{m}/{dd}/{y}", date_to_nullable=f"{m}/{dd}/{y}")):
+                v = r.get("POTENTIAL_AST", r.get("POT_AST"))
+                if r.get("PLAYER_ID") is not None and v is not None:
+                    got[str(r["PLAYER_ID"])] = v
+            pa_cache[d] = got
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            print(f"  Aviso: assistências potenciais de {d} indisponíveis: {e}", file=sys.stderr)
+    with open(PA_CACHE, "w") as f:
+        json.dump(pa_cache, f, separators=(",", ":"))
+    for pl in players.values():
+        for gid, row in pl["rows"].items():
+            tg = team_games.get(pl["team"], {}).get(gid)
+            d = tg["date"] if tg else None
+            if d is None:
+                for gs in team_games.values():
+                    if gid in gs:
+                        d = gs[gid]["date"]
+                        break
+            v = pa_cache.get(d, {}).get(str(pl["id"]))
+            if v is not None:
+                row["pa"] = v
 
     # ---- montar o ficheiro só com as equipas que jogam hoje ----
     teams_out = {}

@@ -84,7 +84,7 @@ def run():
     for line in r.stderr.splitlines():
         if "Aviso" in line:
             log(line.strip()[:300])
-    git("add", "data/stats.json")
+    git("add", "data/stats.json", "data/potast.json")
     if git("diff", "--cached", "--quiet").returncode == 0:
         log("Sem alterações.")
         return

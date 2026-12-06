@@ -115,6 +115,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 #chart .ovl{fill:none;stroke:#4a7dff;stroke-width:2.2}#chart .ovd{fill:#4a7dff}
 #chart .ovax{fill:#4a7dff;font:500 12px Barlow,sans-serif}
 #chart .hz{fill:transparent;cursor:pointer}
+.tip{position:absolute;z-index:5;width:230px;background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;overflow:hidden;pointer-events:none}
+.tip .th{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 12px;font-weight:700;border-bottom:1px solid var(--bd)}
+.tip .badge{font-size:12px;padding:2px 7px;border-radius:6px;color:#fff;white-space:nowrap}
+.tip .rw{display:flex;justify-content:space-between;padding:5px 12px}.tip .rw span{color:var(--mut)}.tip .rw b{font-weight:600}
+.tip .hl{background:color-mix(in srgb,#4a7dff 22%,transparent)}
+.tip .dn{border-top:1px solid var(--bd);padding:7px 12px;font-size:13px;color:var(--mut)}.tip .dn div{display:flex;justify-content:space-between;color:var(--ink)}
+@media(hover:hover) and (pointer:fine){#detail{display:none}}
 #chart .empty{fill:var(--mut);font:500 15px Barlow,sans-serif}
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
@@ -132,7 +139,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   </div>
   <div class="lbl">Colegas — toque para alternar: todos → com → sem</div>
   <div class="mates" id="mates"></div>
-  <div class="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg></div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg><div class="tip" id="tip" hidden></div></div>
   <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span id="ovleg"></span></div>
   <div class="det" id="detail"></div>
 </section>
@@ -256,7 +263,7 @@ const TEAMS={
 };
 const GAMES=[{a:'SAS',h:'DAL',t:'02:30'},{a:'LAL',h:'DEN',t:'03:00'}];
 const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast]];
-const OV=[['none','Nenhuma'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas']];
+const OV=[['none','Nenhuma'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais']];
 const ZN=[['ra','Restricted area'],['pnt','Garrafão (fora da RA)'],['mid','Meia-distância'],['lc','Canto esquerdo'],['rc','Canto direito'],['atb','Triplo acima do arco']];
 const ZPOS={ra:[250,58],pnt:[250,145],mid:[250,250],lc:[70,72],rc:[430,72],atb:[250,385]};
 const ZBASE={G:[22,10,12,6,6,44],F:[30,12,12,8,8,30],C:[52,20,10,3,3,12]};
@@ -384,7 +391,7 @@ function renderHead(){
    <div class="kpi"><span>Média</span><b class="num">${avg.toFixed(1)}</b><small class="${avg>L?'good':'bad'}">${avg-L>=0?'+':''}${(avg-L).toFixed(1)}</small></div>
    <div class="kpi"><span>Mediana</span><b class="num">${fmt(median(vals))}</b></div>
    <div class="kpi"><span>Minutos</span><b class="num">${mins.toFixed(1)}</b></div>
-   <div class="kpi"><span>Jogos</span><b class="num">${vals.length}</b></div>
+   <div class="kpi"><span>Jogos</span><b class="num">${vals.length}</b></div>${S.mk==='ast'&&gl.some(G=>G.rows[p.id].pa!=null)?(()=>{const v=gl.map(G=>G.rows[p.id].pa).filter(x=>x!=null);return `<div class="kpi"><span>Assist. potenciais</span><b class="num">${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}</b></div>`})():''}
   </div>
   <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(D.shot[0].r)}</span></div>`;
 }
@@ -415,15 +422,28 @@ function draw(){
   });
   o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><rect x="${pl+2}" y="${y(L)-10}" width="38" height="20" rx="4" class="lnp"/><text x="${pl+21}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text>`;
   if(hasOv){
-    const ov=gl.map(G=>G.rows[p.id][S.ov]),t2=Math.max(...ov,1)*1.15,y2=v=>pt+ih-v/t2*ih;
-    const pts=ov.map((v,i)=>`${pl+slot*i+slot/2},${y2(v)}`);
+    const ov=gl.map(G=>G.rows[p.id][S.ov]),t2=Math.max(...ov.filter(v=>v!=null),1)*1.15,y2=v=>pt+ih-v/t2*ih;
+    const pts=ov.map((v,i)=>v==null?null:`${pl+slot*i+slot/2},${y2(v)}`).filter(Boolean);
     o+=`<polyline points="${pts.join(' ')}" class="ovl"/>`+pts.map(q=>{const [a,b]=q.split(',');return `<circle cx="${a}" cy="${b}" r="3" class="ovd"/>`}).join('');
     for(const f of [0,.5,1]){const v=t2/1.15*f;o+=`<text x="${W-pr+5}" y="${y2(v)+4}" class="ovax">${Math.round(v)}</text>`}
   }
-  gl.forEach((G,i)=>{o+=`<rect x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"><title>${G.date.getDate()} ${MES[G.date.getMonth()]}: ${vals[i]}</title></rect>`});
+  gl.forEach((G,i)=>{o+=`<rect x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"></rect>`});
   s.innerHTML=o;
   const ovn=OV.find(x=>x[0]===S.ov);
   $('#ovleg').innerHTML=hasOv?`<i style="background:#4a7dff"></i>${esc(ovn[1])} (eixo direito)`:'';
+}
+function gameTip(G){
+  const p=player(),r=G.rows[p.id],m=mkd(),T=TEAMS[p.team],ln=(G.ln[p.id]||{})[S.mk];
+  const out=[...G.out].map(id=>T.p.find(x=>x.id===id)).filter(Boolean);
+  const pc=(a,b)=>b?` (${Math.round(a/b*100)}%)`:'';
+  const rw=(k,v,hl)=>`<div class="rw${hl?' hl':''}"><span>${k}</span><b>${v}</b></div>`;
+  const avg=x=>{const rs=LOG[p.team].map(g=>g.rows[x.id]).filter(Boolean);return rs.length?rs.reduce((s,y)=>s+y.pts,0)/rs.length:0};
+  return `<div class="th">${G.date.getDate()} ${MES[G.date.getMonth()]} · ${G.home?'vs':'@'} ${esc(G.opp)}<span class="badge" style="background:${G.margin>0?'var(--hit)':'var(--miss)'}">${G.margin>0?'Vitória':'Derrota'} por ${Math.abs(G.margin)}</span></div>
+  ${ln?rw('Linha FanDuel',`${fmt(ln.o)} → ${fmt(ln.c)}`):''}
+  ${rw('Minutos',`${r.min}'`,S.ov==='min')}${rw(esc(m[1]),m[2](r))}${S.mk!=='pts'?rw('Pontos',r.pts):''}
+  ${rw('LL',`${r.ftm}/${r.fta}${pc(r.ftm,r.fta)}`)}${rw('FG',`${r.fgm}/${r.fga}${pc(r.fgm,r.fga)}`)}${rw('3PT',`${r.tpm}/${r.tpa}${pc(r.tpm,r.tpa)}`)}
+  ${S.mk!=='ast'?rw('Assistências',r.ast):''}${r.pa!=null?rw('Assist. potenciais',r.pa,S.ov==='pa'):''}${S.mk!=='reb'?rw('Ressaltos',r.reb):''}${rw('Faltas',r.pf)}${rw('Usage',r.usg+'%',S.ov==='usg')}
+  <div class="dn">Não jogaram (média pts)${out.length?out.map(x=>`<div><span>${esc(x.name)}</span><b>${avg(x).toFixed(1)}</b></div>`).join(''):'<div>plantel completo</div>'}</div>`;
 }
 function renderDetail(){
   const p=player(),G=LOG[p.team].find(g=>g.n===S.sel&&g.rows[p.id]);
@@ -432,7 +452,7 @@ function renderDetail(){
   const out=[...G.out].map(id=>T.p.find(x=>x.id===id)).filter(Boolean);
   const res=G.margin>0?`Vitória por ${G.margin}`:`Derrota por ${-G.margin}`;
   $('#detail').innerHTML=`<h3>${G.date.getDate()} ${MES[G.date.getMonth()]} · ${G.home?'vs':'@'} ${esc(G.opp)} · <span class="${G.margin>0?'good':'bad'}">${res}</span></h3>
-  <div class="dg"><div><span>${esc(m[1])}</span><b>${m[2](r)}</b></div><div><span>Minutos</span><b>${r.min}</b></div><div><span>FG</span><b>${r.fgm}/${r.fga}</b></div><div><span>3PT</span><b>${r.tpm}/${r.tpa}</b></div><div><span>LL</span><b>${r.ftm}/${r.fta}</b></div><div><span>Usage</span><b>${r.usg}%</b></div><div><span>Faltas</span><b>${r.pf}</b></div>${ln?`<div><span>Linha FD</span><b>${fmt(ln.o)} → ${fmt(ln.c)}</b></div>`:''}</div>
+  <div class="dg"><div><span>${esc(m[1])}</span><b>${m[2](r)}</b></div><div><span>Minutos</span><b>${r.min}</b></div><div><span>FG</span><b>${r.fgm}/${r.fga}</b></div><div><span>3PT</span><b>${r.tpm}/${r.tpa}</b></div><div><span>LL</span><b>${r.ftm}/${r.fta}</b></div><div><span>Usage</span><b>${r.usg}%</b></div><div><span>Faltas</span><b>${r.pf}</b></div>${r.pa!=null?`<div><span>Assist. pot.</span><b>${r.pa}</b></div>`:''}${ln?`<div><span>Linha FD</span><b>${fmt(ln.o)} → ${fmt(ln.c)}</b></div>`:''}</div>
   <div class="dnp">Não jogaram: ${out.length?out.map(x=>{const rs=LOG[p.team].map(g=>g.rows[x.id]).filter(Boolean),a=rs.length?rs.reduce((s,y)=>s+y.pts,0)/rs.length:0;return `<b>${esc(x.name)}</b> (${a.toFixed(1)} pts)`}).join(', '):'plantel completo'}</div>`;
 }
 const C0=[251,233,204],C1=[226,110,24];
@@ -513,7 +533,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.tf!==undefined){S.tf=+b.dataset.tf;renderOpp();return}
   if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
   if(b.id==='simmore'){S.simAll=!S.simAll;renderSimilar();return}
-  if(b.dataset.mk){S.mk=b.dataset.mk;renderMarkets();upd();return}
+  if(b.dataset.mk){const was=S.mk;S.mk=b.dataset.mk;if(S.mk==='ast'&&was!=='ast'&&S.ov!=='pa'){S.ovPrev=S.ov;S.ov='pa'}else if(S.mk!=='ast'&&was==='ast'&&S.ov==='pa'){S.ov=S.ovPrev||'min'}renderMarkets();upd();return}
   if(b.closest('#ngames')){S.n=+b.dataset.n;renderMarkets();upd();return}
   if(b.dataset.m&&b.closest('#zmode')){S.zm=b.dataset.m;renderMarkets();renderZones();return}
   if(b.classList.contains('mate')){const id=b.dataset.m,c=S.mates[id];S.mates[id]=!c?'with':c==='with'?'without':'';if(!S.mates[id])delete S.mates[id];upd();return}
@@ -522,6 +542,12 @@ document.addEventListener('click',e=>{
   if(b.dataset.n!==undefined&&b.closest('#chart')){S.sel=+b.dataset.n;draw();renderDetail()}
 });
 $('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
+{const fig=$('#fig'),tip=$('#tip');
+ fig.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('.hz');if(!t){tip.hidden=true;return}
+   const p=player(),G=LOG[p.team].find(g=>g.n===+t.dataset.n&&g.rows[p.id]);if(!G){tip.hidden=true;return}
+   tip.innerHTML=gameTip(G);tip.hidden=false;const R=fig.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top,w=tip.offsetWidth,hh=tip.offsetHeight;
+   tip.style.left=Math.max(0,Math.min(R.width-w,x+(x+w+16>R.width?-w-16:16)))+'px';tip.style.top=Math.max(-20,Math.min(Math.max(-20,R.height-hh+60),y-hh/2))+'px'});
+ fig.addEventListener('mouseleave',()=>{tip.hidden=true})}
 
 /* ---- dados reais (data/*.json no GitHub Pages) ---- */
 const hm=u=>new Date(u).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});

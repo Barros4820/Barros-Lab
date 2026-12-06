@@ -6,12 +6,12 @@
 <title>Barros Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ferramenta de pesquisa, direta, densa como um ecrã de scouting.
    IDEA: a folha de scouting antes do jogo — linha, historial, matchup.
    PICTURE: o gráfico jogo a jogo contra a linha e o meio-campo pintado por zonas.
-   COLOUR and TYPE: fundo neutro, laranja de bola como acento, madeira de pavilhão no campo; Barlow + Barlow Condensed nos números.
+   COLOUR and TYPE: fundo neutro, laranja de bola como acento, madeira de pavilhão no campo; Barlow no texto, Inter nos números.
    LAYOUT: jogos e jogadores à esquerda, análise à direita; no telemóvel empilha. */
 :root{color-scheme:light dark;--pg:light-dark(#f1f3f6,#0a0c10);--pn:light-dark(#ffffff,#12151a);--bg:light-dark(#f1f3f6,#1a1e25);--ink:light-dark(#10131a,#e8ebf0);--mut:light-dark(#667080,#8790a0);--bd:light-dark(#e3e6eb,#222731);--ora:#f5a623;--hit:light-dark(#16a34a,#22c55e);--miss:light-dark(#dc2626,#f05252);--push:#8a929c;--sel:light-dark(#10131a,#ffffff);--blue:#4f7cff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -19,7 +19,7 @@
 body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 button,select{font:inherit;color:inherit}
 button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
-.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.num{font-family:Inter,Barlow,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .scroll{overflow-x:auto;scrollbar-width:thin}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -131,9 +131,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 #chart .ax{fill:var(--mut);font:500 12px Barlow,sans-serif}
 #chart .b{cursor:pointer}#chart .hit{fill:var(--hit)}#chart .miss{fill:var(--miss)}#chart .push{fill:var(--push)}
 #chart .sel{stroke:var(--sel);stroke-width:2.5}
-#chart .bv{font:700 13px "Barlow Condensed",sans-serif;fill:var(--ink)}#chart .bv.in{fill:#fff}
+#chart .bv{font:700 12px Inter,sans-serif;fill:var(--ink)}#chart .bv.in{fill:#fff}
 #chart .ln{stroke:var(--ora);stroke-width:2;stroke-dasharray:6 5}
-#chart .lnp{fill:var(--ora)}#chart .lnt{fill:#fff;font:700 13px "Barlow Condensed",sans-serif}
+#chart .lnp{fill:var(--ora)}#chart .lnt{fill:#fff;font:700 12px Inter,sans-serif}
 #chart .ovl{fill:none;stroke:#4a7dff;stroke-width:2.2}#chart .ovd{fill:#4a7dff}
 #chart .ovax{fill:#4a7dff;font:500 12px Barlow,sans-serif}
 #chart .hz{fill:transparent;cursor:pointer}
@@ -191,7 +191,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .tmc{position:relative;flex:0 0 86px;scroll-snap-align:start;display:grid;justify-items:center;gap:3px;background:var(--pn);border:1px solid transparent;border-radius:10px;padding:10px 4px 8px;cursor:pointer;color:var(--ink);font:600 13px Barlow,sans-serif}
 .tmc .av{width:46px;height:46px}
 .tmc .nm{max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tmc .dl{font:700 14px "Barlow Condensed",sans-serif}
+.tmc .dl{font:700 14px Inter,sans-serif}
 .tmc.with{border-color:var(--hit)}.tmc.without{border-color:var(--miss)}
 .tmc .st{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;color:#fff;white-space:nowrap;z-index:2}
 .inj{display:inline-block;font:700 11px Barlow,sans-serif;padding:1px 5px;border-radius:4px;color:#fff;vertical-align:2px;margin-left:5px}
@@ -235,7 +235,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .court .z{stroke:none;transition:fill .25s}
 .court .cl{fill:none;stroke:#3b2a14;stroke-width:2;opacity:.75}
 .court .pill{fill:#fff;stroke:#3b2a14;stroke-opacity:.25}
-.court .pt{font:700 15px "Barlow Condensed",sans-serif;fill:#121417}
+.court .pt{font:700 15px Inter,sans-serif;fill:#121417}
 .ins{font-size:15px;margin:10px 0 0}
 .st{display:grid;gap:12px}
 .sr .h{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:4px}
@@ -368,7 +368,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .hwho .sub{font-size:13px;color:var(--mut)}
 .lpill{display:inline-flex;align-items:center;gap:2px;margin-top:8px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:3px}
 .lpill .fdl{font:700 10px Barlow,sans-serif;background:#1b6ef3;color:#fff;border-radius:6px;padding:3px 5px;margin:0 4px}
-.lpill output{font:700 20px "Barlow Condensed",sans-serif;color:var(--ink);min-width:40px;text-align:right}
+.lpill output{font:700 20px Inter,sans-serif;color:var(--ink);min-width:40px;text-align:right}
 .lpill .mkn{font-size:13px;color:var(--mut);font-weight:600;margin:0 6px 0 4px}
 .lpill button{width:30px;height:30px;border:0;border-radius:7px;background:none;color:var(--mut);font-size:18px;font-weight:700;cursor:pointer}
 .lpill button:hover{background:var(--pn);color:var(--ink)}
@@ -383,7 +383,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .hst div span{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);padding-bottom:3px}
 .hst div.cur span{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .hst b{display:block;font-size:20px;line-height:1.1}
-.hst i{display:block;font:600 12px "Barlow Condensed",sans-serif;font-style:normal}
+.hst i{display:block;font:600 12px Inter,sans-serif;font-style:normal}
 .match{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:12px;border-top:1px solid var(--bd)}
 .tag{font-size:13px;padding:5px 10px;border-radius:8px}
 @media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr) auto}.hst{grid-column:1/-1}.hhr{border-right:0;padding-right:0}}
@@ -663,7 +663,7 @@ function renderZones(){
     const pz=p.zone[i],r=D.zone[i].r,df=D.zone[i].f;
     $('#z-'+k).setAttribute('fill',S.zm==='p'?mix(pz.f/maxF):TIERC[tier(r)]);
     const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:`${Math.round(df)}% · #${r}`;
-    const w=txt.length*7.4+16,[x,y]=ZPOS[k];
+    const w=txt.length*8.4+16,[x,y]=ZPOS[k];
     lab+=`<rect class="pill" x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="6"/><text class="pt" x="${x}" y="${y+5}" text-anchor="middle">${txt}</text>`;
   });
   $('#zlabels').innerHTML=lab;

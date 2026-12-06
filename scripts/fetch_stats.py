@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 from nba_api.stats.endpoints import (leaguegamelog, leaguedashplayershotlocations,
-    leaguedashteamshotlocations, leaguedashplayerptshot, leaguedashoppptshot, playerindex, scheduleleaguev2)
+    leaguedashteamshotlocations, leaguedashplayerptshot, leaguedashoppptshot, playerindex, scheduleleaguev2,
+    synergyplaytypes)
 from nba_api.stats.library.http import NBAStatsHTTP
 from nba_api.stats.static import teams as static_teams
 
@@ -17,6 +18,7 @@ ET = ZoneInfo("America/New_York")
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stats.json")
 ZONES = ["Restricted Area", "In The Paint (Non-RA)", "Mid-Range", "Left Corner 3", "Right Corner 3", "Above the Break 3"]
 SHOTS = ["Catch and Shoot", "Less Than 10 ft", "Pullups"]
+PLAYTYPES = ["Spotup", "Transition", "Cut", "PRBallHandler", "PRRollman", "Isolation", "Postup", "Handoff", "OffScreen", "OffRebound"]
 TIMEOUT = 90
 
 
@@ -141,7 +143,7 @@ def main():
         opp = m.split(" ")[-1]
         team_games.setdefault(a, {})[r["GAME_ID"]] = {
             "id": r["GAME_ID"], "date": r["GAME_DATE"][:10], "opp": opp, "home": " vs. " in m,
-            "margin": int(r["PLUS_MINUS"] or 0), "min": r["MIN"] or 240, "fga": r["FGA"], "fta": r["FTA"], "tov": r["TOV"]}
+            "margin": int(r["PLUS_MINUS"] or 0), "min": r["MIN"] or 240, "fga": r["FGA"], "fta": r["FTA"], "tov": r["TOV"], "ftm": r["FTM"]}
 
     # ---- linhas de jogadores, usage aproximado e pontos concedidos por posição ----
     players = {}
@@ -214,6 +216,41 @@ def main():
                 tshot.setdefault(a, [0] * len(SHOTS))[i] = 100 * (r["FGA_FREQUENCY"] or 0)
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: tipo de lançamento '{gr}' indisponível: {e}", file=sys.stderr)
+    print("Tipos de jogada (Synergy)…")
+    ppts, tppp = {}, {}
+    for pt in PLAYTYPES:
+        try:
+            best = {}
+            for r in rows(call(synergyplaytypes.SynergyPlayTypes, season=season, play_type_nullable=pt,
+                               player_or_team_abbreviation="P", type_grouping_nullable="offensive", per_mode_simple="PerGame")):
+                pid = r.get("PLAYER_ID")
+                if pid is not None and (pid not in best or (r.get("GP") or 0) > (best[pid].get("GP") or 0)):
+                    best[pid] = r
+            for pid, r in best.items():
+                ppts.setdefault(pid, {})[pt] = round(r.get("PTS") or 0, 1)
+            vals = {}
+            for r in rows(call(synergyplaytypes.SynergyPlayTypes, season=season, play_type_nullable=pt,
+                               player_or_team_abbreviation="T", type_grouping_nullable="defensive", per_mode_simple="PerGame")):
+                a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r.get("TEAM_ID"))
+                if a:
+                    vals[a] = r.get("PPP") or 0
+            for a, rk in rank_asc(vals).items():
+                tppp.setdefault(a, {})[pt] = rk
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            print(f"  Aviso: tipo de jogada '{pt}' indisponível: {e}", file=sys.stderr)
+    # Lances livres: média de LL do jogador e LL concedidos por jogo a cada defesa.
+    ft_by_game = {}
+    for a, gs in team_games.items():
+        for gid, g in gs.items():
+            ft_by_game.setdefault(gid, {})[a] = g["ftm"] or 0
+    ft_allowed = {}
+    for a, gs in team_games.items():
+        v = [sum(x for t, x in ft_by_game[gid].items() if t != a) for gid in gs]
+        if v:
+            ft_allowed[a] = sum(v) / len(v)
+    for a, rk in rank_asc(ft_allowed).items():
+        tppp.setdefault(a, {})["FT"] = rk
+
     shot_rank = {a: [0] * len(SHOTS) for a in tshot}
     for i in range(len(SHOTS)):
         for a, rk in rank_asc({a: v[i] for a, v in tshot.items()}).items():
@@ -235,14 +272,18 @@ def main():
             "name": names.get(a, a),
             "players": [{"id": p["id"], "name": p["name"], "key": norm(p["name"]), "pos": p["pos"],
                          "zone": pzone.get(p["id"], [{"f": 0, "fg": 0}] * 6),
-                         "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3)} for p in roster],
+                         "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3),
+                         "pt": {**ppts.get(p["id"], {}),
+                                "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)}}
+                        for p in roster],
             "games": gl,
         }
 
     defense = {a: {"pos": pos_rank.get(a, {"G": 15, "F": 15, "C": 15}),
                    "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i])} for i in range(6)],
-                   "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)]}
-               for a in set(tfreq) | set(tshot)}
+                   "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
+                   "pt": tppp.get(a, {})}
+               for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.
     vs_out = {a: sorted(vs_rows.get(a, []), key=lambda x: x[0], reverse=True) for a in playing}

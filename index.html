@@ -416,7 +416,7 @@ const OPN={defrtg:'DefRtg',pace:'Pace',ast:'Assist. concedidas',fg3a:'3PA conced
 const STN={min:'Minutos',fga:'FGA',tpa:'3PA',tpm:'3P',usg:'Usage %',pf:'Faltas',pts:'Pontos',reb:'Ressaltos',ast:'Assistências',pa:'Assist. potenciais'};
 function oppRank(t,p,k){
   if(!DEF)return null;
-  if(k==='mk'){const c=S.mk+'|'+p.pos;if(!RKC[c]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[c]={};o.forEach((a,i)=>RKC[c][a]=i+1)}return RKC[c][t]??null}
+  if(k==='mk'){const c=S.mk+'|'+p.pos;if(!RKC[c]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[c]={};o.forEach((a,i)=>RKC[c][a]=i+1)}if(!Object.keys(RKC[c]).length&&S.mk==='pts')return DEF[t]?.pos?.[p.pos]??null;return RKC[c][t]??null}
   return ((DEF[t]||{}).opp||{})['0']?.[k]??null;
 }
 const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op')return x==='mk'?`Adv. ${mkd()[1].toLowerCase()} a ${p.pos}`:`Adv. ${OPN[x]}`;if(t==='st')return STN[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H'}[x]};
@@ -426,7 +426,7 @@ function gamesFor(p){
   let gl=LOG[p.team].filter(G=>G.rows[p.id]);
   const f=S.f,o=opp(p);
   gl=gl.filter(G=>{const r=G.rows[p.id];
-    for(const [k,[lo,hi]] of Object.entries(f.r)){const v=k.startsWith('op:')?oppRank(G.opp,p,k.slice(3)):r[k.slice(3)];if(v==null||v<lo||v>hi)return false}
+    for(const [k,[lo,hi]] of Object.entries(f.r)){const op=k.startsWith('op:'),v=op?oppRank(G.opp,p,k.slice(3)):r[k.slice(3)];if(v==null){if(op)continue;return false}if(v<lo||v>hi)return false}
     if(f.sp.has('h')&&!G.home||f.sp.has('a')&&G.home)return false;
     if(f.sp.has('w')&&G.margin<=0||f.sp.has('l')&&G.margin>0)return false;
     if(f.sp.has('h2h')&&G.opp!==o)return false;return true});
@@ -624,8 +624,8 @@ function renderFilt(){
   $('#ftabs').innerHTML=[['sug','Sugeridos'],['opp','Adversário'],['spl','Splits'],['st','Stats']].map(([k,n])=>`<button role="tab" data-ft="${k}" aria-selected="${S.ftab===k}">${n}</button>`).join('');
   const mk=S.mk,sugX={pts:['st:fga','st:usg'],reb:['op:mk'],ast:['st:pa','op:ast'],tpm:['st:tpa','st:tpm','op:fg3a'],pra:['st:usg'],pr:['st:usg'],pa:['st:pa'],ra:['st:pa']}[mk]||[];
   let keys={sug:['st:min','op:mk','sp:h2h',...sugX],opp:['op:mk',...Object.keys(OPN).map(k=>'op:'+k)],spl:['sp:h','sp:a','sp:w','sp:l','sp:h2h'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
-  keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k.startsWith('op:')&&!DEF));
-  if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...['op:mk',...Object.keys(OPN).map(k=>'op:'+k),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&!DEF))}
+  keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3))==null)));
+  if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...['op:mk',...Object.keys(OPN).map(k=>'op:'+k),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3))==null)))}
   $('#fchips').innerHTML=keys.map(k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';
     if(k.startsWith('op:')){const r=oppRank(o,p,k.slice(3));if(r)tag=rk(r)}
     if(k==='sp:h2h')tag=`<b>${esc(o)}</b>`;

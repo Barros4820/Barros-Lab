@@ -346,6 +346,31 @@ def main():
             elif v is not None:
                 row["pa"] = v
 
+    # ---- época passada (só game logs) para os jogadores das equipas de hoje ----
+    prev_rows = {}
+    try:
+        y0 = int(season[:4]) - 1
+        prev_season = f"{y0}-{(y0 + 1) % 100:02d}"
+        print("Época passada", prev_season, "…")
+        ptl = {}
+        for r in rows(call(leaguegamelog.LeagueGameLog, season=prev_season, player_or_team_abbreviation="T")):
+            ptl[(r["TEAM_ABBREVIATION"], r["GAME_ID"])] = r
+        for r in rows(call(leaguegamelog.LeagueGameLog, season=prev_season, player_or_team_abbreviation="P")):
+            mins = float(r["MIN"] or 0)
+            tg = ptl.get((r["TEAM_ABBREVIATION"], r["GAME_ID"]))
+            if mins <= 0 or not tg:
+                continue
+            den = mins * ((tg["FGA"] or 1) + 0.44 * (tg["FTA"] or 0) + (tg["TOV"] or 0))
+            usg = 100 * (r["FGA"] + 0.44 * r["FTA"] + r["TOV"]) * (float(tg["MIN"] or 240) / 5) / den if den else 0
+            m = r["MATCHUP"]
+            prev_rows.setdefault(r["PLAYER_ID"], []).append([r["GAME_DATE"][:10], m.split(" ")[-1], 1 if " vs. " in m else 0,
+                int(tg["PLUS_MINUS"] or 0), round(mins), r["PTS"], r["REB"], r["AST"], r["FG3M"], r["FG3A"], r["FGM"], r["FGA"],
+                r["FTM"], r["FTA"], r["PF"], round(usg, 1), r["TEAM_ABBREVIATION"]])
+        for v in prev_rows.values():
+            v.sort(key=lambda x: x[0])
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        print(f"  Aviso: época passada indisponível: {e}", file=sys.stderr)
+
     # ---- montar o ficheiro só com as equipas que jogam hoje ----
     teams_out = {}
     for a in sorted(playing):
@@ -364,7 +389,8 @@ def main():
                          "zone": pzone.get(p["id"], [{"f": 0, "fg": 0}] * 6),
                          "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3),
                          "pt": {**ppts.get(p["id"], {}),
-                                "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)}}
+                                "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)},
+                         "prev": prev_rows.get(p["id"], [])}
                         for p in roster],
             "games": gl,
         }

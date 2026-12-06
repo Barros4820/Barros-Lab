@@ -37,6 +37,25 @@ def last_update():
         return None
 
 
+def lines_backup():
+    """Reserva: se houver chave da SharpAPI neste PC (.sharpapi_key) e as linhas tiverem mais de 40 min, recolhe-as."""
+    kf = os.path.join(ROOT, ".sharpapi_key")
+    if not os.path.exists(kf):
+        return
+    try:
+        with open(os.path.join(ROOT, "data", "lines.json"), encoding="utf-8") as f:
+            up = datetime.fromisoformat(json.load(f)["updated"])
+        if (datetime.now(up.tzinfo) - up).total_seconds() < 40 * 60:
+            return
+    except Exception:  # noqa: BLE001
+        pass
+    with open(kf, encoding="utf-8") as f:
+        key = f.read().strip()
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_lines.py")], capture_output=True, text=True,
+                       env={**os.environ, "SHARPAPI_KEY": key})
+    log("Linhas: " + (r.stdout or r.stderr).strip()[-200:])
+
+
 def needed(now):
     u = last_update()
     if u is None or u.date() < now.date():
@@ -75,8 +94,9 @@ def run():
     if r.returncode:
         log("git pull falhou: " + r.stderr.strip()[:300])
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_injuries.py")], capture_output=True, text=True)
+    lines_backup()
     if not force and not needed(now):
-        git("add", "data/injuries.json")
+        git("add", "data/injuries.json", "data/lines.json", "data/history.json")
         if git("diff", "--cached", "--quiet").returncode:
             git("commit", "-q", "-m", f"lesoes {now:%H:%M}")
             for _ in range(3):
@@ -92,7 +112,7 @@ def run():
     for line in r.stderr.splitlines():
         if "Aviso" in line:
             log(line.strip()[:300])
-    git("add", "data/stats.json", "data/potast.json", "data/injuries.json")
+    git("add", "data/stats.json", "data/potast.json", "data/injuries.json", "data/lines.json", "data/history.json")
     if git("diff", "--cached", "--quiet").returncode == 0:
         log("Sem alterações.")
         return
@@ -101,7 +121,8 @@ def run():
         if git("push", "-q").returncode == 0:
             log("OK: estatísticas enviadas para o GitHub.")
             return
-        git("pull", "--rebase", "-q")
+        if git("pull", "--rebase", "-q", "-X", "theirs").returncode:
+            git("rebase", "--abort")
         time.sleep(5)
     log("git push falhou — verifique o login do GitHub neste computador.")
 

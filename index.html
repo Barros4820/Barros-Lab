@@ -64,7 +64,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .gc[aria-expanded=true]{border-color:var(--ora)}
 .gc .tm{display:grid;justify-items:center;gap:4px;min-width:0}
 .gc .lg{width:38px;height:38px;display:grid;place-items:center;font-weight:700;font-size:13px}
-.gc .lg img{width:38px;height:38px;object-fit:contain}
+.gc .lg{position:relative}.gc .lg img{position:absolute;inset:0;width:38px;height:38px;object-fit:contain;background:var(--bg)}
 .gc b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gc .tt{font-size:13px;color:var(--mut);line-height:1.25}.gc .tt b{display:block;color:var(--ink);font-size:15px}
 .ghd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);margin:10px 4px 4px}
@@ -216,6 +216,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </div>
 <aside class="filt" aria-label="Filtros">
   <div class="fh"><b>Filtros</b><button id="freset">Repor</button><button id="fclose" aria-label="Fechar filtros">✕</button></div>
+  <div class="frow" id="fseasrow"><span>Época</span><div class="fgs" id="fseas"></div></div>
   <div class="frow"><span>Jogos</span><div class="fgs" id="fgames"></div></div>
   <input class="fsrch" id="fsq" type="search" placeholder="Procurar filtros…" aria-label="Procurar filtros">
   <div class="ftabs" id="ftabs" role="tablist"></div>
@@ -396,6 +397,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 #chart .ln{stroke:var(--ora);stroke-width:1.6;stroke-dasharray:5 4}
 #chart .lnp{fill:var(--ora)}#chart .lnt{fill:#111}
 #chart .ovl{stroke:var(--blue);stroke-width:2.4;stroke-linecap:round}#chart .ovd{fill:var(--blue)}#chart .ovax{fill:var(--blue)}
+#chart .sdiv{stroke:var(--mut);stroke-dasharray:3 4;opacity:.6}
 #chart .up{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 3}
 .leg{font-size:12px;letter-spacing:.02em}
 .oppleg{font-size:14px}
@@ -486,8 +488,8 @@ for(const t in TEAMS){
 }
 
 /* ---- estado ---- */
-let VS=null,AVG={},HI={},DEF=null,INJ={};
-const S={f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='';
+const S={season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -508,8 +510,10 @@ function oppRank(t,p,k){
 const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op')return x==='mk'?`Adv. ${mkd()[1].toLowerCase()} a ${p.pos}`:`Adv. ${OPN[x]}`;if(t==='st')return STN[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H'}[x]};
 function fBounds(k,p){if(k.startsWith('op:'))return [1,30];const x=k.slice(3),v=LOG[p.team].map(G=>G.rows[p.id]&&G.rows[p.id][x]).filter(v=>v!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:[0,1]}
 function fActive(){return Object.keys(S.f.r).length+S.f.sp.size}
+function baseGames(p){const cur=LOG[p.team].filter(G=>G.rows[p.id]),pv=p.prevG||[];return S.season==='prev'?pv:S.season==='all'?[...pv,...cur]:cur}
 function gamesFor(p){
-  let gl=LOG[p.team].filter(G=>G.rows[p.id]);
+  let gl=baseGames(p);
+  if(Object.keys(S.mates).length)gl=gl.filter(G=>!G.prev);
   const f=S.f,o=opp(p);
   gl=gl.filter(G=>{const r=G.rows[p.id];
     for(const [k,[lo,hi]] of Object.entries(f.r)){const op=k.startsWith('op:'),v=op?oppRank(G.opp,p,k.slice(3)):r[k.slice(3)];if(v==null){if(op)continue;return false}if(v<lo||v>hi)return false}
@@ -548,7 +552,7 @@ function renderSide(){
 const renderGames=renderSide,renderPlayers=renderSide;
 function renderMarkets(){
   $('#markets').innerHTML=MK.map(([k,n])=>`<button class="chip" data-mk="${k}" aria-pressed="${k===S.mk}">${esc(n)}</button>`).join('');
-  $('#ngames').innerHTML=[[5,'L5'],[10,'L10'],[20,'L20'],[0,'Época']].map(([n,l])=>`<button data-n="${n}" aria-pressed="${n===S.n}">${l}</button>`).join('');
+  $('#ngames').innerHTML=[[5,'L5'],[10,'L10'],[20,'L20'],[0,'Máx']].map(([n,l])=>`<button data-n="${n}" aria-pressed="${n===S.n}">${l}</button>`).join('');
   $('#ov').innerHTML=OV.map(([k,n])=>`<option value="${k}"${k===S.ov?' selected':''}>${esc(n)}</option>`).join('');
   for(const b of document.querySelectorAll('#zmode button'))b.setAttribute('aria-pressed',b.dataset.m===S.zm);
 }
@@ -602,13 +606,14 @@ function draw(){
   let out='';const st=niceStep(top);
   for(let t=0;t<=top;t+=st)out+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" class="gr"/><text x="${pl-6}" y="${y(t)+4}" class="ax" text-anchor="end">${t}</text>`;
   const every=Math.ceil(n/(nr?6:11));
-  const axis=(cx,t,lab,show)=>(ls>=9&&logoUrl(t)?`<image href="${logoUrl(t)}" x="${cx-ls/2}" y="${H-pb+5}" width="${ls}" height="${ls}"><title>${esc(t)}</title></image>`:`<text x="${cx}" y="${H-pb+16}" text-anchor="middle" class="ax">${esc(t)}</text>`)+(show?`<text x="${cx}" y="${H-pb+ls+19}" text-anchor="middle" class="ax">${lab}</text>`:'');
+  const axis=(cx,t,lab,show)=>(ls<11?'':logoUrl(t)?`<image href="${logoUrl(t)}" x="${cx-ls/2}" y="${H-pb+5}" width="${ls}" height="${ls}"><title>${esc(t)}</title></image>`:`<text x="${cx}" y="${H-pb+16}" text-anchor="middle" class="ax">${esc(t)}</text>`)+(show?`<text x="${cx}" y="${ls<11?H-pb+16:H-pb+ls+19}" text-anchor="middle" class="ax">${lab}</text>`:'');
   gl.forEach((G,i)=>{
     const v=vals[i],x=x0+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
     out+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="5" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
     if(bw>=13){const pw=Math.min(bw-4,24);out+=`<rect class="vp ${c}" rx="4" x="${x+bw/2-pw/2}" y="${pt+ih-22}" width="${pw}" height="19"/><text x="${x+bw/2}" y="${pt+ih-8}" text-anchor="middle" class="bv in">${v}</text>`}
     out+=axis(x+bw/2,G.opp,`${G.date.getDate()} ${MES[G.date.getMonth()]}`,i%every===0&&(every===1||i<gl.length-1));
   });
+  {const k=gl.findIndex(G=>!G.prev);if(k>0){const xd=x0+slot*k;out+=`<line x1="${xd}" x2="${xd}" y1="${pt}" y2="${pt+ih}" class="sdiv"/><text x="${xd-6}" y="${pt+10}" text-anchor="end" class="ax">época passada</text><text x="${xd+6}" y="${pt+10}" class="ax">esta época</text>`}}
   {const x=x0+slot*gl.length+(slot-bw)/2,hh=Math.max(6,ih*L/top);
    out+=`<rect x="${x}" y="${pt+ih-hh}" width="${bw}" height="${hh}" rx="3" class="up"><title>Próximo jogo: ${esc(game().h===p.team?'vs':'@')} ${esc(o)}</title></rect>`+(bw>=10?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv">?</text>`:'')+axis(x+bw/2,o,esc(game().d||'Hoje'),true);}
   let ovAvg=null;
@@ -636,7 +641,7 @@ function gameTip(G){
   const rw=(k,v,hl)=>`<div class="rw${hl?' hl':''}"><span>${k}</span><b>${v}</b></div>`;
   const avg=x=>{const rs=LOG[p.team].map(g=>g.rows[x.id]).filter(Boolean);return rs.length?rs.reduce((s,y)=>s+m[2](y),0)/rs.length:0};
   const isA=['ast','pa','ra','pra'].includes(S.mk);
-  return `<div class="th">${G.date.getDate()} ${MES[G.date.getMonth()]} · ${G.home?'vs':'@'} ${esc(G.opp)}<span class="badge" style="background:${G.margin>0?'var(--hit)':'var(--miss)'}">${G.margin>0?'Vitória':'Derrota'} por ${Math.abs(G.margin)}</span></div>
+  return `<div class="th">${G.date.getDate()} ${MES[G.date.getMonth()]}${G.prev?` ${G.date.getFullYear()%100}`:''} · ${G.prev&&G.team!==p.team?esc(G.team)+' ':''}${G.home?'vs':'@'} ${esc(G.opp)}<span class="badge" style="background:${G.margin>0?'var(--hit)':'var(--miss)'}">${G.margin>0?'Vitória':'Derrota'} por ${Math.abs(G.margin)}</span></div>
   ${ln?rw('Linha FanDuel',`${fmt(ln.o)} → ${fmt(ln.c)}`):''}
   ${rw('Minutos',`${r.min}'`,S.ov==='min')}${rw(esc(m[1]),m[2](r))}${S.mk!=='pts'?rw('Pontos',r.pts):''}
   ${rw('LL',`${r.ftm}/${r.fta}${pc(r.ftm,r.fta)}`)}${rw('FG',`${r.fgm}/${r.fga}${pc(r.fgm,r.fga)}`)}${rw('3PT',`${r.tpm}/${r.tpa}${pc(r.tpm,r.tpa)}`)}
@@ -644,7 +649,7 @@ function gameTip(G){
   <div class="dn">Não jogaram (média ${esc(m[1].toLowerCase())})${out.length?out.map(x=>`<div><span>${esc(x.name)}</span><b>${avg(x).toFixed(1)}</b></div>`).join(''):'<div>plantel completo</div>'}</div>`;
 }
 function renderDetail(){
-  const p=player(),G=LOG[p.team].find(g=>g.n===S.sel&&g.rows[p.id]);
+  const p=player(),G=baseGames(p).find(g=>g.n===S.sel);
   if(!G){$('#detail').innerHTML='<p class="hint">Toque numa barra para ver o detalhe desse jogo.</p>';return}
   const r=G.rows[p.id],m=mkd(),T=TEAMS[p.team],ln=(G.ln[p.id]||{})[S.mk];
   const out=[...G.out].map(id=>T.p.find(x=>x.id===id)).filter(Boolean);
@@ -726,8 +731,11 @@ function renderLineSl(){
 }
 function setLine(v){const p=player();v=Math.max(0.5,Math.floor(v)+0.5);const k=p.id+'|'+S.mk;if(S.ln[k]===v)return;S.ln[k]=v;renderHead();draw();renderFilt()}
 function renderFilt(){
-  const f=S.f,p=player(),o=opp(p),tot=LOG[p.team].filter(G=>G.rows[p.id]).length;
+  const f=S.f,p=player(),o=opp(p),tot=baseGames(p).length;
   const nv=S.n&&S.n<tot?S.n:tot;
+  const hasPrev=(p.prevG||[]).length>0,y=+(SEAS||'0').slice(0,4),lab=a=>`${String(a%100).padStart(2,'0')}/${String((a+1)%100).padStart(2,'0')}`;
+  $('#fseasrow').hidden=!hasPrev;
+  $('#fseas').innerHTML=hasPrev?[['prev',lab(y-1)],['cur',lab(y)],['all','Todas']].map(([k,l])=>`<button data-fse="${k}" aria-pressed="${S.season===k}">${l}</button>`).join(''):'';
   const eff=S.n&&S.n<tot?S.n:tot;
   $('#fgames').innerHTML=[[5,'5'],[10,'10'],[20,'20'],[0,'Máx']].map(([n,l])=>`<button data-fn="${n}" aria-pressed="${n?S.n===n:!S.n||S.n>=tot}" title="${n?`Últimos ${n} jogos`:'Todos os jogos'}">${l}</button>`).join('')+`<span class="stp"><button data-fs="-1" aria-label="Menos um jogo">−</button><b class="num">${nv}</b><button data-fs="1" aria-label="Mais um jogo">+</button></span>`;
   $('#ftabs').innerHTML=[['sug','Sugeridos'],['opp','Adversário'],['spl','Splits'],['st','Stats']].map(([k,n])=>`<button role="tab" data-ft="${k}" aria-selected="${S.ftab===k}">${n}</button>`).join('');
@@ -769,8 +777,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();renderLineSl();return}
   if(b.dataset.fk){const k=b.dataset.fk;if(k.startsWith('sp:')){const x=k.slice(3),sp=S.f.sp;if(sp.has(x))sp.delete(x);else{sp.add(x);if(x==='h')sp.delete('a');if(x==='a')sp.delete('h');if(x==='w')sp.delete('l');if(x==='l')sp.delete('w')}S.sel=null;upd()}else{S.fsel=k;renderFilt()}return}
   if(b.dataset.ft){S.ftab=b.dataset.ft;renderFilt();return}
+  if(b.dataset.fse){S.season=b.dataset.fse;S.sel=null;upd();return}
   if(b.dataset.fn!==undefined){S.n=+b.dataset.fn;renderMarkets();upd();return}
-  if(b.dataset.fs){const tot=LOG[player().team].filter(G=>G.rows[player().id]).length;let n=(S.n||tot)+ +b.dataset.fs;n=Math.max(1,Math.min(tot,n));S.n=n>=tot?0:n;renderMarkets();upd();return}
+  if(b.dataset.fs){const tot=baseGames(player()).length;let n=(S.n||tot)+ +b.dataset.fs;n=Math.max(1,Math.min(tot,n));S.n=n>=tot?0:n;renderMarkets();upd();return}
   if(b.dataset.fclr){delete S.f.r[b.dataset.fclr];upd();return}
   if(b.id==='freset'){S.f={r:{},sp:new Set()};upd();return}
   if(b.id==='fclose'||b.id==='fopen'){const c=$('#cw').classList.toggle('nof');try{localStorage.setItem('bl-nof',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
@@ -801,7 +810,7 @@ try{if(localStorage.getItem('bl-noside'))$('#app').classList.add('noside')}catch
 if(matchMedia('(max-width:860px)').matches)S.open.clear();
 {const fig=$('#fig'),tip=$('#tip');
  fig.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('.hz');if(!t){tip.hidden=true;return}
-   const p=player(),G=LOG[p.team].find(g=>g.n===+t.dataset.n&&g.rows[p.id]);if(!G){tip.hidden=true;return}
+   const p=player(),G=baseGames(p).find(g=>g.n===+t.dataset.n);if(!G){tip.hidden=true;return}
    tip.innerHTML=gameTip(G);tip.hidden=false;const R=fig.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top,w=tip.offsetWidth,hh=tip.offsetHeight;
    tip.style.left=Math.max(0,Math.min(R.width-w,x+(x+w+16>R.width?-w-16:16)))+'px';tip.style.top=Math.max(-20,Math.min(Math.max(-20,R.height-hh+60),y-hh/2))+'px'});
  fig.addEventListener('mouseleave',()=>{tip.hidden=true})}
@@ -814,7 +823,8 @@ function fromReal(st,ln,hi){
   const TT={},LL={},GG=[];
   const dflt={pos:{G:15,F:15,C:15},zone:ZN.map(()=>({r:15,f:0})),shot:SH.map(()=>({r:15,f:0}))};
   for(const [t,T] of Object.entries(st.teams)){
-    const p=T.players.map((x,i)=>({id:String(x.id),i,name:x.name,key:x.key,pos:x.pos||'F',team:t,zone:x.zone,shot:x.shot,pt:x.pt||null,lines:{}}));
+    const p=T.players.map((x,i)=>({id:String(x.id),i,name:x.name,key:x.key,pos:x.pos||'F',team:t,zone:x.zone,shot:x.shot,pt:x.pt||null,lines:{},
+      prevG:(x.prev||[]).map((r,j)=>({n:-1-j,prev:true,date:new Date(r[0]+'T12:00:00'),opp:r[1],home:!!r[2],margin:r[3]||1,out:new Set(),ln:{},team:r[16],rows:{[String(x.id)]:{min:r[4],pts:r[5],reb:r[6],ast:r[7],tpm:r[8],tpa:r[9],fgm:r[10],fga:r[11],ftm:r[12],fta:r[13],pf:r[14],usg:r[15]}}}))}));
     if(!p.length)continue;
     TT[t]={name:T.name||t,p,def:(st.defense||{})[t]||dflt};
     LL[t]=T.games.map((g,n)=>({n,date:new Date(g.date+'T12:00:00'),opp:g.opp,home:!!g.home,margin:g.margin||1,out:new Set((g.out||[]).map(String)),rows:g.rows||{},ln:{}}));
@@ -828,7 +838,7 @@ function fromReal(st,ln,hi){
     if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
   }
   for(const k in TEAMS)delete TEAMS[k];
-  Object.assign(TEAMS,TT);Object.assign(LOG,LL);VS=st.vs||null;AVG=st.avg||{};HI=hi||{};DEF=st.defense||null;GAMES.length=0;GAMES.push(...GG);
+  Object.assign(TEAMS,TT);Object.assign(LOG,LL);SEAS=st.season||'';VS=st.vs||null;AVG=st.avg||{};HI=hi||{};DEF=st.defense||null;GAMES.length=0;GAMES.push(...GG);
   return true;
 }
 async function start(){

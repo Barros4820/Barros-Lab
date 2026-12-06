@@ -81,6 +81,9 @@ def run():
     if r.returncode:
         log("Recolha falhou: " + (r.stderr or r.stdout).strip()[-400:])
         return
+    for line in r.stderr.splitlines():
+        if "Aviso" in line:
+            log(line.strip()[:300])
     git("add", "data/stats.json")
     if git("diff", "--cached", "--quiet").returncode == 0:
         log("Sem alterações.")

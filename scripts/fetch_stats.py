@@ -16,7 +16,7 @@ from nba_api.stats.static import teams as static_teams
 ET = ZoneInfo("America/New_York")
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stats.json")
 ZONES = ["Restricted Area", "In The Paint (Non-RA)", "Mid-Range", "Left Corner 3", "Right Corner 3", "Above the Break 3"]
-SHOTS = ["Catch and Shoot", "Less Than 10 ft", "Pull Ups"]
+SHOTS = ["Catch and Shoot", "Less Than 10 ft", "Pullups"]
 TIMEOUT = 90
 
 
@@ -41,7 +41,9 @@ def call(cls, tries=4, **kw):
 
 
 def rows(d, idx=0):
-    rs = d["resultSets"]
+    rs = d.get("resultSets", d.get("resultSet"))
+    if rs is None:
+        raise ValueError("resposta inesperada: " + json.dumps(d)[:300])
     rs = rs[idx] if isinstance(rs, list) else rs
     return [dict(zip(rs["headers"], r)) for r in rs["rowSet"]]
 
@@ -198,14 +200,17 @@ def main():
     print("Tipos de lançamento…")
     pshot, tshot = {}, {}
     for i, gr in enumerate(SHOTS):
-        for r in rows(call(leaguedashplayerptshot.LeagueDashPlayerPtShot,
-                season=season, general_range_nullable=gr, per_mode_simple="Totals")):
-            pshot.setdefault(r["PLAYER_ID"], [{"f": 0, "fg": 0} for _ in SHOTS])[i] = {
-                "f": round(100 * (r["FGA_FREQUENCY"] or 0)), "fg": round(100 * (r["FG_PCT"] or 0))}
-        for r in rows(call(leaguedashoppptshot.LeagueDashOppPtShot,
-                season=season, general_range_nullable=gr, per_mode_simple="Totals")):
-            a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"])
-            tshot.setdefault(a, [0] * len(SHOTS))[i] = 100 * (r["FGA_FREQUENCY"] or 0)
+        try:
+            for r in rows(call(leaguedashplayerptshot.LeagueDashPlayerPtShot,
+                    season=season, general_range_nullable=gr, per_mode_simple="Totals")):
+                pshot.setdefault(r["PLAYER_ID"], [{"f": 0, "fg": 0} for _ in SHOTS])[i] = {
+                    "f": round(100 * (r["FGA_FREQUENCY"] or 0)), "fg": round(100 * (r["FG_PCT"] or 0))}
+            for r in rows(call(leaguedashoppptshot.LeagueDashOppPtShot,
+                    season=season, general_range_nullable=gr, per_mode_simple="Totals")):
+                a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"])
+                tshot.setdefault(a, [0] * len(SHOTS))[i] = 100 * (r["FGA_FREQUENCY"] or 0)
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            print(f"  Aviso: tipo de lançamento '{gr}' indisponível: {e}", file=sys.stderr)
     shot_rank = {a: [0] * len(SHOTS) for a in tshot}
     for i in range(len(SHOTS)):
         for a, rk in rank_asc({a: v[i] for a, v in tshot.items()}).items():

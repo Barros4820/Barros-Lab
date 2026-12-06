@@ -156,6 +156,20 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .note{font-size:13px;color:var(--mut);margin-top:10px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.ochips{display:flex;flex-wrap:wrap;gap:6px}
+.ochip{background:var(--bg);border-radius:8px;padding:7px 10px;font-size:14px;white-space:nowrap}
+.ochip b{margin-left:5px}
+</style>
+<section class="card">
+  <div class="ch"><h2 id="ort">Defesa do adversário</h2><div class="seg" id="otf" role="group" aria-label="Período"></div></div>
+  <div class="lbl" style="margin-top:0">Defesa da equipa</div>
+  <div class="ochips" id="oteam"></div>
+  <div class="lbl">Lançamentos e tipos de jogada (época)</div>
+  <div class="ochips" id="oplay"></div>
+  <p class="note">#30 = a defesa que mais concede (bom para o jogador). Verde #23–30, laranja no meio, vermelho #1–8. DefRtg: pontos concedidos por 100 posses. Pace: posses por jogo.</p>
+</section>
+
 <div class="grid2">
 <section class="card">
   <div class="ch"><h2>Zonas de lançamento</h2><div class="seg" id="zmode" role="group" aria-label="Modo"><button data-m="p">Jogador</button><button data-m="d">Defesa adv.</button></div></div>
@@ -311,7 +325,7 @@ for(const t in TEAMS){
 
 /* ---- estado ---- */
 let VS=null,AVG={},HI={};
-const S={sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+const S={tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -419,7 +433,7 @@ function renderDetail(){
   const res=G.margin>0?`Vitória por ${G.margin}`:`Derrota por ${-G.margin}`;
   $('#detail').innerHTML=`<h3>${G.date.getDate()} ${MES[G.date.getMonth()]} · ${G.home?'vs':'@'} ${esc(G.opp)} · <span class="${G.margin>0?'good':'bad'}">${res}</span></h3>
   <div class="dg"><div><span>${esc(m[1])}</span><b>${m[2](r)}</b></div><div><span>Minutos</span><b>${r.min}</b></div><div><span>FG</span><b>${r.fgm}/${r.fga}</b></div><div><span>3PT</span><b>${r.tpm}/${r.tpa}</b></div><div><span>LL</span><b>${r.ftm}/${r.fta}</b></div><div><span>Usage</span><b>${r.usg}%</b></div><div><span>Faltas</span><b>${r.pf}</b></div>${ln?`<div><span>Linha FD</span><b>${fmt(ln.o)} → ${fmt(ln.c)}</b></div>`:''}</div>
-  <div class="dnp">Não jogaram: ${out.length?out.map(x=>`<b>${esc(x.name)}</b>`).join(', '):'plantel completo'}</div>`;
+  <div class="dnp">Não jogaram: ${out.length?out.map(x=>{const rs=LOG[p.team].map(g=>g.rows[x.id]).filter(Boolean),a=rs.length?rs.reduce((s,y)=>s+y.pts,0)/rs.length:0;return `<b>${esc(x.name)}</b> (${a.toFixed(1)} pts)`}).join(', '):'plantel completo'}</div>`;
 }
 const C0=[251,233,204],C1=[226,110,24];
 const mix=t=>`rgb(${C0.map((c,i)=>Math.round(c+(C1[i]-c)*t)).join(',')})`;
@@ -448,6 +462,16 @@ function renderShots(){
     <div class="bar"><i style="width:${Math.min(100,df)}%;background:color-mix(in srgb,${TIERC[tier(r)]} 60%,transparent)"></i><em>${esc(o)} concede ${df}% · #${r}</em></div></div>`}).join('');
 }
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
+function renderOpp(){
+  const p=player(),o=opp(p),D=TEAMS[o].def||{};
+  $('#ort').textContent=`Defesa dos ${TEAMS[o].name}`;
+  $('#otf').innerHTML=[[0,'Época'],[5,'L5'],[10,'L10'],[15,'L15']].map(([n,l])=>`<button data-tf="${n}" aria-pressed="${n===S.tf}">${l}</button>`).join('');
+  const O=(D.opp||{})[String(S.tf)];
+  const chip=(n,r)=>`<span class="ochip">${esc(n)}${r?rk(r):'<b>N/A</b>'}</span>`;
+  $('#oteam').innerHTML=O?[[p.pos,`Pontos vs ${p.pos}`],['defrtg','DefRtg'],['ast','Assist. concedidas'],['paint','Pts no garrafão'],['fg3a','3PA concedidos'],['fta','LL tentados concedidos'],['pace','Pace']].map(([k,n])=>chip(n,O[k])).join(''):chip(`Pontos vs ${p.pos}`,D.pos&&D.pos[p.pos])+'<span class="hint" style="align-self:center">Resto disponível com os dados reais.</span>';
+  const pt=D.pt||{};
+  $('#oplay').innerHTML=[chip('C&S',D.shot&&D.shot[0].r),chip('< 10 pés',D.shot&&D.shot[1].r),chip('Pull-up',D.shot&&D.shot[2].r)].join('')+PTN.filter(([k])=>pt[k]).map(([k,n])=>chip(n,pt[k])).join('');
+}
 const PTN=[['Spotup','Spot Up'],['Transition','Transição'],['Cut','Cut'],['PRBallHandler','PnR Ball Handler'],['PRRollman','PnR Roll Man'],['Isolation','Isolamento'],['Postup','Post Up'],['Handoff','Handoff'],['OffScreen','Off Screen'],['OffRebound','Putback'],['FT','Lances livres']];
 function renderPlayTypes(){
   const p=player(),o=opp(p),D=(TEAMS[o].def||{}).pt||{};
@@ -477,7 +501,7 @@ function renderSimilar(){
   <div class="scroll"><table><thead><tr><th>Data</th><th class="tm">Equipa</th><th>Jogador</th><th class="n">Ref.</th><th class="n">Res.</th><th class="n">Dif. %</th></tr></thead><tbody>${show.map(x=>{const v=(x.res-x.ref)/Math.max(x.ref,0.5)*100;return `<tr><td>${MES2(x.r[0])}</td><td class="tm">${esc(x.r[1])}</td><td><span class="pl">${av({id:String(x.r[2]),name:x.r[3]})}${esc(x.r[3])}</span></td><td class="n num">${fmt(x.ref)}${x.line?'':'<small>méd.</small>'}</td><td class="n num">${x.res}</td><td class="n"><span class="pct" style="background:${v>0?'var(--hit)':v<0?'var(--miss)':'var(--push)'}">${v>0?'+':''}${Math.round(v)}%</span></td></tr>`}).join('')}</tbody></table></div>
   ${rows.length>10?`<button class="more" id="simmore">${S.simAll?'Mostrar menos':`Mostrar todos (${rows.length})`}</button>`:''}`;
 }
-function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots();renderPlayTypes();renderSimilar()}
+function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar()}
 function upd(){renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar()}
 
 /* ---- eventos ---- */
@@ -485,7 +509,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-n]');if(!b)return;
   if(b.dataset.g!==undefined){S.g=+b.dataset.g;S.side=0;S.pid=TEAMS[game().a].p[0].id;S.mates={};S.sel=null;all();return}
   if(b.dataset.s!==undefined){S.side=+b.dataset.s;S.pid=TEAMS[teamCode()].p[0].id;S.mates={};S.sel=null;all();return}
-  if(b.dataset.p){S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderPlayTypes();renderSimilar();return}
+  if(b.dataset.p){S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();return}
+  if(b.dataset.tf!==undefined){S.tf=+b.dataset.tf;renderOpp();return}
   if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
   if(b.id==='simmore'){S.simAll=!S.simAll;renderSimilar();return}
   if(b.dataset.mk){S.mk=b.dataset.mk;renderMarkets();upd();return}

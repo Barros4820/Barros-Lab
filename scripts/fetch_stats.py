@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 import requests
 from nba_api.stats.endpoints import (leaguegamelog, leaguedashplayershotlocations,
     leaguedashteamshotlocations, leaguedashplayerptshot, leaguedashoppptshot, playerindex, scheduleleaguev2,
-    synergyplaytypes)
+    synergyplaytypes, leaguedashteamstats)
 from nba_api.stats.library.http import NBAStatsHTTP
 from nba_api.stats.static import teams as static_teams
 
@@ -143,7 +143,8 @@ def main():
         opp = m.split(" ")[-1]
         team_games.setdefault(a, {})[r["GAME_ID"]] = {
             "id": r["GAME_ID"], "date": r["GAME_DATE"][:10], "opp": opp, "home": " vs. " in m,
-            "margin": int(r["PLUS_MINUS"] or 0), "min": r["MIN"] or 240, "fga": r["FGA"], "fta": r["FTA"], "tov": r["TOV"], "ftm": r["FTM"]}
+            "margin": int(r["PLUS_MINUS"] or 0), "min": r["MIN"] or 240, "fga": r["FGA"], "fta": r["FTA"], "tov": r["TOV"], "ftm": r["FTM"],
+            "pts": r["PTS"], "ast": r["AST"], "fg3a": r["FG3A"], "oreb": r["OREB"]}
 
     # ---- linhas de jogadores, usage aproximado e pontos concedidos por posição ----
     players = {}
@@ -251,6 +252,44 @@ def main():
     for a, rk in rank_asc(ft_allowed).items():
         tppp.setdefault(a, {})["FT"] = rk
 
+    print("Rankings da defesa (época, L5, L10, L15)…")
+    by_gid = {}
+    for a, gs in team_games.items():
+        for gid, g in gs.items():
+            by_gid.setdefault(gid, {})[a] = g
+    poss = lambda g: (g["fga"] or 0) - (g["oreb"] or 0) + (g["tov"] or 0) + 0.44 * (g["fta"] or 0)
+    pos_pts = {}
+    for (d, gid, pp), v in per_game_pos.items():
+        pos_pts.setdefault((d, gid), {})[pp] = v
+    opp_rank = {}
+    for n in (0, 5, 10, 15):
+        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint")}
+        for a, gs in team_games.items():
+            gl = sorted(gs.values(), key=lambda g: g["date"])
+            gl = gl[-n:] if n else gl
+            opps = [o for g in gl for t, o in by_gid[g["id"]].items() if t != a]
+            if not opps:
+                continue
+            k = len(opps)
+            pa = sum(poss(o) + poss(g) for g, o in zip(gl, opps)) / 2 or 1
+            vals["defrtg"][a] = 100 * sum(o["pts"] for o in opps) / pa
+            vals["pace"][a] = pa / k
+            for f in ("ast", "fg3a", "fta"):
+                vals[f][a] = sum(o[f] or 0 for o in opps) / k
+            for pp in "GFC":
+                vals[pp][a] = sum(pos_pts.get((a, g["id"]), {}).get(pp, 0) for g in gl) / len(gl)
+        try:
+            for r in rows(call(leaguedashteamstats.LeagueDashTeamStats, season=season, measure_type_detailed_defense="Misc",
+                               last_n_games=n, per_mode_detailed="PerGame")):
+                a = abbr_by_id.get(r.get("TEAM_ID"))
+                if a and r.get("OPP_PTS_PAINT") is not None:
+                    vals["paint"][a] = r["OPP_PTS_PAINT"]
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            print(f"  Aviso: pontos no garrafão (L{n}) indisponíveis: {e}", file=sys.stderr)
+        for f, v in vals.items():
+            for a, rk in rank_asc(v).items():
+                opp_rank.setdefault(a, {}).setdefault(str(n), {})[f] = rk
+
     shot_rank = {a: [0] * len(SHOTS) for a in tshot}
     for i in range(len(SHOTS)):
         for a, rk in rank_asc({a: v[i] for a, v in tshot.items()}).items():
@@ -282,7 +321,7 @@ def main():
     defense = {a: {"pos": pos_rank.get(a, {"G": 15, "F": 15, "C": 15}),
                    "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i])} for i in range(6)],
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
-                   "pt": tppp.get(a, {})}
+                   "pt": tppp.get(a, {}), "opp": opp_rank.get(a, {})}
                for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.

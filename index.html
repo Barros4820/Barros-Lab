@@ -311,6 +311,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </section>
 
 <style>
+.simwho{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}.simwho span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:3px 10px 3px 3px;font-size:13px;font-weight:600}.simwho .av{width:24px;height:24px;font-size:9px}
 .sim .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
 .sim .sum div{background:var(--bg);border-radius:10px;padding:8px 10px;text-align:center}
 .sim .sum span{display:block;font-size:13px;color:var(--mut)}.sim .sum b{font-size:24px}
@@ -325,9 +326,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 @media(max-width:600px){.sim .sum b{font-size:20px}.sim td,.sim th{padding:6px 4px;font-size:14px}.sim .tm{display:none}.sim .pl .av{display:none}.pct{min-width:44px}}
 </style>
 <section class="card sim">
-  <div class="ch"><h2 id="simt">Jogadores semelhantes</h2><div class="seg" id="simmode" role="group" aria-label="Critério"><button data-sm="pos">Mesma posição</button><button data-sm="perfil">Perfil parecido</button></div></div>
+  <div class="ch"><h2 id="simt">Jogadores semelhantes</h2><div class="seg" id="simmode" role="group" aria-label="Critério"><button data-sm="perfil">Perfil parecido</button><button data-sm="pos">Mesma posição</button></div></div>
   <div id="sim"></div>
-  <p class="note">Ref. = linha de fecho da FanDuel nesse jogo; quando ainda não há linha gravada, usa a média da época do jogador (<small>méd.</small>). Perfil parecido = mesma posição, média do mercado a ±30% e minutos a ±6.</p>
+  <p class="note">Ref. = linha de fecho da FanDuel nesse jogo; quando ainda não há linha gravada, usa a média da época do jogador (<small>méd.</small>). Só entram jogadores com 15+ min de média e 10+ min nesse jogo. Perfil parecido = os 8 jogadores da mesma posição mais parecidos em média do mercado, minutos e usage.</p>
 </section>
 </main>
 </div>
@@ -493,7 +494,7 @@ for(const t in TEAMS){
 
 /* ---- estado ---- */
 let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='';
-const S={season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+const S={season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -726,10 +727,17 @@ function renderSimilar(){
   $('#simt').textContent=`Jogadores semelhantes · ${m[1]} vs ${TEAMS[o].name}`;
   if(!VS){$('#sim').innerHTML='<p class="hint">Disponível com os dados reais do NBA.com.</p>';return}
   const st=r=>({pts:r[6],reb:r[7],ast:r[8],tpm:r[9]});
-  const mine=AVG[p.id]||(()=>{const rs=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean),a={};for(const k of ['min','pts','reb','ast','tpm'])a[k]=rs.reduce((s,x)=>s+x[k],0)/(rs.length||1);return a})();
+  const mine=(()=>{const rs=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean),a={};for(const k of ['min','pts','reb','ast','tpm','usg'])a[k]=rs.reduce((s,x)=>s+(x[k]||0),0)/(rs.length||1);return a})();
   const myAvg=m[2](mine);
-  let list=(VS[o]||[]).filter(r=>String(r[2])!==p.id&&r[4]===p.pos);
-  if(S.sm==='perfil')list=list.filter(r=>{const a=AVG[r[2]];if(!a)return false;return Math.abs(m[2](a)-myAvg)<=Math.max(2,myAvg*0.3)&&Math.abs(a.min-mine.min)<=6});
+  // candidatos: mesma posição, titulares/rotação (≥15 min de média) e ≥10 min nesse jogo
+  let list=(VS[o]||[]).filter(r=>String(r[2])!==p.id&&r[4]===p.pos&&r[5]>=10&&(AVG[r[2]]?.min??0)>=15);
+  let picked=[];
+  if(S.sm==='perfil'){
+    const score=a=>Math.abs(m[2](a)-myAvg)/Math.max(myAvg,1)+Math.abs(a.min-mine.min)/12+(a.usg!=null&&mine.usg?Math.abs(a.usg-mine.usg)/12:0);
+    const ids=[...new Set(list.map(r=>String(r[2])))].filter(id=>{const a=AVG[id];return a&&Math.abs(m[2](a)-myAvg)<=Math.max(2,myAvg*0.35)&&Math.abs(a.min-mine.min)<=8});
+    picked=ids.sort((x,y)=>score(AVG[x])-score(AVG[y])).slice(0,8);
+    list=list.filter(r=>picked.includes(String(r[2])));
+  }
   const rows=list.map(r=>{const res=m[2](st(r)),h=((HI[nkey(r[3])]||{})[S.mk]||{})[r[0]],a=AVG[r[2]];const ref=h?h[1]:a?Math.round(m[2](a)*10)/10:null;return {r,res,ref,line:!!h}}).filter(x=>x.ref);
   if(!rows.length){$('#sim').innerHTML='<p class="hint">Ainda não há jogos de jogadores semelhantes contra esta equipa.</p>';return}
   const d=rows.map(x=>x.res-x.ref),pc=rows.map(x=>(x.res-x.ref)/Math.max(x.ref,0.5)*100),hits=rows.filter(x=>x.res>x.ref).length;
@@ -737,7 +745,8 @@ function renderSimilar(){
   const cls=v=>v>0?'good':v<0?'bad':'';
   const show=S.simAll?rows:rows.slice(0,10);
   const MES2=s=>{const [y,mo,da]=s.split('-');return `${+da} ${MES[+mo-1]}`};
-  $('#sim').innerHTML=`<div class="sum"><div><span>Dif. média</span><b class="num ${cls(ad)}">${ad>=0?'+':''}${ad.toFixed(2)}</b></div><div><span>Dif. média %</span><b class="num ${cls(ap)}">${ap>=0?'+':''}${Math.round(ap)}%</b></div><div><span>Hit rate (over)</span><b class="num ${hr>=55?'good':hr<=45?'bad':''}">${hr}%</b><small>${hits}/${rows.length}</small></div></div>
+  const who=S.sm==='perfil'&&picked.length?`<div class="simwho">${picked.map(id=>{const r=(VS[o]||[]).find(x=>String(x[2])===id);const a=AVG[id];return `<span title="${esc(r[3])}: ${m[2](a).toFixed(1)} ${esc(m[1].toLowerCase())}, ${a.min.toFixed(0)} min">${av({id,name:r[3]})}${esc(r[3].split(' ').slice(-1)[0])}</span>`}).join('')}</div>`:'';
+  $('#sim').innerHTML=who+`<div class="sum"><div><span>Dif. média</span><b class="num ${cls(ad)}">${ad>=0?'+':''}${ad.toFixed(2)}</b></div><div><span>Dif. média %</span><b class="num ${cls(ap)}">${ap>=0?'+':''}${Math.round(ap)}%</b></div><div><span>Hit rate (over)</span><b class="num ${hr>=55?'good':hr<=45?'bad':''}">${hr}%</b><small>${hits}/${rows.length}</small></div></div>
   <div class="scroll"><table><thead><tr><th>Data</th><th class="tm">Equipa</th><th>Jogador</th><th class="n">Ref.</th><th class="n">Res.</th><th class="n">Dif. %</th></tr></thead><tbody>${show.map(x=>{const v=(x.res-x.ref)/Math.max(x.ref,0.5)*100;return `<tr><td>${MES2(x.r[0])}</td><td class="tm">${esc(x.r[1])}</td><td><span class="pl">${av({id:String(x.r[2]),name:x.r[3]})}${esc(x.r[3])}</span></td><td class="n num">${fmt(x.ref)}${x.line?'':'<small>méd.</small>'}</td><td class="n num">${x.res}</td><td class="n"><span class="pct" style="background:${v>0?'var(--hit)':v<0?'var(--miss)':'var(--push)'}">${v>0?'+':''}${Math.round(v)}%</span></td></tr>`}).join('')}</tbody></table></div>
   ${rows.length>10?`<button class="more" id="simmore">${S.simAll?'Mostrar menos':`Mostrar todos (${rows.length})`}</button>`:''}`;
 }

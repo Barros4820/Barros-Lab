@@ -406,7 +406,7 @@ def main():
     avg = {}
     for pid in {x[2] for v in vs_out.values() for x in v}:
         rs = list(players[pid]["rows"].values())
-        avg[str(pid)] = {k: round(sum(x[k] for x in rs) / len(rs), 1) for k in ("min", "pts", "reb", "ast", "tpm")}
+        avg[str(pid)] = {k: round(sum(x[k] for x in rs) / len(rs), 1) for k in ("min", "pts", "reb", "ast", "tpm", "usg")}
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:

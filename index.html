@@ -185,6 +185,26 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <p class="note">C&amp;S = catch and shoot. Barra laranja: o jogador (% dos FGA). Segunda barra: o que a defesa adversária concede, com ranking — verde favorável, laranja mais ou menos, vermelho nos 8 piores.</p>
 </section>
 </div>
+
+<style>
+.sim .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.sim .sum div{background:var(--bg);border-radius:10px;padding:8px 10px;text-align:center}
+.sim .sum span{display:block;font-size:13px;color:var(--mut)}.sim .sum b{font-size:24px}
+.sim table{width:100%;border-collapse:collapse;font-size:15px}
+.sim th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--bd)}
+.sim td{padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.sim td.n,.sim th.n{text-align:right}
+.sim .pl{display:flex;align-items:center;gap:8px;white-space:normal}.sim .pl .av{width:30px;height:30px;font-size:11px;flex:none}
+.sim small{color:var(--mut);margin-left:3px}
+.pct{display:inline-block;min-width:52px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700;color:#fff}
+.more{margin-top:10px;border:1px solid var(--bd);background:var(--bg);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
+@media(max-width:600px){.sim .sum b{font-size:20px}.sim td,.sim th{padding:6px 4px;font-size:14px}.sim .tm{display:none}.sim .pl .av{display:none}.pct{min-width:44px}}
+</style>
+<section class="card sim">
+  <div class="ch"><h2 id="simt">Jogadores semelhantes</h2><div class="seg" id="simmode" role="group" aria-label="Critério"><button data-sm="pos">Mesma posição</button><button data-sm="perfil">Perfil parecido</button></div></div>
+  <div id="sim"></div>
+  <p class="note">Ref. = linha de fecho da FanDuel nesse jogo; quando ainda não há linha gravada, usa a média da época do jogador (<small>méd.</small>). Perfil parecido = mesma posição, média do mercado a ±30% e minutos a ±6.</p>
+</section>
 </main>
 </div>
 
@@ -274,7 +294,8 @@ for(const t in TEAMS){
 }
 
 /* ---- estado ---- */
-const S={g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+let VS=null,AVG={},HI={};
+const S={sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -410,15 +431,39 @@ function renderShots(){
     <div class="bar"><i style="width:${Math.min(100,ps.f)}%;background:var(--ora)"></i><em>${esc(p.name.split(' ').slice(-1)[0])} ${ps.f}%</em></div>
     <div class="bar"><i style="width:${Math.min(100,df)}%;background:color-mix(in srgb,${TIERC[tier(r)]} 60%,transparent)"></i><em>${esc(o)} concede ${df}% · #${r}</em></div></div>`}).join('');
 }
-function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots()}
-function upd(){renderPlayers();renderHead();renderMates();draw();renderDetail()}
+const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
+function renderSimilar(){
+  for(const b of document.querySelectorAll('#simmode button'))b.setAttribute('aria-pressed',b.dataset.sm===S.sm);
+  const p=player(),o=opp(p),m=mkd();
+  $('#simt').textContent=`Jogadores semelhantes · ${m[1]} vs ${TEAMS[o].name}`;
+  if(!VS){$('#sim').innerHTML='<p class="hint">Disponível com os dados reais do NBA.com.</p>';return}
+  const st=r=>({pts:r[6],reb:r[7],ast:r[8],tpm:r[9]});
+  const mine=AVG[p.id]||(()=>{const rs=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean),a={};for(const k of ['min','pts','reb','ast','tpm'])a[k]=rs.reduce((s,x)=>s+x[k],0)/(rs.length||1);return a})();
+  const myAvg=m[2](mine);
+  let list=(VS[o]||[]).filter(r=>String(r[2])!==p.id&&r[4]===p.pos);
+  if(S.sm==='perfil')list=list.filter(r=>{const a=AVG[r[2]];if(!a)return false;return Math.abs(m[2](a)-myAvg)<=Math.max(2,myAvg*0.3)&&Math.abs(a.min-mine.min)<=6});
+  const rows=list.map(r=>{const res=m[2](st(r)),h=((HI[nkey(r[3])]||{})[S.mk]||{})[r[0]],a=AVG[r[2]];const ref=h?h[1]:a?Math.round(m[2](a)*10)/10:null;return {r,res,ref,line:!!h}}).filter(x=>x.ref);
+  if(!rows.length){$('#sim').innerHTML='<p class="hint">Ainda não há jogos de jogadores semelhantes contra esta equipa.</p>';return}
+  const d=rows.map(x=>x.res-x.ref),pc=rows.map(x=>(x.res-x.ref)/Math.max(x.ref,0.5)*100),hits=rows.filter(x=>x.res>x.ref).length;
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,ad=mean(d),ap=mean(pc),hr=Math.round(hits/rows.length*100);
+  const cls=v=>v>0?'good':v<0?'bad':'';
+  const show=S.simAll?rows:rows.slice(0,10);
+  const MES2=s=>{const [y,mo,da]=s.split('-');return `${+da} ${MES[+mo-1]}`};
+  $('#sim').innerHTML=`<div class="sum"><div><span>Dif. média</span><b class="num ${cls(ad)}">${ad>=0?'+':''}${ad.toFixed(2)}</b></div><div><span>Dif. média %</span><b class="num ${cls(ap)}">${ap>=0?'+':''}${Math.round(ap)}%</b></div><div><span>Hit rate (over)</span><b class="num ${hr>=55?'good':hr<=45?'bad':''}">${hr}%</b><small>${hits}/${rows.length}</small></div></div>
+  <div class="scroll"><table><thead><tr><th>Data</th><th class="tm">Equipa</th><th>Jogador</th><th class="n">Ref.</th><th class="n">Res.</th><th class="n">Dif. %</th></tr></thead><tbody>${show.map(x=>{const v=(x.res-x.ref)/Math.max(x.ref,0.5)*100;return `<tr><td>${MES2(x.r[0])}</td><td class="tm">${esc(x.r[1])}</td><td><span class="pl">${av({id:String(x.r[2]),name:x.r[3]})}${esc(x.r[3])}</span></td><td class="n num">${fmt(x.ref)}${x.line?'':'<small>méd.</small>'}</td><td class="n num">${x.res}</td><td class="n"><span class="pct" style="background:${v>0?'var(--hit)':v<0?'var(--miss)':'var(--push)'}">${v>0?'+':''}${Math.round(v)}%</span></td></tr>`}).join('')}</tbody></table></div>
+  ${rows.length>10?`<button class="more" id="simmore">${S.simAll?'Mostrar menos':`Mostrar todos (${rows.length})`}</button>`:''}`;
+}
+function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots();renderSimilar()}
+function upd(){renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar()}
 
 /* ---- eventos ---- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-n]');if(!b)return;
   if(b.dataset.g!==undefined){S.g=+b.dataset.g;S.side=0;S.pid=TEAMS[game().a].p[0].id;S.mates={};S.sel=null;all();return}
   if(b.dataset.s!==undefined){S.side=+b.dataset.s;S.pid=TEAMS[teamCode()].p[0].id;S.mates={};S.sel=null;all();return}
-  if(b.dataset.p){S.pid=b.dataset.p;S.sel=null;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();return}
+  if(b.dataset.p){S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderSimilar();return}
+  if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
+  if(b.id==='simmore'){S.simAll=!S.simAll;renderSimilar();return}
   if(b.dataset.mk){S.mk=b.dataset.mk;renderMarkets();upd();return}
   if(b.closest('#ngames')){S.n=+b.dataset.n;renderMarkets();upd();return}
   if(b.dataset.m&&b.closest('#zmode')){S.zm=b.dataset.m;renderMarkets();renderZones();return}
@@ -451,7 +496,7 @@ function fromReal(st,ln,hi){
     if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
   }
   for(const k in TEAMS)delete TEAMS[k];
-  Object.assign(TEAMS,TT);Object.assign(LOG,LL);GAMES.length=0;GAMES.push(...GG);
+  Object.assign(TEAMS,TT);Object.assign(LOG,LL);VS=st.vs||null;AVG=st.avg||{};HI=hi||{};GAMES.length=0;GAMES.push(...GG);
   return true;
 }
 async function start(){

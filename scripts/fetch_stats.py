@@ -147,6 +147,7 @@ def main():
     players = {}
     allowed = {}  # (equipa defensora, posição) -> [pontos por jogo]
     per_game_pos = {}
+    vs_rows = {}  # equipa defensora -> jogos de adversários contra ela
     for r in plog:
         a, gid, pid = r["TEAM_ABBREVIATION"], r["GAME_ID"], r["PLAYER_ID"]
         tg = team_games.get(a, {}).get(gid)
@@ -164,6 +165,8 @@ def main():
         players[pid]["rows"][gid] = {"min": round(mins), "pts": r["PTS"], "reb": r["REB"], "ast": r["AST"],
             "tpm": r["FG3M"], "tpa": r["FG3A"], "fgm": r["FGM"], "fga": r["FGA"], "ftm": r["FTM"], "fta": r["FTA"],
             "pf": r["PF"], "usg": round(usg, 1)}
+        vs_rows.setdefault(tg["opp"], []).append([tg["date"], a, pid, r["PLAYER_NAME"], pos.get(pid, "F"), round(mins),
+                                                  r["PTS"], r["REB"], r["AST"], r["FG3M"]])
         key = (tg["opp"], gid, pos.get(pid, "F"))
         per_game_pos[key] = per_game_pos.get(key, 0) + r["PTS"]
     for (d, gid, p), v in per_game_pos.items():
@@ -241,10 +244,17 @@ def main():
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)]}
                for a in set(tfreq) | set(tshot)}
 
+    # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.
+    vs_out = {a: sorted(vs_rows.get(a, []), key=lambda x: x[0], reverse=True) for a in playing}
+    avg = {}
+    for pid in {x[2] for v in vs_out.values() for x in v}:
+        rs = list(players[pid]["rows"].values())
+        avg[str(pid)] = {k: round(sum(x[k] for x in rs) / len(rs), 1) for k in ("min", "pts", "reb", "ast", "tpm")}
+
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump({"updated": now.isoformat(), "season": season, "games": games_today, "teams": teams_out,
-                   "defense": defense}, f, separators=(",", ":"))
+                   "defense": defense, "vs": vs_out, "avg": avg}, f, separators=(",", ":"))
     print(f"OK: {len(games_today)} jogos, {sum(len(t['players']) for t in teams_out.values())} jogadores.")
 
 

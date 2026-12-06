@@ -604,7 +604,7 @@ function draw(){
   const nr=W<520,hasOv=S.ov!=='none',ovv=G=>S.ov==='opp'?oppAllowed(G.opp,p):G.rows[p.id][S.ov];
   const pl=nr?40:50,pr=hasOv?(nr?28:36):8,pt=14,pb=nr?40:52;
   const vals=gl.map(G=>m[2](G.rows[p.id]));
-  const n=gl.length+1,top=Math.max(...vals,L,1)*1.15,iw=W-pl-pr,ih=H-pt-pb,slot=Math.min(iw/n,nr?32:42),bw=Math.min(nr?26:32,slot*0.78),x0=pl+iw-slot*n-(slot<iw/n?6:0);
+  const n=gl.length+1,top=Math.max(...vals,L,1)*1.15,iw=W-pl-pr,ih=H-pt-pb,slot=Math.min(iw/n,nr?32:42),bw=Math.min(nr?26:32,slot*0.78),x0=pl+(iw-slot*n)/2;
   const y=v=>pt+ih-v/top*ih,ls=nr?Math.min(16,slot*0.9):Math.min(22,slot*0.8);
   let out='';const st=niceStep(top);
   for(let t=0;t<=top;t+=st)out+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" class="gr"/><text x="${pl-6}" y="${y(t)+4}" class="ax" text-anchor="end">${t}</text>`;

@@ -154,16 +154,48 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .dnp{margin-top:8px;font-size:14px;color:var(--mut)}.dnp b{color:var(--ink);font-weight:600}
 .hint{margin:0;color:var(--mut);font-size:14px}
 </style>
-<section class="card">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start}
+.cw.nof{grid-template-columns:minmax(0,1fr)}.cw.nof .filt{display:none}
+.filt{background:var(--bg);border-radius:12px;padding:12px 14px}
+.fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.fh b{flex:1;font-size:17px}
+.fh button{border:1px solid var(--bd);background:var(--pn);border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;font-weight:600}
+.fl{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin:14px 0 4px}.fl span{color:var(--ora)}
+.filt input[type=range]{width:100%;accent-color:var(--ora);height:28px}
+.filt select{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--ink);padding:0 8px;font:500 15px Barlow,sans-serif}
+.filt .seg{background:var(--pn)}.filt .seg button{flex:1}
+.fq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fq button{border:1px solid var(--bd);background:var(--pn);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+.fbtn{border:1px solid var(--bd);background:var(--bg);border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
+.fbtn i{font-style:normal;background:var(--ora);color:#fff;border-radius:999px;padding:0 7px;margin-left:6px;font-size:13px}
+@media(max-width:1100px){.cw{grid-template-columns:minmax(0,1fr)}.filt{order:-1}}
+</style>
+<section class="card cw" id="cw">
+<div>
   <div class="ctl">
     <div class="seg" id="ngames" role="group" aria-label="Jogos"></div>
     <label class="ovs">Linha azul <select id="ov"></select></label>
+    <button class="fbtn" id="fopen">Filtros<i id="fcnt" hidden></i></button>
   </div>
   <div class="lbl">Colegas — toque para alternar: todos → com → sem</div>
   <div class="mates" id="mates"></div>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg><div class="tip" id="tip" hidden></div></div>
   <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span id="ovleg"></span></div>
   <div class="det" id="detail"></div>
+</div>
+<aside class="filt" aria-label="Filtros">
+  <div class="fh"><b>Filtros</b><button id="freset">Repor</button><button id="fclose" aria-label="Fechar filtros">✕</button></div>
+  <div class="fl">Minutos <span id="fminv"></span></div>
+  <input type="range" id="fmin" min="0" max="60" step="1" aria-label="Minutos mínimos">
+  <input type="range" id="fmax" min="0" max="60" step="1" aria-label="Minutos máximos">
+  <div class="fl">Local</div>
+  <div class="seg" id="floc" role="group" aria-label="Local"><button data-loc="all">Todos</button><button data-loc="h">Casa</button><button data-loc="a">Fora</button></div>
+  <div class="fl">Ranking do adversário <span id="frv"></span></div>
+  <select id="fos" aria-label="Estatística do adversário"></select>
+  <input type="range" id="fr1" min="1" max="30" step="1" aria-label="Ranking mínimo">
+  <input type="range" id="fr2" min="1" max="30" step="1" aria-label="Ranking máximo">
+  <div class="fq"><button data-fq="9">Sem os 8 piores</button><button data-fq="23">Só favoráveis</button><button data-fq="1">Todos</button></div>
+  <p class="note" id="fnote"></p>
+</aside>
 </section>
 
 <style>
@@ -353,8 +385,8 @@ for(const t in TEAMS){
 }
 
 /* ---- estado ---- */
-let VS=null,AVG={},HI={};
-const S={gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+let VS=null,AVG={},HI={},DEF=null;
+const S={f:{min:0,max:60,loc:'all',os:'mk',r1:1,r2:30},gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -364,8 +396,19 @@ const fdLine=p=>p.lines[S.mk];
 const avgAll=(p,f)=>{const r=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean);return r.reduce((s,x)=>s+f(x),0)/r.length};
 const line=()=>{const p=player(),k=p.id+'|'+S.mk;if(k in S.ln)return S.ln[k];const l=fdLine(p);return l?l.cur:Math.max(0.5,Math.floor(avgAll(p,mkd()[2]))+0.5)};
 const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+const F0={min:0,max:60,loc:'all',os:'mk',r1:1,r2:30};
+const RKC={};
+function oppRank(t,p){
+  if(!DEF)return null;
+  if(S.f.os==='mk'){const k=S.mk+'|'+p.pos;if(!RKC[k]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[k]={};o.forEach((a,i)=>RKC[k][a]=i+1)}return RKC[k][t]??null}
+  return ((DEF[t]||{}).opp||{})['0']?.[S.f.os]??null;
+}
+function fActive(){const f=S.f;return (f.min>F0.min||f.max<F0.max)+(f.loc!=='all')+(f.r1>1||f.r2<30)}
 function gamesFor(p){
   let gl=LOG[p.team].filter(G=>G.rows[p.id]);
+  const f=S.f;
+  gl=gl.filter(G=>{const r=G.rows[p.id];if(r.min<f.min||r.min>f.max)return false;if(f.loc==='h'&&!G.home)return false;if(f.loc==='a'&&G.home)return false;
+    if(f.r1>1||f.r2<30){const rk=oppRank(G.opp,p);if(rk==null||rk<f.r1||rk>f.r2)return false}return true});
   for(const [id,m] of Object.entries(S.mates)){if(id===p.id)continue;if(m==='with')gl=gl.filter(G=>!G.out.has(id));if(m==='without')gl=gl.filter(G=>G.out.has(id))}
   return S.n?gl.slice(-S.n):gl;
 }
@@ -553,8 +596,19 @@ function renderSimilar(){
   <div class="scroll"><table><thead><tr><th>Data</th><th class="tm">Equipa</th><th>Jogador</th><th class="n">Ref.</th><th class="n">Res.</th><th class="n">Dif. %</th></tr></thead><tbody>${show.map(x=>{const v=(x.res-x.ref)/Math.max(x.ref,0.5)*100;return `<tr><td>${MES2(x.r[0])}</td><td class="tm">${esc(x.r[1])}</td><td><span class="pl">${av({id:String(x.r[2]),name:x.r[3]})}${esc(x.r[3])}</span></td><td class="n num">${fmt(x.ref)}${x.line?'':'<small>méd.</small>'}</td><td class="n num">${x.res}</td><td class="n"><span class="pct" style="background:${v>0?'var(--hit)':v<0?'var(--miss)':'var(--push)'}">${v>0?'+':''}${Math.round(v)}%</span></td></tr>`}).join('')}</tbody></table></div>
   ${rows.length>10?`<button class="more" id="simmore">${S.simAll?'Mostrar menos':`Mostrar todos (${rows.length})`}</button>`:''}`;
 }
-function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar()}
-function upd(){renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar()}
+function renderFilt(){
+  const f=S.f,p=player(),m=mkd();
+  $('#fmin').value=f.min;$('#fmax').value=f.max;$('#fminv').textContent=`${f.min}–${f.max} min`;
+  for(const b of document.querySelectorAll('#floc button'))b.setAttribute('aria-pressed',b.dataset.loc===f.loc);
+  $('#fos').innerHTML=[['mk',`${m[1]} concedidos a ${p.pos}`],['defrtg','DefRtg'],['pace','Pace'],['ast','Assist. concedidas'],['fg3a','3PA concedidos'],['fta','LL tentados concedidos'],['paint','Pts no garrafão']].map(([k,n])=>`<option value="${k}"${k===f.os?' selected':''}>${esc(n)}</option>`).join('');
+  $('#fos').disabled=$('#fr1').disabled=$('#fr2').disabled=!DEF;
+  $('#fr1').value=f.r1;$('#fr2').value=f.r2;$('#frv').textContent=`#${f.r1}–#${f.r2}`;
+  const all=LOG[p.team].filter(G=>G.rows[p.id]).length,got=gamesFor(p).length,n=fActive();
+  $('#fnote').innerHTML=DEF?`#30 = concede mais. Ex.: de #9 a #30 tira as 8 equipas que menos concedem. Rankings da época atual.<br><b>${got} de ${all} jogos</b> com estes filtros.`:'O filtro do adversário fica disponível com os dados reais.';
+  $('#fcnt').hidden=!n;$('#fcnt').textContent=n;
+}
+function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt()}
+function upd(){renderFilt();renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar()}
 
 /* ---- eventos ---- */
 document.addEventListener('click',e=>{
@@ -562,7 +616,11 @@ document.addEventListener('click',e=>{
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
-  if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();return}
+  if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();return}
+  if(b.dataset.loc){S.f.loc=b.dataset.loc;S.sel=null;upd();return}
+  if(b.dataset.fq){S.f.r1=+b.dataset.fq;S.f.r2=30;upd();return}
+  if(b.id==='freset'){S.f={...F0};upd();return}
+  if(b.id==='fclose'||b.id==='fopen'){const c=$('#cw').classList.toggle('nof');try{localStorage.setItem('bl-nof',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
   if(b.dataset.tf!==undefined){S.tf=+b.dataset.tf;renderOpp();return}
   if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
   if(b.id==='simmore'){S.simAll=!S.simAll;renderSimilar();return}
@@ -575,6 +633,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.n!==undefined&&b.closest('#chart')){S.sel=+b.dataset.n;draw();renderDetail()}
 });
 $('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
+for(const id of ['fmin','fmax','fr1','fr2'])$('#'+id).addEventListener('input',()=>{let a=+$('#fmin').value,b=+$('#fmax').value,c=+$('#fr1').value,d=+$('#fr2').value;if(a>b)[a,b]=[b,a];if(c>d)[c,d]=[d,c];Object.assign(S.f,{min:a,max:b,r1:c,r2:d});S.sel=null;upd()});
+$('#fos').addEventListener('change',e=>{S.f.os=e.target.value;upd()});
+try{if(localStorage.getItem('bl-nof')||matchMedia('(max-width:1100px)').matches)$('#cw').classList.add('nof')}catch(e){}
 $('#smk').addEventListener('change',e=>{S.mk=e.target.value;renderMarkets();upd()});
 $('#sgame').addEventListener('change',e=>{S.gf=+e.target.value;if(S.gf>=0)S.open.add(S.gf);renderSide()});
 $('#sq').addEventListener('input',e=>{S.q=e.target.value;renderSide()});
@@ -609,7 +670,7 @@ function fromReal(st,ln,hi){
     if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
   }
   for(const k in TEAMS)delete TEAMS[k];
-  Object.assign(TEAMS,TT);Object.assign(LOG,LL);VS=st.vs||null;AVG=st.avg||{};HI=hi||{};GAMES.length=0;GAMES.push(...GG);
+  Object.assign(TEAMS,TT);Object.assign(LOG,LL);VS=st.vs||null;AVG=st.avg||{};HI=hi||{};DEF=st.defense||null;GAMES.length=0;GAMES.push(...GG);
   return true;
 }
 async function start(){

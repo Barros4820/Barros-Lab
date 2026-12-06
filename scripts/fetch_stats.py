@@ -151,6 +151,7 @@ def main():
     players = {}
     allowed = {}  # (equipa defensora, posição) -> [pontos por jogo]
     per_game_pos = {}
+    pos_stats = {}
     vs_rows = {}  # equipa defensora -> jogos de adversários contra ela
     for r in plog:
         a, gid, pid = r["TEAM_ABBREVIATION"], r["GAME_ID"], r["PLAYER_ID"]
@@ -173,6 +174,14 @@ def main():
                                                   r["PTS"], r["REB"], r["AST"], r["FG3M"]])
         key = (tg["opp"], gid, pos.get(pid, "F"))
         per_game_pos[key] = per_game_pos.get(key, 0) + r["PTS"]
+        acc = pos_stats.setdefault(key, [0, 0, 0, 0])
+        for i, f in enumerate(("PTS", "REB", "AST", "FG3M")):
+            acc[i] += r[f] or 0
+    posv = {}  # equipa defensora -> posição -> médias concedidas por jogo
+    for (d, gid, pp), v in pos_stats.items():
+        posv.setdefault(d, {}).setdefault(pp, []).append(v)
+    posv = {d: {pp: dict(zip(("pts", "reb", "ast", "tpm"), (round(sum(x[i] for x in vs) / len(vs), 2) for i in range(4))))
+                for pp, vs in ps.items()} for d, ps in posv.items()}
     for (d, gid, p), v in per_game_pos.items():
         allowed.setdefault((d, p), []).append(v)
 
@@ -363,7 +372,7 @@ def main():
     defense = {a: {"pos": pos_rank.get(a, {"G": 15, "F": 15, "C": 15}),
                    "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i])} for i in range(6)],
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
-                   "pt": tppp.get(a, {}), "opp": opp_rank.get(a, {})}
+                   "pt": tppp.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {})}
                for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.

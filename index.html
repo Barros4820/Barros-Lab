@@ -53,15 +53,37 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.plist{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.pi{flex:0 0 235px;scroll-snap-align:start}}
 </style>
 <header class="top"><h1>Barros <span>Lab</span></h1><p id="src">A carregar…</p></header>
-<div class="app">
+<style>
+.sbar{display:flex;gap:6px}
+.sbar select,.side select,.side input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);padding:0 10px;font:500 16px Barlow,sans-serif}
+.side .ctlrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
+.side input{margin-top:6px}
+.icon{flex:none;width:42px;height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);cursor:pointer;font-size:18px;font-weight:700}
+.glist{display:grid;gap:8px;margin-top:10px}
+.gc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;color:var(--ink)}
+.gc[aria-expanded=true]{border-color:var(--ora)}
+.gc .tm{display:grid;justify-items:center;gap:4px;min-width:0}
+.gc .lg{width:38px;height:38px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.gc .lg img{width:38px;height:38px;object-fit:contain}
+.gc b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gc .tt{font-size:13px;color:var(--mut);line-height:1.25}.gc .tt b{display:block;color:var(--ink);font-size:15px}
+.ghd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);margin:10px 4px 4px}
+.ghd img{width:20px;height:20px;object-fit:contain}
+.gbody{display:grid;gap:6px}
+.nol{border:0;background:none;color:var(--mut);font:600 14px Barlow,sans-serif;cursor:pointer;padding:6px 4px;text-align:left}
+.sopen{display:none;align-items:center;gap:6px;margin-bottom:12px;border:1px solid var(--bd);background:var(--pn);border-radius:10px;min-height:42px;padding:0 14px;font-weight:700;cursor:pointer}
+.app.noside{grid-template-columns:minmax(0,1fr)}.app.noside .side{display:none}.app.noside .sopen{display:inline-flex}
+</style>
+<div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
-  <div class="lbl" style="margin-top:2px">Jogos de hoje</div>
-  <div class="chips" id="games"></div>
-  <div class="tabs" id="teams"></div>
-  <div class="plist" id="plist"></div>
+  <div class="sbar"><select id="sgame" aria-label="Jogo"></select><button class="icon" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">⟨</button></div>
+  <div class="ctlrow" style="grid-template-columns:minmax(0,1fr)"><select id="smk" aria-label="Mercado"></select></div>
+  <input id="sq" type="search" placeholder="Procurar jogadores ou equipas…" aria-label="Procurar">
+  <div class="glist" id="glist"></div>
 </aside>
 
 <main>
+<button class="sopen" id="sopen">☰ Jogos e jogadores</button>
 <style>
 .card{background:var(--pn);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
@@ -332,7 +354,7 @@ for(const t in TEAMS){
 
 /* ---- estado ---- */
 let VS=null,AVG={},HI={};
-const S={tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+const S={gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -353,18 +375,27 @@ const TIERC={good:'#2fae62',mid:'#f0a03c',bad:'#e0484e'};
 const rk=r=>`<b class="${tier(r)}">#${r}</b>`;
 
 /* ---- render ---- */
-function renderGames(){
-  $('#games').innerHTML=GAMES.map((g,i)=>`<button class="chip" data-g="${i}" aria-pressed="${i===S.g}">${esc(g.a)} @ ${esc(g.h)}<small>${esc(g.t)}</small></button>`).join('');
-  const g=game();
-  $('#teams').innerHTML=[g.a,g.h].map((t,i)=>`<button data-s="${i}" aria-pressed="${i===S.side}">${esc(t)} · ${esc(TEAMS[t].name)}</button>`).join('');
+const TID={ATL:1610612737,BOS:1610612738,CLE:1610612739,NOP:1610612740,CHI:1610612741,DAL:1610612742,DEN:1610612743,GSW:1610612744,HOU:1610612745,LAC:1610612746,LAL:1610612747,MIA:1610612748,MIL:1610612749,MIN:1610612750,BKN:1610612751,NYK:1610612752,ORL:1610612753,IND:1610612754,PHI:1610612755,PHX:1610612756,POR:1610612757,SAC:1610612758,SAS:1610612759,OKC:1610612760,TOR:1610612761,UTA:1610612762,MEM:1610612763,WAS:1610612764,DET:1610612765,CHA:1610612766};
+const logo=t=>`<span class="lg">${esc(t)}${TID[t]?`<img src="https://cdn.nba.com/logos/nba/${TID[t]}/global/L/logo.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+const prow=p=>{const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>';
+  if(l){const d=l.cur-l.open;ln=`<span class="ln num">${fmt(l.cur)}<small>abriu ${fmt(l.open)} ${d>0?'<span class="up">▲</span>':d<0?'<span class="dn">▼</span>':'='}</small></span>`}
+  return `<button class="pi" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span><b>${esc(p.name)}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}</span></span>${ln}</button>`};
+function renderSide(){
+  $('#smk').innerHTML=MK.map(([k,n])=>`<option value="${k}"${k===S.mk?' selected':''}>${esc(n)}</option>`).join('');
+  $('#sgame').innerHTML=`<option value="-1">Todos os jogos (${GAMES.length})</option>`+GAMES.map((g,i)=>`<option value="${i}"${i===S.gf?' selected':''}>${esc(g.a)} @ ${esc(g.h)} · ${esc(g.t)}</option>`).join('');
+  const q=nkey(S.q||''),T=t=>TEAMS[t];
+  const hitT=t=>q&&(nkey(t).includes(q)||nkey(T(t).name).includes(q));
+  $('#glist').innerHTML=GAMES.map((g,i)=>{
+    if(S.gf>=0&&i!==S.gf)return '';
+    const lists=[g.a,g.h].map(t=>({t,ps:T(t).p.filter(p=>!q||hitT(t)||nkey(p.name).includes(q))}));
+    if(q&&!lists.some(x=>x.ps.length))return '';
+    const open=q?true:S.open.has(i);
+    const body=open?`<div class="gbody">${lists.map(({t,ps})=>{const w=ps.filter(p=>p.lines[S.mk]),wo=ps.filter(p=>!p.lines[S.mk]),k=t+'|'+i,showAll=q||S.nol.has(k);
+      if(q&&!ps.length)return '';
+      return `<div class="ghd">${TID[t]?`<img src="https://cdn.nba.com/logos/nba/${TID[t]}/global/L/logo.svg" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(t)} · ${esc(T(t).name)}</div>${w.map(prow).join('')}${showAll?wo.map(prow).join(''):wo.length?`<button class="nol" data-nol="${k}">+ ${wo.length} jogadores sem linha · mostrar</button>`:''}`}).join('')}</div>`:'';
+    return `<button class="gc" data-gi="${i}" aria-expanded="${open}"><span class="tm">${logo(g.a)}<b>${esc(T(g.a).name)}</b></span><span class="tt">${esc(g.d||'Hoje')}<b>${esc(g.t)}</b></span><span class="tm">${logo(g.h)}<b>${esc(T(g.h).name)}</b></span></button>${body}`}).join('')||'<p class="hint">Nada encontrado.</p>';
 }
-function renderPlayers(){
-  const T=TEAMS[teamCode()];
-  $('#plist').innerHTML=T.p.map(p=>{
-    const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>';
-    if(l){const d=l.cur-l.open;ln=`<span class="ln num">${fmt(l.cur)}<small>abriu ${fmt(l.open)} ${d>0?'<span class="up">▲</span>':d<0?'<span class="dn">▼</span>':'='}</small></span>`}
-    return `<button class="pi" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span><b>${esc(p.name)}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}</span></span>${ln}</button>`}).join('');
-}
+const renderGames=renderSide,renderPlayers=renderSide;
 function renderMarkets(){
   $('#markets').innerHTML=MK.map(([k,n])=>`<button class="chip" data-mk="${k}" aria-pressed="${k===S.mk}">${esc(n)}</button>`).join('');
   $('#ngames').innerHTML=[[5,'L5'],[10,'L10'],[20,'L20'],[0,'Época']].map(([n,l])=>`<button data-n="${n}" aria-pressed="${n===S.n}">${l}</button>`).join('');
@@ -528,9 +559,10 @@ function upd(){renderPlayers();renderHead();renderMates();draw();renderDetail();
 /* ---- eventos ---- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-n]');if(!b)return;
-  if(b.dataset.g!==undefined){S.g=+b.dataset.g;S.side=0;S.pid=TEAMS[game().a].p[0].id;S.mates={};S.sel=null;all();return}
-  if(b.dataset.s!==undefined){S.side=+b.dataset.s;S.pid=TEAMS[teamCode()].p[0].id;S.mates={};S.sel=null;all();return}
-  if(b.dataset.p){S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();return}
+  if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
+  if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
+  if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
+  if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();return}
   if(b.dataset.tf!==undefined){S.tf=+b.dataset.tf;renderOpp();return}
   if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
   if(b.id==='simmore'){S.simAll=!S.simAll;renderSimilar();return}
@@ -543,6 +575,11 @@ document.addEventListener('click',e=>{
   if(b.dataset.n!==undefined&&b.closest('#chart')){S.sel=+b.dataset.n;draw();renderDetail()}
 });
 $('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
+$('#smk').addEventListener('change',e=>{S.mk=e.target.value;renderMarkets();upd()});
+$('#sgame').addEventListener('change',e=>{S.gf=+e.target.value;if(S.gf>=0)S.open.add(S.gf);renderSide()});
+$('#sq').addEventListener('input',e=>{S.q=e.target.value;renderSide()});
+try{if(localStorage.getItem('bl-noside'))$('#app').classList.add('noside')}catch(e){}
+if(matchMedia('(max-width:860px)').matches)S.open.clear();
 {const fig=$('#fig'),tip=$('#tip');
  fig.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('.hz');if(!t){tip.hidden=true;return}
    const p=player(),G=LOG[p.team].find(g=>g.n===+t.dataset.n&&g.rows[p.id]);if(!G){tip.hidden=true;return}
@@ -563,7 +600,7 @@ function fromReal(st,ln,hi){
     TT[t]={name:T.name||t,p,def:(st.defense||{})[t]||dflt};
     LL[t]=T.games.map((g,n)=>({n,date:new Date(g.date+'T12:00:00'),opp:g.opp,home:!!g.home,margin:g.margin||1,out:new Set((g.out||[]).map(String)),rows:g.rows||{},ln:{}}));
   }
-  for(const g of st.games)if(TT[g.a]&&TT[g.h])GG.push({a:g.a,h:g.h,t:hm(g.utc)});
+  for(const g of st.games)if(TT[g.a]&&TT[g.h])GG.push({a:g.a,h:g.h,t:hm(g.utc),d:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(g.utc).getDay()]});
   if(!GG.length)return false;
   const props=Object.values((ln&&ln.props)||{}).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
   for(const t in TT)for(const p of TT[t].p){

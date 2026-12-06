@@ -48,7 +48,8 @@ def market(t, segment):
 def fetch(key):
     items, cursor = [], None
     for page in range(40):
-        params = {"league": "nba", "sportsbook": BOOK, "is_live": "false", "limit": 200}
+        # só props e só a linha principal: muito menos páginas do que pedir tudo (e não pára a meio)
+        params = {"league": "nba", "sportsbook": BOOK, "is_live": "false", "market": "props", "is_main_line": "true", "limit": 200}
         if cursor:
             params["cursor"] = cursor
         r = requests.get(API, params=params, headers={"X-API-Key": key}, timeout=60)
@@ -63,6 +64,7 @@ def fetch(key):
         if not cursor or not pg.get("has_more", True):
             break
         time.sleep(5.5)  # plano grátis: 12 pedidos por minuto
+    print(f"{len(items)} registos em {page + 1} páginas.")
     return items
 
 

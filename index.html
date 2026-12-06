@@ -139,12 +139,14 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 #chart .hz{fill:transparent;cursor:pointer}
 #chart .up{fill:color-mix(in srgb,var(--mut) 10%,transparent);stroke:var(--mut);stroke-dasharray:4 3}
 .oppleg{margin-top:8px;font-size:15px;background:var(--bg);border-radius:10px;padding:8px 12px}.oppleg:empty{display:none}
-.tip{position:absolute;z-index:5;width:230px;background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;overflow:hidden;pointer-events:none}
-.tip .th{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 12px;font-weight:700;border-bottom:1px solid var(--bd)}
-.tip .badge{font-size:12px;padding:2px 7px;border-radius:6px;color:#fff;white-space:nowrap}
-.tip .rw{display:flex;justify-content:space-between;padding:5px 12px}.tip .rw span{color:var(--mut)}.tip .rw b{font-weight:600}
+.tip{position:absolute;z-index:5;width:184px;background:var(--pn);color:var(--ink);border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:12.5px;line-height:1.3;overflow:hidden;pointer-events:none}
+.tip .th{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:7px 9px;font-weight:700;font-size:12.5px;border-bottom:1px solid var(--bd)}
+.tip .cl{padding:5px 9px;border-bottom:1px solid var(--bd);font-size:12px;color:var(--mut)}.tip .cl b{color:var(--ink)}.tip .cl i{font-style:normal}.tip .fdl{font:700 9px Barlow,sans-serif;background:#1b6ef3;color:#fff;border-radius:4px;padding:1px 4px}
+.tip .tr{padding:3px 0}
+.tip .badge{font-size:11px;padding:1px 6px;border-radius:5px;color:#fff;white-space:nowrap}
+.tip .rw{display:flex;justify-content:space-between;padding:2px 9px}.tip .rw span{color:var(--mut)}.tip .rw b{font-weight:600}
 .tip .hl{background:color-mix(in srgb,#4a7dff 22%,transparent)}
-.tip .dn{border-top:1px solid var(--bd);padding:7px 12px;font-size:13px;color:var(--mut)}.tip .dn div{display:flex;justify-content:space-between;color:var(--ink)}
+.tip .dn{border-top:1px solid var(--bd);padding:5px 9px;font-size:12px;color:var(--mut)}.tip .dn em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}.tip .dn div{display:flex;justify-content:space-between;color:var(--ink)}
 @media(hover:hover) and (pointer:fine){#detail{display:none}}
 #chart .empty{fill:var(--mut);font:500 15px Barlow,sans-serif}
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
@@ -210,7 +212,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
     <button class="fbtn" id="fopen">Filtros<i id="fcnt" hidden></i></button>
   </div>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg><div class="tip" id="tip" hidden></div></div>
-  <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span id="ovleg"></span></div>
+  <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span><i style="background:none;border-top:2.5px solid var(--ora);height:0;width:12px;border-radius:0;vertical-align:3px"></i>Fecho FanDuel</span><span id="ovleg"></span></div>
   <div class="oppleg" id="oppleg"></div>
   <div class="det" id="detail"></div>
 </div>
@@ -397,6 +399,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 #chart .ln{stroke:var(--ora);stroke-width:1.6;stroke-dasharray:5 4}
 #chart .lnp{fill:var(--ora)}#chart .lnt{fill:#111}
 #chart .ovl{stroke:var(--blue);stroke-width:2.4;stroke-linecap:round}#chart .ovd{fill:var(--blue)}#chart .ovax{fill:var(--blue)}
+#chart .clt{stroke:var(--ora);stroke-width:2.5;stroke-linecap:round}
 #chart .sdiv{stroke:var(--mut);stroke-dasharray:3 4;opacity:.6}
 #chart .up{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 3}
 .leg{font-size:12px;letter-spacing:.02em}
@@ -610,6 +613,7 @@ function draw(){
   gl.forEach((G,i)=>{
     const v=vals[i],x=x0+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
     out+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="5" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
+    const cl=((G.ln||{})[p.id]||{})[S.mk];if(cl)out+=`<line x1="${x}" x2="${x+bw}" y1="${y(cl.c)}" y2="${y(cl.c)}" class="clt"><title>Fecho FanDuel ${fmt(cl.c)}</title></line>`;
     if(bw>=13){const pw=Math.min(bw-4,24);out+=`<rect class="vp ${c}" rx="4" x="${x+bw/2-pw/2}" y="${pt+ih-22}" width="${pw}" height="19"/><text x="${x+bw/2}" y="${pt+ih-8}" text-anchor="middle" class="bv in">${v}</text>`}
     out+=axis(x+bw/2,G.opp,`${G.date.getDate()} ${MES[G.date.getMonth()]}`,i%every===0&&(every===1||i<gl.length-1));
   });
@@ -640,13 +644,19 @@ function gameTip(G){
   const pc=(a,b)=>b?` (${Math.round(a/b*100)}%)`:'';
   const rw=(k,v,hl)=>`<div class="rw${hl?' hl':''}"><span>${k}</span><b>${v}</b></div>`;
   const avg=x=>{const rs=LOG[p.team].map(g=>g.rows[x.id]).filter(Boolean);return rs.length?rs.reduce((s,y)=>s+m[2](y),0)/rs.length:0};
-  const isA=['ast','pa','ra','pra'].includes(S.mk);
-  return `<div class="th">${G.date.getDate()} ${MES[G.date.getMonth()]}${G.prev?` ${G.date.getFullYear()%100}`:''} · ${G.prev&&G.team!==p.team?esc(G.team)+' ':''}${G.home?'vs':'@'} ${esc(G.opp)}<span class="badge" style="background:${G.margin>0?'var(--hit)':'var(--miss)'}">${G.margin>0?'Vitória':'Derrota'} por ${Math.abs(G.margin)}</span></div>
-  ${ln?rw('Linha FanDuel',`${fmt(ln.o)} → ${fmt(ln.c)}`):''}
-  ${rw('Minutos',`${r.min}'`,S.ov==='min')}${rw(esc(m[1]),m[2](r))}${S.mk!=='pts'?rw('Pontos',r.pts):''}
-  ${rw('LL',`${r.ftm}/${r.fta}${pc(r.ftm,r.fta)}`)}${rw('FG',`${r.fgm}/${r.fga}${pc(r.fgm,r.fga)}`)}${rw('3PT',`${r.tpm}/${r.tpa}${pc(r.tpm,r.tpa)}`)}
-  ${S.mk!=='ast'?rw('Assistências',r.ast):''}${isA?rw('Assist. potenciais',r.pa!=null?r.pa:'—',S.ov==='pa')+(r.pm!=null?rw('Passes feitos',r.pm):''):''}${S.mk!=='reb'?rw('Ressaltos',r.reb):''}${rw('Faltas',r.pf)}${rw('Usage',r.usg+'%',S.ov==='usg')}
-  <div class="dn">Não jogaram (média ${esc(m[1].toLowerCase())})${out.length?out.map(x=>`<div><span>${esc(x.name)}</span><b>${avg(x).toFixed(1)}</b></div>`).join(''):'<div>plantel completo</div>'}</div>`;
+  const sn=n=>{const w=n.split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n};
+  const k=S.mk,has=x=>k.includes(x)||k==='pra'&&['pts','reb','ast'].includes(x)||{pr:['pts','reb'],pa:['pts','ast'],ra:['reb','ast']}[k]?.includes(x);
+  let rows=rw('Minutos',`${r.min}'`,S.ov==='min');
+  if(!['pts','reb','ast','tpm'].includes(k))rows+=rw(esc(m[1]),m[2](r));
+  if(k==='pts'||has('pts'))rows+=rw('Pontos',r.pts)+(k==='pts'?rw('LL',`${r.ftm}/${r.fta}${pc(r.ftm,r.fta)}`)+rw('FG',`${r.fgm}/${r.fga}${pc(r.fgm,r.fga)}`):'');
+  if(k==='tpm'||k==='pts')rows+=rw('3PT',`${r.tpm}/${r.tpa}${pc(r.tpm,r.tpa)}`);
+  if(k==='reb'||has('reb'))rows+=rw('Ressaltos',r.reb);
+  if(k==='ast'||has('ast'))rows+=rw('Assistências',r.ast)+rw('Assist. potenciais',r.pa??'—',S.ov==='pa')+(r.pm!=null?rw('Passes feitos',r.pm):'');
+  rows+=rw('Faltas',r.pf)+(S.ov==='usg'||k==='pts'?rw('Usage',r.usg+'%',S.ov==='usg'):'');
+  return `<div class="th">${G.date.getDate()}/${G.date.getMonth()+1}${G.prev?`/${G.date.getFullYear()%100}`:''} ${G.prev&&G.team!==p.team?esc(G.team)+' ':''}${G.home?'vs':'@'} ${esc(G.opp)}<span class="badge" style="background:${G.margin>0?'var(--hit)':'var(--miss)'}">${G.margin>0?'V':'D'} por ${Math.abs(G.margin)}</span></div>
+  ${ln?`<div class="cl"><span class="fdl">FD</span> Fecho <b>${fmt(ln.c)}</b>${ln.o!==ln.c?` <i>(abriu ${fmt(ln.o)})</i>`:''}</div>`:''}
+  <div class="tr">${rows}</div>
+  ${out.length?`<div class="dn"><em>Não jogaram (méd. ${esc(m[1].toLowerCase())})</em>${out.slice(0,4).map(x=>`<div><span>${esc(sn(x.name))}</span><b>${avg(x).toFixed(1)}</b></div>`).join('')}${out.length>4?`<div><span>+${out.length-4}</span></div>`:''}</div>`:''}`;
 }
 function renderDetail(){
   const p=player(),G=baseGames(p).find(g=>g.n===S.sel);

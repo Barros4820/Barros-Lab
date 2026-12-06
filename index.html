@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Props Lab NBA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de pesquisa, direta, densa como um ecrã de scouting.
+   IDEA: a folha de scouting antes do jogo — linha, historial, matchup.
+   PICTURE: o gráfico jogo a jogo contra a linha e o meio-campo pintado por zonas.
+   COLOUR and TYPE: fundo neutro, laranja de bola como acento, madeira de pavilhão no campo; Barlow + Barlow Condensed nos números.
+   LAYOUT: jogos e jogadores à esquerda, análise à direita; no telemóvel empilha. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1113);--pn:light-dark(#f4f5f7,#171a1e);--ink:light-dark(#121417,#eef0f2);--mut:light-dark(#5d6672,#9aa4ae);--bd:light-dark(#e1e4e8,#2a2f36);--ora:#ef7d1a;--hit:light-dark(#1f9d55,#2fbf6b);--miss:light-dark(#d9383e,#ef5a5f);--push:#8a929c;--sel:light-dark(#121417,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
+.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px max(2vw,12px) 0;max-width:1280px;margin:0 auto}
+.top h1{margin:0;font:700 26px/1.05 Barlow,sans-serif}.top h1 span{color:var(--ora)}
+.top p{margin:0;color:var(--mut);font-size:14px}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:12px max(2vw,12px) 40px}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;background:var(--pn);border-radius:14px;padding:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--bd);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{font-weight:500;opacity:.7;margin-left:4px}
+.lbl{font-size:13px;color:var(--mut);margin:14px 2px 6px;font-weight:600}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:4px;gap:4px;margin-top:10px}
+.tabs button{white-space:nowrap;font-size:14px;border:0;background:none;border-radius:8px;min-height:40px;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ora);color:#fff}
+.plist{display:grid;gap:6px;margin-top:10px}
+.pi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:var(--bg);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:56px}
+.pi[aria-pressed=true]{border-color:var(--ora);box-shadow:0 0 0 1px var(--ora)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--pn);border:1px solid var(--bd)}
+.pi b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi .meta{font-size:13px;color:var(--mut)}
+.pi .ln{text-align:right;font-size:20px;line-height:1}
+.pi .ln small{display:block;font:500 12px Barlow,sans-serif;color:var(--mut);margin-top:3px;white-space:nowrap}
+.up{color:var(--hit)}.dn{color:var(--miss)}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.plist{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.pi{flex:0 0 235px;scroll-snap-align:start}}
+</style>
+<header class="top"><h1>Props <span>Lab</span></h1><p id="src">A carregar…</p></header>
+<div class="app">
+<aside class="side" aria-label="Jogos e jogadores">
+  <div class="lbl" style="margin-top:2px">Jogos de hoje</div>
+  <div class="chips" id="games"></div>
+  <div class="tabs" id="teams"></div>
+  <div class="plist" id="plist"></div>
+</aside>
+
+<main>
+<style>
+.card{background:var(--pn);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
+.who{display:flex;gap:12px;align-items:center}
+.who .av{width:52px;height:52px;font-size:18px;background:var(--bg)}
+.who h2{margin:0;font:700 clamp(22px,3vw,30px)/1.05 Barlow,sans-serif}
+.who h2 span{font-size:15px;color:var(--mut);font-weight:600;margin-left:4px}
+.who .sub{color:var(--mut);font-size:14px}
+.lnbox{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:4px}
+.lnbox button{width:44px;height:44px;border:0;border-radius:9px;background:var(--pn);font-size:22px;font-weight:700;cursor:pointer}
+.lnbox output{min-width:64px;text-align:center;font-size:30px;font-weight:700;color:var(--ora)}
+.fd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;color:var(--mut)}
+.fd b{color:var(--ink)}
+.fd .reset{border:1px solid var(--bd);background:var(--bg);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.kpi{background:var(--bg);border-radius:10px;padding:8px 10px}
+.kpi span{display:block;font-size:13px;color:var(--mut)}
+.kpi b{font-size:26px;line-height:1.1}
+.kpi small{font-size:13px;color:var(--mut);margin-left:4px;font-family:Barlow,sans-serif;font-weight:500}
+.match{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
+.tag b{margin-left:4px}
+.good{color:var(--hit)}.bad{color:var(--miss)}
+.mk{display:flex;gap:6px;margin-bottom:14px;padding-bottom:2px}
+.mk .chip{flex:none}
+@media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.lnbox{justify-self:start}}
+</style>
+<section class="card head" id="head"></section>
+<div class="mk scroll" id="markets" role="toolbar" aria-label="Mercado"></div>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:8px;min-height:38px;padding:0 12px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ovs{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.ovs select{min-height:40px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);padding:0 10px;font-size:16px}
+.mates{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mate{border:1px dashed var(--bd);background:transparent;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;font-size:14px;font-weight:600}
+.mate small{color:var(--mut);font-weight:500;margin-left:4px}
+.mate.with{border:1px solid var(--hit);color:var(--hit);background:color-mix(in srgb,var(--hit) 10%,transparent)}
+.mate.without{border:1px solid var(--miss);color:var(--miss);background:color-mix(in srgb,var(--miss) 10%,transparent)}
+.fig{position:relative;min-height:320px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#chart .gr{stroke:var(--bd);stroke-width:1}
+#chart .ax{fill:var(--mut);font:500 12px Barlow,sans-serif}
+#chart .b{cursor:pointer}#chart .hit{fill:var(--hit)}#chart .miss{fill:var(--miss)}#chart .push{fill:var(--push)}
+#chart .sel{stroke:var(--sel);stroke-width:2.5}
+#chart .bv{font:700 13px "Barlow Condensed",sans-serif;fill:var(--ink)}#chart .bv.in{fill:#fff}
+#chart .ln{stroke:var(--ora);stroke-width:2;stroke-dasharray:6 5}
+#chart .lnp{fill:var(--ora)}#chart .lnt{fill:#fff;font:700 13px "Barlow Condensed",sans-serif}
+#chart .ovl{fill:none;stroke:#4a7dff;stroke-width:2.2}#chart .ovd{fill:#4a7dff}
+#chart .ovax{fill:#4a7dff;font:500 12px Barlow,sans-serif}
+#chart .hz{fill:transparent;cursor:pointer}
+#chart .empty{fill:var(--mut);font:500 15px Barlow,sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.det{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:12px}
+.det h3{margin:0 0 8px;font-size:17px}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px 14px;font-size:15px}
+.dg div{display:flex;justify-content:space-between;gap:8px}.dg span{color:var(--mut)}.dg b{font-weight:600;white-space:nowrap}
+.dnp{margin-top:8px;font-size:14px;color:var(--mut)}.dnp b{color:var(--ink);font-weight:600}
+.hint{margin:0;color:var(--mut);font-size:14px}
+</style>
+<section class="card">
+  <div class="ctl">
+    <div class="seg" id="ngames" role="group" aria-label="Jogos"></div>
+    <label class="ovs">Linha azul <select id="ov"></select></label>
+  </div>
+  <div class="lbl">Colegas — toque para alternar: todos → com → sem</div>
+  <div class="mates" id="mates"></div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg></div>
+  <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span id="ovleg"></span></div>
+  <div class="det" id="detail"></div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ch h2{margin:0;font-size:19px}
+.court{width:100%;max-width:460px;display:block;margin:0 auto}
+.court .z{stroke:none;transition:fill .25s}
+.court .cl{fill:none;stroke:#3b2a14;stroke-width:2;opacity:.75}
+.court .pill{fill:#fff;stroke:#3b2a14;stroke-opacity:.25}
+.court .pt{font:700 15px "Barlow Condensed",sans-serif;fill:#121417}
+.ins{font-size:15px;margin:10px 0 0}
+.st{display:grid;gap:12px}
+.sr .h{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:4px}
+.sr .h span{color:var(--mut);font-weight:500}
+.bar{height:22px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:3px;position:relative}
+.bar i{display:block;height:100%;border-radius:6px}
+.bar em{position:absolute;left:8px;top:1px;font:600 13px Barlow,sans-serif;font-style:normal;color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="grid2">
+<section class="card">
+  <div class="ch"><h2>Zonas de lançamento</h2><div class="seg" id="zmode" role="group" aria-label="Modo"><button data-m="p">Jogador</button><button data-m="d">Defesa adv.</button></div></div>
+  <svg class="court" viewBox="0 0 500 470" role="img" aria-label="Meio-campo por zonas">
+    <path id="z-atb" class="z" d="M0,142 L30,142 A237.5,237.5 0 0 0 470,142 L500,142 L500,470 L0,470 Z"/>
+    <path id="z-lc" class="z" d="M0,0 H30 V142 H0 Z"/>
+    <path id="z-rc" class="z" d="M470,0 H500 V142 H470 Z"/>
+    <path id="z-mid" class="z" fill-rule="evenodd" d="M30,0 L30,142 A237.5,237.5 0 0 0 470,142 L470,0 Z M170,0 L330,0 L330,190 L170,190 Z"/>
+    <path id="z-pnt" class="z" fill-rule="evenodd" d="M170,0 L330,0 L330,190 L170,190 Z M210,52.5 A40,40 0 1 0 290,52.5 A40,40 0 1 0 210,52.5 Z"/>
+    <circle id="z-ra" class="z" cx="250" cy="52.5" r="40"/>
+    <g class="cl">
+      <rect x="1" y="1" width="498" height="468"/><rect x="170" y="0" width="160" height="190"/>
+      <path d="M190,190 A60,60 0 0 0 310,190"/><path d="M190,190 A60,60 0 0 1 310,190" stroke-dasharray="8 8"/>
+      <path d="M30,0 V142 A237.5,237.5 0 0 0 470,142 V0"/>
+      <path d="M210,52.5 A40,40 0 0 0 290,52.5"/><circle cx="250" cy="52.5" r="7.5"/><path d="M220,40 H280"/>
+      <path d="M190,470 A60,60 0 0 1 310,470"/>
+    </g>
+    <g id="zlabels"></g>
+  </svg>
+  <p class="ins" id="zins"></p>
+  <p class="note">Jogador: % dos lançamentos e FG% em cada zona. Defesa: % dos lançamentos que concede e ranking (#30 = concede mais, bom para o jogador).</p>
+</section>
+<section class="card">
+  <div class="ch"><h2>Tipos de lançamento</h2></div>
+  <div class="st" id="shots"></div>
+  <p class="note">C&amp;S = catch and shoot. Barra laranja: o jogador (% dos FGA). Barra cinzenta: o que a defesa adversária concede, com ranking.</p>
+</section>
+</div>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed=20261205;
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gs=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return (u-3)*1.41};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const ABBR=['ATL','BOS','BKN','CHA','CHI','CLE','DAL','DEN','DET','GSW','HOU','IND','LAC','LAL','MEM','MIA','MIL','MIN','NOP','NYK','OKC','ORL','PHI','PHX','POR','SAC','SAS','TOR','UTA','WAS'];
+const TEAMS={
+ SAS:{name:'Spurs',p:[['Victor Wembanyama','C',33,25,11,3.4,2.7],["De'Aaron Fox",'G',32,19,3.8,6.2,1.6],['Stephon Castle','G',31,17.6,5.5,6.6,1.3],['Devin Vassell','G',30,11,3.7,3.1,1.6],['Dylan Harper','G',24,12,3.5,3.8,1.1],['Keldon Johnson','F',22,9,4.5,1.5,1.0],['Julian Champagnie','F',20,8,3.6,1.1,1.7]]},
+ DAL:{name:'Mavericks',p:[['Cooper Flagg','F',34,22.5,7,4,1.4],['Anthony Davis','C',32,22,10.5,3,0.6],['P.J. Washington','F',30,12.5,7.5,2,1.8],['Klay Thompson','G',25,11,3,1.8,2.6],['Naji Marshall','G',28,10.5,4,3,0.7],['Daniel Gafford','C',20,7.5,6,1,0],['Max Christie','G',24,6.5,2.5,1.5,1.2]]},
+ LAL:{name:'Lakers',p:[['Luka Dončić','G',36,30,8.5,8.8,3.6],['LeBron James','F',33,22,7,7,1.9],['Austin Reaves','G',34,24,4.5,6,2.6],['Deandre Ayton','C',28,13,9.5,1.3,0],['Rui Hachimura','F',28,12,4.5,1.2,1.4],['Marcus Smart','G',22,7,2.5,2.5,1.1]]},
+ DEN:{name:'Nuggets',p:[['Nikola Jokić','C',35,28,12.5,10.5,1.8],['Jamal Murray','G',34,23,4,6,2.8],['Aaron Gordon','F',30,15,5.5,3,1.4],['Christian Braun','G',30,13,5,2.5,1],['Cameron Johnson','F',28,13,4,2,2.2],['Jonas Valančiūnas','C',16,8,6.5,1.5,0]]}
+};
+const GAMES=[{a:'SAS',h:'DAL',t:'02:30'},{a:'LAL',h:'DEN',t:'03:00'}];
+const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast]];
+const OV=[['none','Nenhuma'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas']];
+const ZN=[['ra','Restricted area'],['pnt','Garrafão (fora da RA)'],['mid','Meia-distância'],['lc','Canto esquerdo'],['rc','Canto direito'],['atb','Triplo acima do arco']];
+const ZPOS={ra:[250,58],pnt:[250,145],mid:[250,250],lc:[70,72],rc:[430,72],atb:[250,385]};
+const ZBASE={G:[22,10,12,6,6,44],F:[30,12,12,8,8,30],C:[52,20,10,3,3,12]};
+const ZFG=[62,42,41,38,38,35],ZAVG=[32,13,10,4.5,4.5,36],ZSTEP=[.35,.2,.2,.1,.1,.35];
+const SH=[['cs','C&S'],['u10','< 10 pés'],['pu','Pull-up']];
+const SBASE={G:[30,30,35],F:[40,38,18],C:[12,75,6]},SFG=[37,60,40],SAVG=[38,40,22];
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const rank30=()=>1+Math.floor(rnd()*30);
+
+/* ---- dados de exemplo ---- */
+const LOG={};
+function sample(){
+for(const t in TEAMS){
+  const T=TEAMS[t];
+  T.p=T.p.map(([name,pos,min,pts,reb,ast,tpm],i)=>({id:t+i,i,name,pos,team:t,min,pts,reb,ast,tpm}));
+  T.def={pos:{G:rank30(),F:rank30(),C:rank30()},zone:ZN.map((_,i)=>{const r=rank30();return {r,f:Math.round(ZAVG[i]+(r-15.5)*ZSTEP[i])}}),shot:SH.map((_,i)=>{const r=rank30();return {r,f:Math.round(SAVG[i]+(r-15.5)*0.35)}})};
+  const games=[];const d=new Date(2026,9,21+Math.floor(rnd()*2));
+  const starOut=new Set();while(starOut.size<4)starOut.add(3+Math.floor(rnd()*18));
+  for(let g=0;g<22;g++){
+    let opp;do opp=pick(ABBR);while(opp===t);
+    const out=new Set();if(starOut.has(g))out.add(T.p[0].id);
+    T.p.forEach(p=>{if(p.i&&rnd()<0.07)out.add(p.id)});
+    games.push({n:g,date:new Date(d),opp,home:rnd()<0.5,margin:Math.round(gs()*12)||3,out,rows:{},ln:{}});
+    d.setDate(d.getDate()+(rnd()<0.25?1:2));
+  }
+  LOG[t]=games;
+  for(const G of games){
+    const starAbs=G.out.has(T.p[0].id);
+    for(const p of T.p){
+      if(G.out.has(p.id))continue;
+      const boost=starAbs&&p.i?1.14:1;
+      const min=Math.max(8,Math.min(44,Math.round(p.min+gs()*3.5+(starAbs&&p.i?2:0))));
+      const sc=min/p.min*boost;
+      const tpa=Math.max(0,Math.round(p.tpm/0.36*sc+gs()*1.4));
+      let tpm=0;for(let k=0;k<tpa;k++)if(rnd()<0.36)tpm++;
+      let pts=Math.max(0,Math.round(p.pts*sc+gs()*p.pts*0.26));
+      const ftm=Math.max(0,Math.round(pts*0.16+gs()));
+      const f2=Math.max(0,Math.round((pts-ftm-3*tpm)/2));
+      pts=2*f2+3*tpm+ftm;
+      const fgm=f2+tpm;
+      const fga=Math.max(fgm+(tpa-tpm),Math.round(fgm/0.48+gs()*1.5));
+      const fta=ftm+Math.max(0,Math.round(ftm*0.25+gs()*0.6));
+      const reb=Math.max(0,Math.round(p.reb*sc+gs()*p.reb*0.32));
+      const ast=Math.max(0,Math.round(p.ast*sc+gs()*p.ast*0.38));
+      const usg=+(100*(fga+0.44*fta+0.35*ast)/(min*2.05)).toFixed(1);
+      G.rows[p.id]={min,pts,reb,ast,tpm,tpa,fgm,fga,ftm,fta,usg,pf:Math.floor(rnd()*5)};
+    }
+  }
+  for(const p of T.p){
+    const rows=games.map(G=>G.rows[p.id]).filter(Boolean);
+    p.lines={};
+    for(const [k,,f] of MK){
+      const a=rows.reduce((s,r)=>s+f(r),0)/rows.length;
+      if(a<1.4)continue;
+      const cur=Math.max(0.5,Math.floor(a)+0.5+pick([-1,0,0,0,1]));
+      p.lines[k]={cur,open:Math.max(0.5,cur+pick([-1,0,0,1,1]))};
+      for(const G of games)if(G.rows[p.id]){const c=Math.max(0.5,cur+pick([-1,0,0,1]));(G.ln[p.id]||(G.ln[p.id]={}))[k]={c,o:Math.max(0.5,c+pick([-1,0,0,0.5,1]))}}
+    }
+    let z=ZBASE[p.pos].map(v=>Math.max(1,v+gs()*3));const zs=z.reduce((a,b)=>a+b,0);
+    p.zone=z.map((v,i)=>({f:Math.round(v/zs*100),fg:Math.round(ZFG[i]+gs()*4)}));
+    p.shot=SBASE[p.pos].map((v,i)=>({f:Math.max(2,Math.round(v+gs()*4)),fg:Math.round(SFG[i]+gs()*4)}));
+  }
+}
+}
+
+/* ---- estado ---- */
+const S={g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+const game=()=>GAMES[S.g];
+const teamCode=()=>S.side?game().h:game().a;
+const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
+const opp=p=>{const g=game();return p.team===g.a?g.h:g.a};
+const mkd=()=>MK.find(m=>m[0]===S.mk);
+const fdLine=p=>p.lines[S.mk];
+const avgAll=(p,f)=>{const r=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean);return r.reduce((s,x)=>s+f(x),0)/r.length};
+const line=()=>{const p=player(),k=p.id+'|'+S.mk;if(k in S.ln)return S.ln[k];const l=fdLine(p);return l?l.cur:Math.max(0.5,Math.floor(avgAll(p,mkd()[2]))+0.5)};
+const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+function gamesFor(p){
+  let gl=LOG[p.team].filter(G=>G.rows[p.id]);
+  for(const [id,m] of Object.entries(S.mates)){if(id===p.id)continue;if(m==='with')gl=gl.filter(G=>!G.out.has(id));if(m==='without')gl=gl.filter(G=>G.out.has(id))}
+  return S.n?gl.slice(-S.n):gl;
+}
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const rk=r=>`<b class="${r>=21?'good':r<=10?'bad':''}">#${r}</b>`;
+
+/* ---- render ---- */
+function renderGames(){
+  $('#games').innerHTML=GAMES.map((g,i)=>`<button class="chip" data-g="${i}" aria-pressed="${i===S.g}">${esc(g.a)} @ ${esc(g.h)}<small>${esc(g.t)}</small></button>`).join('');
+  const g=game();
+  $('#teams').innerHTML=[g.a,g.h].map((t,i)=>`<button data-s="${i}" aria-pressed="${i===S.side}">${esc(t)} · ${esc(TEAMS[t].name)}</button>`).join('');
+}
+function renderPlayers(){
+  const T=TEAMS[teamCode()];
+  $('#plist').innerHTML=T.p.map(p=>{
+    const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>';
+    if(l){const d=l.cur-l.open;ln=`<span class="ln num">${fmt(l.cur)}<small>abriu ${fmt(l.open)} ${d>0?'<span class="up">▲</span>':d<0?'<span class="dn">▼</span>':'='}</small></span>`}
+    return `<button class="pi" data-p="${p.id}" aria-pressed="${p.id===S.pid}"><span class="av">${esc(ini(p.name))}</span><span><b>${esc(p.name)}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}</span></span>${ln}</button>`}).join('');
+}
+function renderMarkets(){
+  $('#markets').innerHTML=MK.map(([k,n])=>`<button class="chip" data-mk="${k}" aria-pressed="${k===S.mk}">${esc(n)}</button>`).join('');
+  $('#ngames').innerHTML=[[5,'L5'],[10,'L10'],[20,'L20'],[0,'Época']].map(([n,l])=>`<button data-n="${n}" aria-pressed="${n===S.n}">${l}</button>`).join('');
+  $('#ov').innerHTML=OV.map(([k,n])=>`<option value="${k}"${k===S.ov?' selected':''}>${esc(n)}</option>`).join('');
+  for(const b of document.querySelectorAll('#zmode button'))b.setAttribute('aria-pressed',b.dataset.m===S.zm);
+}
+function renderHead(){
+  const p=player(),m=mkd(),L=line(),l=fdLine(p),o=opp(p),D=TEAMS[o].def;
+  const gl=gamesFor(p),vals=gl.map(G=>m[2](G.rows[p.id]));
+  const hits=vals.filter(v=>v>L).length,pushes=vals.filter(v=>v===L).length;
+  const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+  const mins=gl.length?gl.reduce((a,G)=>a+G.rows[p.id].min,0)/gl.length:0;
+  const hr=vals.length?Math.round(hits/(vals.length-pushes||1)*100):0;
+  const g=game(),home=p.team===g.h;
+  let fd='<span>Sem linha da FanDuel para este mercado — linha pela média.</span>';
+  if(l){const d=l.cur-l.open;fd=`<span>FanDuel · abriu <b class="num">${fmt(l.open)}</b> → agora <b class="num">${fmt(l.cur)}</b> ${d>0?`<span class="up">▲ ${fmt(d)}</span>`:d<0?`<span class="dn">▼ ${fmt(-d)}</span>`:'<span>sem mexer</span>'}</span>`}
+  const edited=(p.id+'|'+S.mk) in S.ln;
+  const topZ=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1];
+  $('#head').innerHTML=`<div class="who"><span class="av">${esc(ini(p.name))}</span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span></h2><div class="sub">${esc(home?'vs':'@')} ${esc(o)} · hoje ${esc(g.t)}</div></div></div>
+  <div class="lnbox" aria-label="Linha"><button id="lm" aria-label="Baixar linha">−</button><output class="num" id="lv">${fmt(L)}</output><button id="lp" aria-label="Subir linha">+</button></div>
+  <div class="fd">${fd}${edited?'<button class="reset" id="lr">Repor linha</button>':''}</div>
+  <div class="kpis">
+   <div class="kpi"><span>Hit rate (over)</span><b class="num ${hr>=60?'good':hr<=40?'bad':''}">${hr}%</b><small>${hits}/${vals.length-pushes}</small></div>
+   <div class="kpi"><span>Média</span><b class="num">${avg.toFixed(1)}</b><small class="${avg>L?'good':'bad'}">${avg-L>=0?'+':''}${(avg-L).toFixed(1)}</small></div>
+   <div class="kpi"><span>Mediana</span><b class="num">${fmt(median(vals))}</b></div>
+   <div class="kpi"><span>Minutos</span><b class="num">${mins.toFixed(1)}</b></div>
+   <div class="kpi"><span>Jogos</span><b class="num">${vals.length}</b></div>
+  </div>
+  <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(D.shot[0].r)}</span></div>`;
+}
+function renderMates(){
+  const p=player(),T=TEAMS[p.team],all=LOG[p.team].filter(G=>G.rows[p.id]);
+  $('#mates').innerHTML=T.p.filter(x=>x.id!==p.id).map(x=>{
+    const m=S.mates[x.id]||'';const miss=all.filter(G=>G.out.has(x.id)).length;
+    return `<button class="mate ${m}" data-m="${x.id}">${m==='with'?'Com ':m==='without'?'Sem ':''}${esc(x.name)}<small>faltou ${miss}</small></button>`}).join('');
+}
+function niceStep(t){const raw=t/4,pw=10**Math.floor(Math.log10(raw||1)),n=raw/pw;return Math.max(1,(n<=1?1:n<=2?2:n<=5?5:10)*pw)}
+function draw(){
+  const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const p=player(),m=mkd(),L=line(),gl=gamesFor(p);
+  if(!gl.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="empty">Sem jogos com estes filtros</text>`;return}
+  const nr=W<520,hasOv=S.ov!=='none';
+  const pl=nr?28:36,pr=hasOv?(nr?28:36):8,pt=14,pb=nr?30:36;
+  const vals=gl.map(G=>m[2](G.rows[p.id]));
+  const top=Math.max(...vals,L,1)*1.15,iw=W-pl-pr,ih=H-pt-pb,slot=iw/gl.length,bw=Math.min(44,slot*0.72);
+  const y=v=>pt+ih-v/top*ih;
+  let o='';const st=niceStep(top);
+  for(let t=0;t<=top;t+=st)o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" class="gr"/><text x="${pl-6}" y="${y(t)+4}" class="ax" text-anchor="end">${t}</text>`;
+  const every=Math.ceil(gl.length/(nr?6:11));
+  gl.forEach((G,i)=>{
+    const v=vals[i],x=pl+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
+    o+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="3" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
+    if(bw>=13)o+=h>22?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv in">${v}</text>`:`<text x="${x+bw/2}" y="${pt+ih-h-5}" text-anchor="middle" class="bv">${v}</text>`;
+    if(i%every===0||i===gl.length-1&&gl.length<=every)o+=`<text x="${x+bw/2}" y="${H-pb+16}" text-anchor="middle" class="ax">${G.date.getDate()} ${MES[G.date.getMonth()]}</text>`+(nr?'':`<text x="${x+bw/2}" y="${H-pb+30}" text-anchor="middle" class="ax">${G.home?'vs':'@'} ${G.opp}</text>`);
+  });
+  o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><rect x="${pl+2}" y="${y(L)-10}" width="38" height="20" rx="4" class="lnp"/><text x="${pl+21}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text>`;
+  if(hasOv){
+    const ov=gl.map(G=>G.rows[p.id][S.ov]),t2=Math.max(...ov,1)*1.15,y2=v=>pt+ih-v/t2*ih;
+    const pts=ov.map((v,i)=>`${pl+slot*i+slot/2},${y2(v)}`);
+    o+=`<polyline points="${pts.join(' ')}" class="ovl"/>`+pts.map(q=>{const [a,b]=q.split(',');return `<circle cx="${a}" cy="${b}" r="3" class="ovd"/>`}).join('');
+    for(const f of [0,.5,1]){const v=t2/1.15*f;o+=`<text x="${W-pr+5}" y="${y2(v)+4}" class="ovax">${Math.round(v)}</text>`}
+  }
+  gl.forEach((G,i)=>{o+=`<rect x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"><title>${G.date.getDate()} ${MES[G.date.getMonth()]}: ${vals[i]}</title></rect>`});
+  s.innerHTML=o;
+  const ovn=OV.find(x=>x[0]===S.ov);
+  $('#ovleg').innerHTML=hasOv?`<i style="background:#4a7dff"></i>${esc(ovn[1])} (eixo direito)`:'';
+}
+function renderDetail(){
+  const p=player(),G=LOG[p.team].find(g=>g.n===S.sel&&g.rows[p.id]);
+  if(!G){$('#detail').innerHTML='<p class="hint">Toque numa barra para ver o detalhe desse jogo.</p>';return}
+  const r=G.rows[p.id],m=mkd(),T=TEAMS[p.team],ln=(G.ln[p.id]||{})[S.mk];
+  const out=[...G.out].map(id=>T.p.find(x=>x.id===id)).filter(Boolean);
+  const res=G.margin>0?`Vitória por ${G.margin}`:`Derrota por ${-G.margin}`;
+  $('#detail').innerHTML=`<h3>${G.date.getDate()} ${MES[G.date.getMonth()]} · ${G.home?'vs':'@'} ${esc(G.opp)} · <span class="${G.margin>0?'good':'bad'}">${res}</span></h3>
+  <div class="dg"><div><span>${esc(m[1])}</span><b>${m[2](r)}</b></div><div><span>Minutos</span><b>${r.min}</b></div><div><span>FG</span><b>${r.fgm}/${r.fga}</b></div><div><span>3PT</span><b>${r.tpm}/${r.tpa}</b></div><div><span>LL</span><b>${r.ftm}/${r.fta}</b></div><div><span>Usage</span><b>${r.usg}%</b></div><div><span>Faltas</span><b>${r.pf}</b></div>${ln?`<div><span>Linha FD</span><b>${fmt(ln.o)} → ${fmt(ln.c)}</b></div>`:''}</div>
+  <div class="dnp">Não jogaram: ${out.length?out.map(x=>`<b>${esc(x.name)}</b>`).join(', '):'plantel completo'}</div>`;
+}
+const C0=[251,233,204],C1=[226,110,24];
+const mix=t=>`rgb(${C0.map((c,i)=>Math.round(c+(C1[i]-c)*t)).join(',')})`;
+function renderZones(){
+  const p=player(),o=opp(p),D=TEAMS[o].def;
+  const maxF=Math.max(...p.zone.map(z=>z.f));
+  let lab='';
+  ZN.forEach(([k],i)=>{
+    const pz=p.zone[i],r=D.zone[i].r,df=D.zone[i].f;
+    const t=S.zm==='p'?pz.f/maxF:(r-1)/29;
+    $('#z-'+k).setAttribute('fill',mix(t));
+    const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:`${Math.round(df)}% · #${r}`;
+    const w=txt.length*7.4+16,[x,y]=ZPOS[k];
+    lab+=`<rect class="pill" x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="6"/><text class="pt" x="${x}" y="${y+5}" text-anchor="middle">${txt}</text>`;
+  });
+  $('#zlabels').innerHTML=lab;
+  const top=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],r=D.zone[top].r;
+  $('#zins').innerHTML=`Zona preferida do ${esc(p.name.split(' ').slice(-1)[0])}: <b>${esc(ZN[top][1])}</b> (${p.zone[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 a conceder aí — ${r>=21?'matchup favorável.':r<=10?'matchup difícil.':'matchup neutro.'}`;
+}
+function renderShots(){
+  const p=player(),o=opp(p),D=TEAMS[o].def;
+  $('#shots').innerHTML=SH.map(([,n],i)=>{
+    const ps=p.shot[i],r=D.shot[i].r,df=D.shot[i].f;
+    return `<div class="sr"><div class="h">${esc(n)}<span>FG ${ps.fg}%</span></div>
+    <div class="bar"><i style="width:${Math.min(100,ps.f)}%;background:var(--ora)"></i><em>${esc(p.name.split(' ').slice(-1)[0])} ${ps.f}%</em></div>
+    <div class="bar"><i style="width:${Math.min(100,df)}%;background:color-mix(in srgb,var(--mut) 45%,transparent)"></i><em>${esc(o)} concede ${df}% · #${r}</em></div></div>`}).join('');
+}
+function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots()}
+function upd(){renderPlayers();renderHead();renderMates();draw();renderDetail()}
+
+/* ---- eventos ---- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-n]');if(!b)return;
+  if(b.dataset.g!==undefined){S.g=+b.dataset.g;S.side=0;S.pid=TEAMS[game().a].p[0].id;S.mates={};S.sel=null;all();return}
+  if(b.dataset.s!==undefined){S.side=+b.dataset.s;S.pid=TEAMS[teamCode()].p[0].id;S.mates={};S.sel=null;all();return}
+  if(b.dataset.p){S.pid=b.dataset.p;S.sel=null;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();return}
+  if(b.dataset.mk){S.mk=b.dataset.mk;renderMarkets();upd();return}
+  if(b.closest('#ngames')){S.n=+b.dataset.n;renderMarkets();upd();return}
+  if(b.dataset.m&&b.closest('#zmode')){S.zm=b.dataset.m;renderMarkets();renderZones();return}
+  if(b.classList.contains('mate')){const id=b.dataset.m,c=S.mates[id];S.mates[id]=!c?'with':c==='with'?'without':'';if(!S.mates[id])delete S.mates[id];upd();return}
+  if(b.id==='lm'||b.id==='lp'){const k=player().id+'|'+S.mk;S.ln[k]=Math.max(0,line()+(b.id==='lp'?0.5:-0.5));upd();return}
+  if(b.id==='lr'){delete S.ln[player().id+'|'+S.mk];upd();return}
+  if(b.dataset.n!==undefined&&b.closest('#chart')){S.sel=+b.dataset.n;draw();renderDetail()}
+});
+$('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
+
+/* ---- dados reais (data/*.json no GitHub Pages) ---- */
+const hm=u=>new Date(u).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const getJ=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+function fromReal(st,ln,hi){
+  const TT={},LL={},GG=[];
+  const dflt={pos:{G:15,F:15,C:15},zone:ZN.map(()=>({r:15,f:0})),shot:SH.map(()=>({r:15,f:0}))};
+  for(const [t,T] of Object.entries(st.teams)){
+    const p=T.players.map((x,i)=>({id:String(x.id),i,name:x.name,key:x.key,pos:x.pos||'F',team:t,zone:x.zone,shot:x.shot,lines:{}}));
+    if(!p.length)continue;
+    TT[t]={name:T.name||t,p,def:(st.defense||{})[t]||dflt};
+    LL[t]=T.games.map((g,n)=>({n,date:new Date(g.date+'T12:00:00'),opp:g.opp,home:!!g.home,margin:g.margin||1,out:new Set((g.out||[]).map(String)),rows:g.rows||{},ln:{}}));
+  }
+  for(const g of st.games)if(TT[g.a]&&TT[g.h])GG.push({a:g.a,h:g.h,t:hm(g.utc)});
+  if(!GG.length)return false;
+  const props=Object.values((ln&&ln.props)||{}).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  for(const t in TT)for(const p of TT[t].p){
+    for(const x of props)if(x.key===p.key&&!p.lines[x.mk])p.lines[x.mk]={cur:x.cur,open:x.open};
+    const h=hi&&hi[p.key];
+    if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
+  }
+  for(const k in TEAMS)delete TEAMS[k];
+  Object.assign(TEAMS,TT);Object.assign(LOG,LL);GAMES.length=0;GAMES.push(...GG);
+  return true;
+}
+async function start(){
+  const [st,ln,hi]=await Promise.all([getJ('data/stats.json'),getJ('data/lines.json'),getJ('data/history.json')]);
+  let real=false;
+  try{real=!!(st&&st.teams&&st.games&&fromReal(st,ln,hi))}catch(err){real=false}
+  if(real){
+    const u=new Date(st.updated),lu=ln&&ln.updated?new Date(ln.updated):null;
+    $('#src').textContent=`Estatísticas NBA.com de ${u.toLocaleDateString('pt-PT')} · linhas FanDuel ${lu?'às '+lu.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'ainda sem dados'}`;
+  }else{
+    sample();
+    $('#src').textContent=st&&st.games&&!st.games.length?'Hoje não há jogos — a mostrar dados de exemplo.':'Dados de exemplo — ainda não ligados ao NBA.com nem à FanDuel.';
+  }
+  S.pid=real?TEAMS[game().a].p[0].id:'SAS2';
+  all();
+  const ro=new ResizeObserver(draw);ro.observe($('#chart'));
+}
+start();
+}
+</script>
+</body>
+</html>

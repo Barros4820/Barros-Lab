@@ -1,0 +1,2 @@
+nba_api>=1.10
+requests

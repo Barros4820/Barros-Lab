@@ -1,0 +1,131 @@
+"""Grava as linhas de props da FanDuel (via SharpAPI) em data/lines.json.
+
+Corre de 15 em 15 minutos no GitHub Actions. A primeira vez que uma prop aparece fica
+guardada como abertura; quando o jogo começa, a última linha fica como fecho em data/history.json.
+Precisa da variável de ambiente SHARPAPI_KEY (guardada nos Secrets do repositório).
+"""
+import json, os, re, sys, time, unicodedata
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+import requests
+
+API = "https://api.sharpapi.io/api/v1/odds"
+BOOK = os.environ.get("SPORTSBOOK", "fanduel")
+ET = ZoneInfo("America/New_York")
+DATA = os.path.join(os.path.dirname(__file__), "..", "data")
+LINES, HIST = os.path.join(DATA, "lines.json"), os.path.join(DATA, "history.json")
+
+
+def norm(name):
+    s = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\b(jr|sr|ii|iii|iv)\b", "", s)
+    return re.sub(r"[^a-z]", "", s)
+
+
+def market(t, segment):
+    """Traduz o market_type da SharpAPI para os mercados da página. Só jogo inteiro."""
+    t = (t or "").lower()
+    seg = (segment or "").lower()
+    if not t.startswith("player") or (seg and not any(x in seg for x in ("full", "game", "match"))):
+        return None
+    if any(x in t for x in ("first", "quarter", "half", "_q1", "_1h", "milestone", "attempt", "double", "triple")):
+        return None
+    if "three" in t or "3pt" in t or "3_pt" in t:
+        return "tpm"
+    p, r, a = "point" in t, "rebound" in t, "assist" in t
+    if "pra" in t or (p and r and a):
+        return "pra"
+    if p and r: return "pr"
+    if p and a: return "pa"
+    if r and a: return "ra"
+    if p: return "pts"
+    if r: return "reb"
+    if a: return "ast"
+    return None
+
+
+def fetch(key):
+    items, cursor = [], None
+    for page in range(40):
+        params = {"league": "nba", "sportsbook": BOOK, "is_live": "false", "limit": 200}
+        if cursor:
+            params["cursor"] = cursor
+        r = requests.get(API, params=params, headers={"X-API-Key": key}, timeout=60)
+        if r.status_code == 429:
+            time.sleep(int(r.headers.get("Retry-After", 30)))
+            continue
+        r.raise_for_status()
+        body = r.json()
+        items += body.get("data", [])
+        pg = body.get("pagination") or {}
+        cursor = pg.get("next_cursor") or pg.get("cursor")
+        if not cursor or not pg.get("has_more", True):
+            break
+        time.sleep(5.5)  # plano grátis: 12 pedidos por minuto
+    return items
+
+
+def load(path, default):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def main():
+    key = os.environ.get("SHARPAPI_KEY")
+    if not key:
+        raise SystemExit("Falta SHARPAPI_KEY (Settings → Secrets and variables → Actions).")
+    now = datetime.now(timezone.utc)
+    stamp = now.isoformat(timespec="minutes")
+    state = load(LINES, {"props": {}})
+    props = state["props"]
+    hist = load(HIST, {})
+
+    seen = 0
+    for o in fetch(key):
+        if not o.get("is_player_prop") and not str(o.get("market_type", "")).startswith("player"):
+            continue
+        if (o.get("selection_type") or str(o.get("selection", "")).lower()) != "over":
+            continue
+        if o.get("is_main_line") is False or o.get("line") is None or o.get("is_active") is False:
+            continue
+        mk = market(o.get("market_type"), o.get("market_segment"))
+        if not mk or not o.get("player_name"):
+            continue
+        k = f'{o.get("event_id")}|{norm(o["player_name"])}|{mk}'
+        line = float(o["line"])
+        seen += 1
+        p = props.get(k)
+        if not p:
+            props[k] = {"name": o["player_name"], "key": norm(o["player_name"]), "mk": mk,
+                        "home": o.get("home_team"), "away": o.get("away_team"), "start": o.get("event_start_time"),
+                        "open": line, "cur": line, "open_at": stamp, "cur_at": stamp, "hist": [[stamp, line]]}
+        elif p["cur"] != line:
+            p["cur"], p["cur_at"] = line, stamp
+            p["hist"] = (p["hist"] + [[stamp, line]])[-40:]
+
+    # Jogos que já começaram: a última linha passa a ser o fecho.
+    for k in list(props):
+        p = props[k]
+        try:
+            start = datetime.fromisoformat(str(p["start"]).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if start <= now:
+            d = start.astimezone(ET).date().isoformat()
+            hist.setdefault(p["key"], {}).setdefault(p["mk"], {})[d] = [p["open"], p["cur"]]
+            del props[k]
+
+    os.makedirs(DATA, exist_ok=True)
+    with open(LINES, "w") as f:
+        json.dump({"updated": stamp, "book": BOOK, "props": props}, f, separators=(",", ":"))
+    with open(HIST, "w") as f:
+        json.dump(hist, f, separators=(",", ":"))
+    print(f"OK: {seen} linhas lidas, {len(props)} props abertas.")
+
+
+if __name__ == "__main__":
+    main()

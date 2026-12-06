@@ -1,0 +1,27 @@
+name: Estatisticas NBA
+on:
+  schedule:
+    - cron: "17 15 * * *"   # todos os dias às 15:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data
+  cancel-in-progress: false
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/fetch_stats.py
+      - name: Guardar
+        run: |
+          git config user.name "props-bot"
+          git config user.email "props-bot@users.noreply.github.com"
+          git add data/stats.json
+          git diff --cached --quiet || (git commit -m "estatisticas $(date -u +%F)" && git pull --rebase && git push)

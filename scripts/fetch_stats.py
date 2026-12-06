@@ -1,0 +1,221 @@
+"""Vai buscar ao NBA.com tudo o que a página precisa e grava em data/stats.json.
+
+Corre uma vez por dia (GitHub Actions). Se o NBA.com bloquear o servidor do GitHub,
+pode correr no seu computador:  pip install -r requirements.txt && python scripts/fetch_stats.py
+"""
+import json, os, sys, time, unicodedata, re
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import requests
+from nba_api.stats.endpoints import (leaguegamelog, leaguedashplayershotlocations,
+    leaguedashteamshotlocations, leaguedashplayerptshot, leaguedashoppptshot, playerindex)
+from nba_api.stats.static import teams as static_teams
+
+ET = ZoneInfo("America/New_York")
+OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stats.json")
+ZONES = ["Restricted Area", "In The Paint (Non-RA)", "Mid-Range", "Left Corner 3", "Right Corner 3", "Above the Break 3"]
+SHOTS = ["Catch and Shoot", "Less Than 10 ft", "Pull Ups"]
+TIMEOUT = 90
+
+
+def season_str(d):
+    y = d.year if d.month >= 10 else d.year - 1
+    return f"{y}-{(y + 1) % 100:02d}"
+
+
+def call(fn, tries=4):
+    """Chama um endpoint com tentativas e pausas (o NBA.com é lento e às vezes falha)."""
+    for i in range(tries):
+        try:
+            r = fn()
+            time.sleep(1.5)
+            return r.get_dict()
+        except Exception as e:  # noqa: BLE001
+            print(f"  tentativa {i + 1} falhou: {e}", file=sys.stderr)
+            time.sleep(5 * (i + 1))
+    raise SystemExit("O NBA.com não respondeu. Se acontecer sempre no GitHub, corra este script no seu computador.")
+
+
+def rows(d, idx=0):
+    rs = d["resultSets"]
+    rs = rs[idx] if isinstance(rs, list) else rs
+    return [dict(zip(rs["headers"], r)) for r in rs["rowSet"]]
+
+
+def shot_loc_rows(d, key_cols):
+    """Os endpoints de zonas têm cabeçalhos em dois níveis: separa por zona."""
+    rs = d["resultSets"]
+    rs = rs[0] if isinstance(rs, list) else rs
+    zones = rs["headers"][0]["columnNames"]
+    skip = rs["headers"][0]["columnsToSkip"]
+    out = []
+    for r in rs["rowSet"]:
+        item = {k: r[i] for i, k in enumerate(key_cols)}
+        item["z"] = {z: {"fgm": r[skip + 3 * j] or 0, "fga": r[skip + 3 * j + 1] or 0, "pct": r[skip + 3 * j + 2] or 0}
+                     for j, z in enumerate(zones)}
+        out.append(item)
+    return out
+
+
+def norm(name):
+    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\b(jr|sr|ii|iii|iv)\b", "", s)
+    return re.sub(r"[^a-z]", "", s)
+
+
+def rank_asc(values):
+    """#1 = valor mais baixo (concede menos), #30 = valor mais alto (concede mais)."""
+    order = sorted(values, key=lambda k: values[k])
+    return {k: i + 1 for i, k in enumerate(order)}
+
+
+def todays_games():
+    url = "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json"
+    try:
+        g = requests.get(url, timeout=30).json()["scoreboard"]["games"]
+    except Exception as e:  # noqa: BLE001
+        print("Sem jogos de hoje:", e, file=sys.stderr)
+        return []
+    out = []
+    for x in g:
+        t = datetime.fromisoformat(x["gameTimeUTC"].replace("Z", "+00:00"))
+        out.append({"a": x["awayTeam"]["teamTricode"], "h": x["homeTeam"]["teamTricode"],
+                    "utc": t.isoformat(), "status": x.get("gameStatus", 1)})
+    return out
+
+
+def main():
+    now = datetime.now(timezone.utc)
+    season = season_str(now.astimezone(ET))
+    print("Época", season)
+    abbr_by_id = {t["id"]: t["abbreviation"] for t in static_teams.get_teams()}
+    names = {t["abbreviation"]: t["nickname"] for t in static_teams.get_teams()}
+
+    games_today = todays_games()
+    playing = {g["a"] for g in games_today} | {g["h"] for g in games_today}
+
+    print("Game logs de jogadores e equipas…")
+    plog = rows(call(lambda: leaguegamelog.LeagueGameLog(season=season, player_or_team_abbreviation="P", timeout=TIMEOUT)))
+    tlog = rows(call(lambda: leaguegamelog.LeagueGameLog(season=season, player_or_team_abbreviation="T", timeout=TIMEOUT)))
+
+    print("Posições…")
+    pos = {}
+    for r in rows(call(lambda: playerindex.PlayerIndex(season=season, timeout=TIMEOUT))):
+        p = (r.get("POSITION") or "F").split("-")[0][:1] or "F"
+        pos[r["PERSON_ID"]] = p if p in "GFC" else "F"
+
+    # ---- jogos de cada equipa ----
+    team_games = {}
+    for r in tlog:
+        a = r["TEAM_ABBREVIATION"]
+        m = r["MATCHUP"]
+        opp = m.split(" ")[-1]
+        team_games.setdefault(a, {})[r["GAME_ID"]] = {
+            "id": r["GAME_ID"], "date": r["GAME_DATE"][:10], "opp": opp, "home": " vs. " in m,
+            "margin": int(r["PLUS_MINUS"] or 0), "min": r["MIN"] or 240, "fga": r["FGA"], "fta": r["FTA"], "tov": r["TOV"]}
+
+    # ---- linhas de jogadores, usage aproximado e pontos concedidos por posição ----
+    players = {}
+    allowed = {}  # (equipa defensora, posição) -> [pontos por jogo]
+    per_game_pos = {}
+    for r in plog:
+        a, gid, pid = r["TEAM_ABBREVIATION"], r["GAME_ID"], r["PLAYER_ID"]
+        tg = team_games.get(a, {}).get(gid)
+        if not tg:
+            continue
+        mins = float(r["MIN"] or 0)
+        if mins <= 0:
+            continue
+        tm = tg
+        den = mins * ((tm["fga"] or 1) + 0.44 * (tm["fta"] or 0) + (tm["tov"] or 0))
+        usg = 100 * (r["FGA"] + 0.44 * r["FTA"] + r["TOV"]) * (float(tm["min"]) / 5) / den if den else 0
+        pl = players.setdefault(pid, {"id": pid, "name": r["PLAYER_NAME"], "team": a, "last": "", "pos": pos.get(pid, "F"), "rows": {}})
+        if tg["date"] >= pl["last"]:  # equipa do jogo mais recente
+            pl["team"], pl["last"] = a, tg["date"]
+        players[pid]["rows"][gid] = {"min": round(mins), "pts": r["PTS"], "reb": r["REB"], "ast": r["AST"],
+            "tpm": r["FG3M"], "tpa": r["FG3A"], "fgm": r["FGM"], "fga": r["FGA"], "ftm": r["FTM"], "fta": r["FTA"],
+            "pf": r["PF"], "usg": round(usg, 1)}
+        key = (tg["opp"], gid, pos.get(pid, "F"))
+        per_game_pos[key] = per_game_pos.get(key, 0) + r["PTS"]
+    for (d, gid, p), v in per_game_pos.items():
+        allowed.setdefault((d, p), []).append(v)
+
+    pos_rank = {}
+    for p in "GFC":
+        vals = {d: sum(v) / len(v) for (d, pp), v in allowed.items() if pp == p}
+        for d, rk in rank_asc(vals).items():
+            pos_rank.setdefault(d, {})[p] = rk
+
+    print("Zonas de lançamento…")
+    pz = shot_loc_rows(call(lambda: leaguedashplayershotlocations.LeagueDashPlayerShotLocations(
+        season=season, distance_range="By Zone", per_mode_detailed="Totals", timeout=TIMEOUT)),
+        ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "AGE"])
+    tz = shot_loc_rows(call(lambda: leaguedashteamshotlocations.LeagueDashTeamShotLocations(
+        season=season, distance_range="By Zone", measure_type_simple="Opponent", per_mode_detailed="Totals", timeout=TIMEOUT)),
+        ["TEAM_ID", "TEAM_NAME"])
+
+    pzone = {}
+    for r in pz:
+        tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
+        pzone[r["PLAYER_ID"]] = [{"f": round(100 * r["z"][z]["fga"] / tot), "fg": round(100 * (r["z"][z]["pct"] or 0))} for z in ZONES]
+    tfreq = {}
+    for r in tz:
+        a = abbr_by_id.get(r["TEAM_ID"])
+        tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
+        tfreq[a] = [100 * r["z"][z]["fga"] / tot for z in ZONES]
+    zone_rank = {a: [0] * 6 for a in tfreq}
+    for i in range(6):
+        for a, rk in rank_asc({a: v[i] for a, v in tfreq.items()}).items():
+            zone_rank[a][i] = rk
+
+    print("Tipos de lançamento…")
+    pshot, tshot = {}, {}
+    for i, gr in enumerate(SHOTS):
+        for r in rows(call(lambda: leaguedashplayerptshot.LeagueDashPlayerPtShot(
+                season=season, general_range_nullable=gr, per_mode_simple="Totals", timeout=TIMEOUT))):
+            pshot.setdefault(r["PLAYER_ID"], [{"f": 0, "fg": 0} for _ in SHOTS])[i] = {
+                "f": round(100 * (r["FGA_FREQUENCY"] or 0)), "fg": round(100 * (r["FG_PCT"] or 0))}
+        for r in rows(call(lambda: leaguedashoppptshot.LeagueDashOppPtShot(
+                season=season, general_range_nullable=gr, per_mode_simple="Totals", timeout=TIMEOUT))):
+            a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"])
+            tshot.setdefault(a, [0] * len(SHOTS))[i] = 100 * (r["FGA_FREQUENCY"] or 0)
+    shot_rank = {a: [0] * len(SHOTS) for a in tshot}
+    for i in range(len(SHOTS)):
+        for a, rk in rank_asc({a: v[i] for a, v in tshot.items()}).items():
+            shot_rank[a][i] = rk
+
+    # ---- montar o ficheiro só com as equipas que jogam hoje ----
+    teams_out = {}
+    for a in sorted(playing):
+        tg = sorted(team_games.get(a, {}).values(), key=lambda g: g["date"])
+        roster = [p for p in players.values() if p["team"] == a]
+        roster.sort(key=lambda p: -sum(r["min"] for r in p["rows"].values()) / max(1, len(tg)))
+        roster = [p for p in roster if len(p["rows"]) >= 3][:13]
+        gl = []
+        for g in tg:
+            out_ids = [p["id"] for p in roster if g["id"] not in p["rows"]]
+            gl.append({"id": g["id"], "date": g["date"], "opp": g["opp"], "home": g["home"], "margin": g["margin"],
+                       "out": out_ids, "rows": {str(p["id"]): p["rows"][g["id"]] for p in roster if g["id"] in p["rows"]}})
+        teams_out[a] = {
+            "name": names.get(a, a),
+            "players": [{"id": p["id"], "name": p["name"], "key": norm(p["name"]), "pos": p["pos"],
+                         "zone": pzone.get(p["id"], [{"f": 0, "fg": 0}] * 6),
+                         "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3)} for p in roster],
+            "games": gl,
+        }
+
+    defense = {a: {"pos": pos_rank.get(a, {"G": 15, "F": 15, "C": 15}),
+                   "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i])} for i in range(6)],
+                   "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)]}
+               for a in set(tfreq) | set(tshot)}
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w") as f:
+        json.dump({"updated": now.isoformat(), "season": season, "games": games_today, "teams": teams_out,
+                   "defense": defense}, f, separators=(",", ":"))
+    print(f"OK: {len(games_today)} jogos, {sum(len(t['players']) for t in teams_out.values())} jogadores.")
+
+
+if __name__ == "__main__":
+    main()

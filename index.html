@@ -155,16 +155,36 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .hint{margin:0;color:var(--mut);font-size:14px}
 </style>
 <style>
-.cw{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start}
+.cw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 .cw.nof{grid-template-columns:minmax(0,1fr)}.cw.nof .filt{display:none}
-.filt{background:var(--bg);border-radius:12px;padding:12px 14px}
-.fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.fh b{flex:1;font-size:17px}
-.fh button{border:1px solid var(--bd);background:var(--pn);border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;font-weight:600}
-.fl{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin:14px 0 4px}.fl span{color:var(--ora)}
-.filt input[type=range]{width:100%;accent-color:var(--ora);height:28px}
-.filt select{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--ink);padding:0 8px;font:500 15px Barlow,sans-serif}
-.filt .seg{background:var(--pn)}.filt .seg button{flex:1}
-.fq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fq button{border:1px solid var(--bd);background:var(--pn);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+.filt{background:var(--bg);border-radius:14px;padding:12px 14px}
+.fh{display:flex;align-items:center;gap:8px}.fh b{flex:1;font-size:18px}
+.fh button{border:1px solid var(--bd);background:var(--pn);color:var(--ink);border-radius:8px;min-height:34px;padding:0 10px;cursor:pointer;font:600 14px Barlow,sans-serif}
+.frow{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-weight:700;font-size:15px}.frow>span{flex:none}
+.fgs{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
+.fgs button,.stp{border:0;background:var(--pn);border-radius:8px;min-height:34px;min-width:32px;padding:0 7px;font-weight:600;cursor:pointer;color:var(--mut)}
+.fgs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stp{display:inline-flex;align-items:center;gap:2px;padding:0 2px;color:var(--ink)}.stp button{min-width:28px;background:none}.stp b{min-width:22px;text-align:center}
+.fsrch{width:100%;min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--pn);color:var(--ink);padding:0 12px;font:500 15px Barlow,sans-serif;margin:4px 0 10px}
+.ftabs{display:flex;gap:14px;border-bottom:1px solid var(--bd);margin-bottom:10px;overflow-x:auto}
+.ftabs button{border:0;background:none;padding:6px 0 8px;font-weight:600;font-size:14px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.ftabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fc{position:relative;border:1px solid transparent;background:var(--pn);border-radius:8px;padding:6px 10px;font:600 14px Barlow,sans-serif;cursor:pointer;color:var(--ink);min-height:34px}
+.fc[aria-pressed=true]{border-color:#4a7dff;box-shadow:0 0 0 1px #4a7dff}
+.fc.on{background:color-mix(in srgb,var(--ora) 18%,var(--pn))}
+.fc.on::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--ora)}
+.fc b{margin-left:4px}
+.fsl{margin-top:14px}.fsl .hd{display:flex;justify-content:space-between;font-size:14px;font-weight:600}.fsl .hd span{color:var(--ora)}
+.dr{position:relative;height:34px;margin:4px 6px 0}
+.dr .tr{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:2px;background:var(--bd)}
+.dr .fi{position:absolute;top:15px;height:4px;border-radius:2px;background:#4a7dff}
+.dr input{position:absolute;left:-6px;width:calc(100% + 12px);top:5px;height:24px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dr input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:20px;height:20px;border-radius:50%;background:#4a7dff;border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+.dr input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#4a7dff;border:3px solid var(--bg);cursor:pointer}
+.dr input::-webkit-slider-runnable-track{background:none}.dr input::-moz-range-track{background:none}
+.fsl .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:0 2px}
+.fsl .clr{border:0;background:none;color:var(--mut);font:600 13px Barlow,sans-serif;cursor:pointer;padding:4px 0}
 .fbtn{border:1px solid var(--bd);background:var(--bg);border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
 .fbtn i{font-style:normal;background:var(--ora);color:#fff;border-radius:999px;padding:0 7px;margin-left:6px;font-size:13px}
 @media(max-width:1100px){.cw{grid-template-columns:minmax(0,1fr)}.filt{order:-1}}
@@ -184,16 +204,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </div>
 <aside class="filt" aria-label="Filtros">
   <div class="fh"><b>Filtros</b><button id="freset">Repor</button><button id="fclose" aria-label="Fechar filtros">✕</button></div>
-  <div class="fl">Minutos <span id="fminv"></span></div>
-  <input type="range" id="fmin" min="0" max="60" step="1" aria-label="Minutos mínimos">
-  <input type="range" id="fmax" min="0" max="60" step="1" aria-label="Minutos máximos">
-  <div class="fl">Local</div>
-  <div class="seg" id="floc" role="group" aria-label="Local"><button data-loc="all">Todos</button><button data-loc="h">Casa</button><button data-loc="a">Fora</button></div>
-  <div class="fl">Ranking do adversário <span id="frv"></span></div>
-  <select id="fos" aria-label="Estatística do adversário"></select>
-  <input type="range" id="fr1" min="1" max="30" step="1" aria-label="Ranking mínimo">
-  <input type="range" id="fr2" min="1" max="30" step="1" aria-label="Ranking máximo">
-  <div class="fq"><button data-fq="9">Sem os 8 piores</button><button data-fq="23">Só favoráveis</button><button data-fq="1">Todos</button></div>
+  <div class="frow"><span>Jogos</span><div class="fgs" id="fgames"></div></div>
+  <input class="fsrch" id="fsq" type="search" placeholder="Procurar filtros…" aria-label="Procurar filtros">
+  <div class="ftabs" id="ftabs" role="tablist"></div>
+  <div class="fchips" id="fchips"></div>
+  <div id="fslider"></div>
   <p class="note" id="fnote"></p>
 </aside>
 </section>
@@ -386,7 +401,7 @@ for(const t in TEAMS){
 
 /* ---- estado ---- */
 let VS=null,AVG={},HI={},DEF=null;
-const S={f:{min:0,max:60,loc:'all',os:'mk',r1:1,r2:30},gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+const S={f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'pos',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -396,19 +411,25 @@ const fdLine=p=>p.lines[S.mk];
 const avgAll=(p,f)=>{const r=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean);return r.reduce((s,x)=>s+f(x),0)/r.length};
 const line=()=>{const p=player(),k=p.id+'|'+S.mk;if(k in S.ln)return S.ln[k];const l=fdLine(p);return l?l.cur:Math.max(0.5,Math.floor(avgAll(p,mkd()[2]))+0.5)};
 const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
-const F0={min:0,max:60,loc:'all',os:'mk',r1:1,r2:30};
 const RKC={};
-function oppRank(t,p){
+const OPN={defrtg:'DefRtg',pace:'Pace',ast:'Assist. concedidas',fg3a:'3PA concedidos',fta:'LL tentados concedidos',paint:'Pts no garrafão'};
+const STN={min:'Minutos',fga:'FGA',tpa:'3PA',tpm:'3P',usg:'Usage %',pf:'Faltas',pts:'Pontos',reb:'Ressaltos',ast:'Assistências',pa:'Assist. potenciais'};
+function oppRank(t,p,k){
   if(!DEF)return null;
-  if(S.f.os==='mk'){const k=S.mk+'|'+p.pos;if(!RKC[k]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[k]={};o.forEach((a,i)=>RKC[k][a]=i+1)}return RKC[k][t]??null}
-  return ((DEF[t]||{}).opp||{})['0']?.[S.f.os]??null;
+  if(k==='mk'){const c=S.mk+'|'+p.pos;if(!RKC[c]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[c]={};o.forEach((a,i)=>RKC[c][a]=i+1)}return RKC[c][t]??null}
+  return ((DEF[t]||{}).opp||{})['0']?.[k]??null;
 }
-function fActive(){const f=S.f;return (f.min>F0.min||f.max<F0.max)+(f.loc!=='all')+(f.r1>1||f.r2<30)}
+const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op')return x==='mk'?`Adv. ${mkd()[1].toLowerCase()} a ${p.pos}`:`Adv. ${OPN[x]}`;if(t==='st')return STN[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H'}[x]};
+function fBounds(k,p){if(k.startsWith('op:'))return [1,30];const x=k.slice(3),v=LOG[p.team].map(G=>G.rows[p.id]&&G.rows[p.id][x]).filter(v=>v!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:[0,1]}
+function fActive(){return Object.keys(S.f.r).length+S.f.sp.size}
 function gamesFor(p){
   let gl=LOG[p.team].filter(G=>G.rows[p.id]);
-  const f=S.f;
-  gl=gl.filter(G=>{const r=G.rows[p.id];if(r.min<f.min||r.min>f.max)return false;if(f.loc==='h'&&!G.home)return false;if(f.loc==='a'&&G.home)return false;
-    if(f.r1>1||f.r2<30){const rk=oppRank(G.opp,p);if(rk==null||rk<f.r1||rk>f.r2)return false}return true});
+  const f=S.f,o=opp(p);
+  gl=gl.filter(G=>{const r=G.rows[p.id];
+    for(const [k,[lo,hi]] of Object.entries(f.r)){const v=k.startsWith('op:')?oppRank(G.opp,p,k.slice(3)):r[k.slice(3)];if(v==null||v<lo||v>hi)return false}
+    if(f.sp.has('h')&&!G.home||f.sp.has('a')&&G.home)return false;
+    if(f.sp.has('w')&&G.margin<=0||f.sp.has('l')&&G.margin>0)return false;
+    if(f.sp.has('h2h')&&G.opp!==o)return false;return true});
   for(const [id,m] of Object.entries(S.mates)){if(id===p.id)continue;if(m==='with')gl=gl.filter(G=>!G.out.has(id));if(m==='without')gl=gl.filter(G=>G.out.has(id))}
   return S.n?gl.slice(-S.n):gl;
 }
@@ -597,14 +618,34 @@ function renderSimilar(){
   ${rows.length>10?`<button class="more" id="simmore">${S.simAll?'Mostrar menos':`Mostrar todos (${rows.length})`}</button>`:''}`;
 }
 function renderFilt(){
-  const f=S.f,p=player(),m=mkd();
-  $('#fmin').value=f.min;$('#fmax').value=f.max;$('#fminv').textContent=`${f.min}–${f.max} min`;
-  for(const b of document.querySelectorAll('#floc button'))b.setAttribute('aria-pressed',b.dataset.loc===f.loc);
-  $('#fos').innerHTML=[['mk',`${m[1]} concedidos a ${p.pos}`],['defrtg','DefRtg'],['pace','Pace'],['ast','Assist. concedidas'],['fg3a','3PA concedidos'],['fta','LL tentados concedidos'],['paint','Pts no garrafão']].map(([k,n])=>`<option value="${k}"${k===f.os?' selected':''}>${esc(n)}</option>`).join('');
-  $('#fos').disabled=$('#fr1').disabled=$('#fr2').disabled=!DEF;
-  $('#fr1').value=f.r1;$('#fr2').value=f.r2;$('#frv').textContent=`#${f.r1}–#${f.r2}`;
-  const all=LOG[p.team].filter(G=>G.rows[p.id]).length,got=gamesFor(p).length,n=fActive();
-  $('#fnote').innerHTML=DEF?`#30 = concede mais. Ex.: de #9 a #30 tira as 8 equipas que menos concedem. Rankings da época atual.<br><b>${got} de ${all} jogos</b> com estes filtros.`:'O filtro do adversário fica disponível com os dados reais.';
+  const f=S.f,p=player(),o=opp(p),tot=LOG[p.team].filter(G=>G.rows[p.id]).length;
+  const nv=S.n||tot;
+  $('#fgames').innerHTML=[[10,'10'],[20,'20'],[0,'Máx']].map(([n,l])=>`<button data-fn="${n}" aria-pressed="${S.n===n}">${l}</button>`).join('')+`<span class="stp"><button data-fs="-1" aria-label="Menos um jogo">−</button><b class="num">${nv}</b><button data-fs="1" aria-label="Mais um jogo">+</button></span>`;
+  $('#ftabs').innerHTML=[['sug','Sugeridos'],['opp','Adversário'],['spl','Splits'],['st','Stats']].map(([k,n])=>`<button role="tab" data-ft="${k}" aria-selected="${S.ftab===k}">${n}</button>`).join('');
+  const mk=S.mk,sugX={pts:['st:fga','st:usg'],reb:['op:mk'],ast:['st:pa','op:ast'],tpm:['st:tpa','st:tpm','op:fg3a'],pra:['st:usg'],pr:['st:usg'],pa:['st:pa'],ra:['st:pa']}[mk]||[];
+  let keys={sug:['st:min','op:mk','sp:h2h',...sugX],opp:['op:mk',...Object.keys(OPN).map(k=>'op:'+k)],spl:['sp:h','sp:a','sp:w','sp:l','sp:h2h'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
+  keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k.startsWith('op:')&&!DEF));
+  if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...['op:mk',...Object.keys(OPN).map(k=>'op:'+k),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&!DEF))}
+  $('#fchips').innerHTML=keys.map(k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';
+    if(k.startsWith('op:')){const r=oppRank(o,p,k.slice(3));if(r)tag=rk(r)}
+    if(k==='sp:h2h')tag=`<b>${esc(o)}</b>`;
+    return `<button class="fc${on?' on':''}" data-fk="${k}" aria-pressed="${!sp&&S.fsel===k}">${esc(fName(k,p))}${tag}</button>`}).join('')||'<p class="hint">Nenhum filtro com esse nome.</p>';
+  const k=S.fsel;
+  if(k&&!k.startsWith('sp:')&&(!k.startsWith('op:')||DEF)){
+    const [b0,b1]=fBounds(k,p),[lo,hi]=f.r[k]||[b0,b1],pct=v=>(b1>b0?(v-b0)/(b1-b0)*100:0);
+    const unit=k.startsWith('op:')?'#':'',lab=v=>unit+v;
+    $('#fslider').innerHTML=`<div class="fsl"><div class="hd">${esc(fName(k,p))}<span>${lab(lo)} – ${lab(hi)}</span></div>
+    <div class="dr"><div class="tr"></div><div class="fi" style="left:${pct(lo)}%;width:${pct(hi)-pct(lo)}%"></div><input type="range" id="flo" min="${b0}" max="${b1}" step="1" value="${lo}" aria-label="Mínimo"><input type="range" id="fhi" min="${b0}" max="${b1}" step="1" value="${hi}" aria-label="Máximo"></div>
+    <div class="ends"><span>${lab(b0)}</span>${k in f.r?`<button class="clr" data-fclr="${k}">Limpar este filtro</button>`:''}<span>${lab(b1)}</span></div></div>`;
+    for(const id of ['flo','fhi'])$('#'+id).addEventListener('input',()=>{let a=+$('#flo').value,b=+$('#fhi').value;if(a>b)[a,b]=[b,a];if(a<=b0&&b>=b1)delete f.r[k];else f.r[k]=[a,b];S.sel=null;
+      const fi=document.querySelector('.dr .fi');fi.style.left=pct(a)+'%';fi.style.width=(pct(b)-pct(a))+'%';document.querySelector('.fsl .hd span').textContent=`${lab(a)} – ${lab(b)}`;
+      const c=document.querySelector(`.fc[data-fk="${k}"]`);if(c)c.classList.toggle('on',k in f.r);
+      renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar();
+      const got=gamesFor(p).length,n=fActive();$('#fnote').querySelector('b').textContent=`${got} de ${tot} jogos`;$('#fcnt').hidden=!n;$('#fcnt').textContent=n});
+    for(const id of ['flo','fhi'])$('#'+id).addEventListener('change',()=>renderFilt());
+  }else $('#fslider').innerHTML='';
+  const got=gamesFor(p).length,n=fActive();
+  $('#fnote').innerHTML=`<b>${got} de ${tot} jogos</b> com estes filtros.${DEF?' Rankings do adversário: época atual, #30 = concede mais.':' Filtros do adversário disponíveis com os dados reais.'}`;
   $('#fcnt').hidden=!n;$('#fcnt').textContent=n;
 }
 function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt()}
@@ -617,9 +658,12 @@ document.addEventListener('click',e=>{
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
   if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();return}
-  if(b.dataset.loc){S.f.loc=b.dataset.loc;S.sel=null;upd();return}
-  if(b.dataset.fq){S.f.r1=+b.dataset.fq;S.f.r2=30;upd();return}
-  if(b.id==='freset'){S.f={...F0};upd();return}
+  if(b.dataset.fk){const k=b.dataset.fk;if(k.startsWith('sp:')){const x=k.slice(3),sp=S.f.sp;if(sp.has(x))sp.delete(x);else{sp.add(x);if(x==='h')sp.delete('a');if(x==='a')sp.delete('h');if(x==='w')sp.delete('l');if(x==='l')sp.delete('w')}S.sel=null;upd()}else{S.fsel=k;renderFilt()}return}
+  if(b.dataset.ft){S.ftab=b.dataset.ft;renderFilt();return}
+  if(b.dataset.fn!==undefined){S.n=+b.dataset.fn;renderMarkets();upd();return}
+  if(b.dataset.fs){const tot=LOG[player().team].filter(G=>G.rows[player().id]).length;let n=(S.n||tot)+ +b.dataset.fs;n=Math.max(1,Math.min(tot,n));S.n=n>=tot?0:n;renderMarkets();upd();return}
+  if(b.dataset.fclr){delete S.f.r[b.dataset.fclr];upd();return}
+  if(b.id==='freset'){S.f={r:{},sp:new Set()};upd();return}
   if(b.id==='fclose'||b.id==='fopen'){const c=$('#cw').classList.toggle('nof');try{localStorage.setItem('bl-nof',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
   if(b.dataset.tf!==undefined){S.tf=+b.dataset.tf;renderOpp();return}
   if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
@@ -633,8 +677,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.n!==undefined&&b.closest('#chart')){S.sel=+b.dataset.n;draw();renderDetail()}
 });
 $('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
-for(const id of ['fmin','fmax','fr1','fr2'])$('#'+id).addEventListener('input',()=>{let a=+$('#fmin').value,b=+$('#fmax').value,c=+$('#fr1').value,d=+$('#fr2').value;if(a>b)[a,b]=[b,a];if(c>d)[c,d]=[d,c];Object.assign(S.f,{min:a,max:b,r1:c,r2:d});S.sel=null;upd()});
-$('#fos').addEventListener('change',e=>{S.f.os=e.target.value;upd()});
+$('#fsq').addEventListener('input',e=>{S.fq=e.target.value;renderFilt()});
 try{if(localStorage.getItem('bl-nof')||matchMedia('(max-width:1100px)').matches)$('#cw').classList.add('nof')}catch(e){}
 $('#smk').addEventListener('change',e=>{S.mk=e.target.value;renderMarkets();upd()});
 $('#sgame').addEventListener('change',e=>{S.gf=+e.target.value;if(S.gf>=0)S.open.add(S.gf);renderSide()});

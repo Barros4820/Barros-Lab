@@ -348,7 +348,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .lsl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);flex:1 1 180px;max-width:300px}
 .lsl input{flex:1;accent-color:var(--ora);height:28px}
 .lsl b{min-width:44px;text-align:center;background:var(--ora);color:#111;border-radius:6px;padding:2px 6px;font-size:16px}
-#chart .lnh{cursor:ns-resize;touch-action:none}#chart .lna{fill:var(--ora);cursor:pointer;opacity:.85}#chart .lna:hover{opacity:1}#chart .lnhit{stroke:transparent;stroke-width:16;cursor:ns-resize}
+#chart .lnh{cursor:grab;touch-action:none}#chart.drag,#chart.drag *{cursor:grabbing!important}#chart .lna{fill:var(--ora);cursor:pointer;opacity:.85}#chart .lna:hover{opacity:1}#chart .lnhit{stroke:transparent;stroke-width:16;cursor:grab}
 .pi{background:none;border:1px solid transparent;min-height:52px;padding:6px 8px}
 .pi:hover{background:var(--bg)}
 .pi[aria-pressed=true]{background:var(--bg);border-color:var(--ora);box-shadow:none}
@@ -787,9 +787,9 @@ document.addEventListener('click',e=>{
 $('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
 {const s=$('#chart');let drag=false;
  const val=e=>{const g=s._g,R=s.getBoundingClientRect();return (g.pt+g.ih-(e.clientY-R.top))/g.ih*g.top};
- s.addEventListener('pointerdown',e=>{const a=e.target.closest('.lna');if(a){setLine(line()+ +a.dataset.st);renderSide();e.preventDefault();return}if(!e.target.closest('.lnh'))return;drag=true;s.setPointerCapture(e.pointerId);e.preventDefault()});
+ s.addEventListener('pointerdown',e=>{const a=e.target.closest('.lna');if(a){setLine(line()+ +a.dataset.st);renderSide();e.preventDefault();return}if(!e.target.closest('.lnh'))return;drag=true;s.classList.add('drag');s.setPointerCapture(e.pointerId);e.preventDefault()});
  s.addEventListener('pointermove',e=>{if(drag)setLine(val(e))});
- s.addEventListener('pointerup',()=>{if(drag){drag=false;renderSide()}});
+ s.addEventListener('pointerup',()=>{if(drag){drag=false;s.classList.remove('drag');renderSide()}});
  s.addEventListener('wheel',e=>{if(!e.target.closest('.lnh'))return;e.preventDefault();setLine(line()+(e.deltaY<0?1:-1))},{passive:false});}
 $('#fsq').addEventListener('input',e=>{S.fq=e.target.value;renderFilt()});
 try{if(localStorage.getItem('bl-nof')||matchMedia('(max-width:1100px)').matches)$('#cw').classList.add('nof')}catch(e){}

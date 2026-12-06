@@ -126,7 +126,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .mate small{color:var(--mut);font-weight:500;margin-left:4px}
 .mate.with{border:1px solid var(--hit);color:var(--hit);background:color-mix(in srgb,var(--hit) 10%,transparent)}
 .mate.without{border:1px solid var(--miss);color:var(--miss);background:color-mix(in srgb,var(--miss) 10%,transparent)}
-.fig{position:relative;min-height:320px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:350px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 #chart .gr{stroke:var(--bd);stroke-width:1}
 #chart .ax{fill:var(--mut);font:500 12px Barlow,sans-serif}
 #chart .b{cursor:pointer}#chart .hit{fill:var(--hit)}#chart .miss{fill:var(--miss)}#chart .push{fill:var(--push)}
@@ -137,6 +137,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 #chart .ovl{fill:none;stroke:#4a7dff;stroke-width:2.2}#chart .ovd{fill:#4a7dff}
 #chart .ovax{fill:#4a7dff;font:500 12px Barlow,sans-serif}
 #chart .hz{fill:transparent;cursor:pointer}
+#chart .up{fill:color-mix(in srgb,var(--mut) 10%,transparent);stroke:var(--mut);stroke-dasharray:4 3}
+.oppleg{margin-top:8px;font-size:15px;background:var(--bg);border-radius:10px;padding:8px 12px}.oppleg:empty{display:none}
 .tip{position:absolute;z-index:5;width:230px;background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;overflow:hidden;pointer-events:none}
 .tip .th{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 12px;font-weight:700;border-bottom:1px solid var(--bd)}
 .tip .badge{font-size:12px;padding:2px 7px;border-radius:6px;color:#fff;white-space:nowrap}
@@ -209,6 +211,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   </div>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg><div class="tip" id="tip" hidden></div></div>
   <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span id="ovleg"></span></div>
+  <div class="oppleg" id="oppleg"></div>
   <div class="det" id="detail"></div>
 </div>
 <aside class="filt" aria-label="Filtros">
@@ -343,7 +346,7 @@ const TEAMS={
 };
 const GAMES=[{a:'SAS',h:'DAL',t:'02:30'},{a:'LAL',h:'DEN',t:'03:00'}];
 const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast]];
-const OV=[['none','Nenhuma'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais']];
+const OV=[['none','Nenhuma'],['opp','Adv. concede (posição)'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais']];
 const ZN=[['ra','Restricted area'],['pnt','Garrafão (fora da RA)'],['mid','Meia-distância'],['lc','Canto esquerdo'],['rc','Canto direito'],['atb','Triplo acima do arco']];
 const ZPOS={ra:[250,58],pnt:[250,145],mid:[250,250],lc:[70,72],rc:[430,72],atb:[250,385]};
 const ZBASE={G:[22,10,12,6,6,44],F:[30,12,12,8,8,30],C:[52,20,10,3,3,12]};
@@ -514,35 +517,44 @@ function renderMates(){
     return `<button class="tmc ${st}" data-m="${x.id}" title="${esc(x.name)} — sem ele: ${wo.length} jogos">${i?`<span class="st inj ${injCls(i.status)}">${injLab(i.status)}</span>`:''}${av(x)}<span class="nm">${esc(nm)}</span><span class="dl ${d>0.05?'good':d<-0.05?'bad':''}">${d>0?'+':''}${d.toFixed(1)}</span><span class="tg">${st==='with'?'com ele':st==='without'?'sem ele':wo.length?`sem: ${wo.length} j`:'nunca faltou'}</span></button>`}).join('');
 }
 function niceStep(t){const raw=t/4,pw=10**Math.floor(Math.log10(raw||1)),n=raw/pw;return Math.max(1,(n<=1?1:n<=2?2:n<=5?5:10)*pw)}
+const oppAllowed=(t,p)=>{const x=DEF&&DEF[t]&&(DEF[t].posv||{})[p.pos];return x?mkd()[2](x):null};
+const logoUrl=t=>TID[t]?`https://cdn.nba.com/logos/nba/${TID[t]}/global/L/logo.svg`:'';
 function draw(){
   const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const p=player(),m=mkd(),L=line(),gl=gamesFor(p);
+  const p=player(),m=mkd(),L=line(),gl=gamesFor(p),o=opp(p);
   if(!gl.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="empty">Sem jogos com estes filtros</text>`;return}
-  const nr=W<520,hasOv=S.ov!=='none';
-  const pl=nr?28:36,pr=hasOv?(nr?28:36):8,pt=14,pb=nr?30:36;
+  const nr=W<520,hasOv=S.ov!=='none',ovv=G=>S.ov==='opp'?oppAllowed(G.opp,p):G.rows[p.id][S.ov];
+  const pl=nr?28:36,pr=hasOv?(nr?28:36):8,pt=14,pb=nr?40:52;
   const vals=gl.map(G=>m[2](G.rows[p.id]));
-  const top=Math.max(...vals,L,1)*1.15,iw=W-pl-pr,ih=H-pt-pb,slot=iw/gl.length,bw=Math.min(44,slot*0.72);
-  const y=v=>pt+ih-v/top*ih;
-  let o='';const st=niceStep(top);
-  for(let t=0;t<=top;t+=st)o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" class="gr"/><text x="${pl-6}" y="${y(t)+4}" class="ax" text-anchor="end">${t}</text>`;
-  const every=Math.ceil(gl.length/(nr?6:11));
+  const n=gl.length+1,top=Math.max(...vals,L,1)*1.15,iw=W-pl-pr,ih=H-pt-pb,slot=iw/n,bw=Math.min(44,slot*0.72);
+  const y=v=>pt+ih-v/top*ih,ls=nr?Math.min(16,slot*0.9):Math.min(22,slot*0.8);
+  let out='';const st=niceStep(top);
+  for(let t=0;t<=top;t+=st)out+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" class="gr"/><text x="${pl-6}" y="${y(t)+4}" class="ax" text-anchor="end">${t}</text>`;
+  const every=Math.ceil(n/(nr?6:11));
+  const axis=(cx,t,lab,show)=>(ls>=9&&logoUrl(t)?`<image href="${logoUrl(t)}" x="${cx-ls/2}" y="${H-pb+5}" width="${ls}" height="${ls}"><title>${esc(t)}</title></image>`:`<text x="${cx}" y="${H-pb+16}" text-anchor="middle" class="ax">${esc(t)}</text>`)+(show?`<text x="${cx}" y="${H-pb+ls+19}" text-anchor="middle" class="ax">${lab}</text>`:'');
   gl.forEach((G,i)=>{
     const v=vals[i],x=pl+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
-    o+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="3" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
-    if(bw>=13)o+=h>22?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv in">${v}</text>`:`<text x="${x+bw/2}" y="${pt+ih-h-5}" text-anchor="middle" class="bv">${v}</text>`;
-    if(i%every===0||i===gl.length-1&&gl.length<=every)o+=`<text x="${x+bw/2}" y="${H-pb+16}" text-anchor="middle" class="ax">${G.date.getDate()} ${MES[G.date.getMonth()]}</text>`+(nr?'':`<text x="${x+bw/2}" y="${H-pb+30}" text-anchor="middle" class="ax">${G.home?'vs':'@'} ${G.opp}</text>`);
+    out+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="3" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
+    if(bw>=13)out+=h>22?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv in">${v}</text>`:`<text x="${x+bw/2}" y="${pt+ih-h-5}" text-anchor="middle" class="bv">${v}</text>`;
+    out+=axis(x+bw/2,G.opp,`${G.date.getDate()} ${MES[G.date.getMonth()]}`,i%every===0&&(every===1||i<gl.length-1));
   });
-  o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><rect x="${pl+2}" y="${y(L)-10}" width="38" height="20" rx="4" class="lnp"/><text x="${pl+21}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text>`;
+  {const x=pl+slot*gl.length+(slot-bw)/2,hh=Math.max(6,ih*L/top);
+   out+=`<rect x="${x}" y="${pt+ih-hh}" width="${bw}" height="${hh}" rx="3" class="up"><title>Próximo jogo: ${esc(game().h===p.team?'vs':'@')} ${esc(o)}</title></rect>`+(bw>=10?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv">?</text>`:'')+axis(x+bw/2,o,esc(game().d||'Hoje'),true);}
+  out+=`<line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><rect x="${pl+2}" y="${y(L)-10}" width="38" height="20" rx="4" class="lnp"/><text x="${pl+21}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text>`;
+  let ovAvg=null;
   if(hasOv){
-    const ov=gl.map(G=>G.rows[p.id][S.ov]),t2=Math.max(...ov.filter(v=>v!=null),1)*1.15,y2=v=>pt+ih-v/t2*ih;
+    const ov=gl.map(ovv),ok=ov.filter(v=>v!=null),t2=Math.max(...ok,1)*1.15,y2=v=>pt+ih-v/t2*ih;
+    if(ok.length)ovAvg=ok.reduce((a,b)=>a+b,0)/ok.length;
     const pts=ov.map((v,i)=>v==null?null:`${pl+slot*i+slot/2},${y2(v)}`).filter(Boolean);
-    o+=`<polyline points="${pts.join(' ')}" class="ovl"/>`+pts.map(q=>{const [a,b]=q.split(',');return `<circle cx="${a}" cy="${b}" r="3" class="ovd"/>`}).join('');
-    for(const f of [0,.5,1]){const v=t2/1.15*f;o+=`<text x="${W-pr+5}" y="${y2(v)+4}" class="ovax">${Math.round(v)}</text>`}
+    out+=`<polyline points="${pts.join(' ')}" class="ovl"/>`+pts.map(q=>{const [a,b]=q.split(',');return `<circle cx="${a}" cy="${b}" r="3" class="ovd"/>`}).join('');
+    for(const f of [0,.5,1]){const v=t2/1.15*f;out+=`<text x="${W-pr+5}" y="${y2(v)+4}" class="ovax">${S.ov==='opp'?v.toFixed(0):Math.round(v)}</text>`}
   }
-  gl.forEach((G,i)=>{o+=`<rect x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"></rect>`});
-  s.innerHTML=o;
+  gl.forEach((G,i)=>{out+=`<rect x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"></rect>`});
+  s.innerHTML=out;
   const ovn=OV.find(x=>x[0]===S.ov);
-  $('#ovleg').innerHTML=hasOv?`<i style="background:#4a7dff"></i>${esc(ovn[1])} (eixo direito)`:'';
+  $('#ovleg').innerHTML=hasOv?`<i style="background:#4a7dff"></i>${esc(S.ov==='opp'?`Adv. concede ${m[1].toLowerCase()} a ${p.pos}`:ovn[1])}${ovAvg!=null?` (média ${ovAvg.toFixed(1)})`:''}`:'';
+  const oa=oppAllowed(o,p),orr=oppRank(o,p,'mk');
+  $('#oppleg').innerHTML=oa!=null?`<b>${esc(TEAMS[o].name)}</b> concedem <b>${oa.toFixed(1)}</b> ${esc(m[1].toLowerCase())} por jogo a ${esc(p.pos)}${orr?` · ${rk(orr)} de 30`:''}`:'';
 }
 function gameTip(G){
   const p=player(),r=G.rows[p.id],m=mkd(),T=TEAMS[p.team],ln=(G.ln[p.id]||{})[S.mk];

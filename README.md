@@ -1,4 +1,4 @@
-# Props Lab
+# Barros Lab
 
 Pesquisa de player props da NBA, para uso pessoal.
 

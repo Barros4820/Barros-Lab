@@ -314,7 +314,7 @@ def main():
                                date_from_nullable=f"{m}/{dd}/{y}", date_to_nullable=f"{m}/{dd}/{y}")):
                 v = r.get("POTENTIAL_AST", r.get("POT_AST"))
                 if r.get("PLAYER_ID") is not None and v is not None:
-                    got[str(r["PLAYER_ID"])] = v
+                    got[str(r["PLAYER_ID"])] = [v, r.get("PASSES_MADE")]
             pa_cache[d] = got
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: assistências potenciais de {d} indisponíveis: {e}", file=sys.stderr)
@@ -330,7 +330,11 @@ def main():
                         d = gs[gid]["date"]
                         break
             v = pa_cache.get(d, {}).get(str(pl["id"]))
-            if v is not None:
+            if isinstance(v, list):
+                row["pa"] = v[0]
+                if v[1] is not None:
+                    row["pm"] = v[1]
+            elif v is not None:
                 row["pa"] = v
 
     # ---- montar o ficheiro só com as equipas que jogam hoje ----

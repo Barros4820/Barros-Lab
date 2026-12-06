@@ -437,13 +437,14 @@ function gameTip(G){
   const out=[...G.out].map(id=>T.p.find(x=>x.id===id)).filter(Boolean);
   const pc=(a,b)=>b?` (${Math.round(a/b*100)}%)`:'';
   const rw=(k,v,hl)=>`<div class="rw${hl?' hl':''}"><span>${k}</span><b>${v}</b></div>`;
-  const avg=x=>{const rs=LOG[p.team].map(g=>g.rows[x.id]).filter(Boolean);return rs.length?rs.reduce((s,y)=>s+y.pts,0)/rs.length:0};
+  const avg=x=>{const rs=LOG[p.team].map(g=>g.rows[x.id]).filter(Boolean);return rs.length?rs.reduce((s,y)=>s+m[2](y),0)/rs.length:0};
+  const isA=['ast','pa','ra','pra'].includes(S.mk);
   return `<div class="th">${G.date.getDate()} ${MES[G.date.getMonth()]} · ${G.home?'vs':'@'} ${esc(G.opp)}<span class="badge" style="background:${G.margin>0?'var(--hit)':'var(--miss)'}">${G.margin>0?'Vitória':'Derrota'} por ${Math.abs(G.margin)}</span></div>
   ${ln?rw('Linha FanDuel',`${fmt(ln.o)} → ${fmt(ln.c)}`):''}
   ${rw('Minutos',`${r.min}'`,S.ov==='min')}${rw(esc(m[1]),m[2](r))}${S.mk!=='pts'?rw('Pontos',r.pts):''}
   ${rw('LL',`${r.ftm}/${r.fta}${pc(r.ftm,r.fta)}`)}${rw('FG',`${r.fgm}/${r.fga}${pc(r.fgm,r.fga)}`)}${rw('3PT',`${r.tpm}/${r.tpa}${pc(r.tpm,r.tpa)}`)}
-  ${S.mk!=='ast'?rw('Assistências',r.ast):''}${r.pa!=null?rw('Assist. potenciais',r.pa,S.ov==='pa'):''}${S.mk!=='reb'?rw('Ressaltos',r.reb):''}${rw('Faltas',r.pf)}${rw('Usage',r.usg+'%',S.ov==='usg')}
-  <div class="dn">Não jogaram (média pts)${out.length?out.map(x=>`<div><span>${esc(x.name)}</span><b>${avg(x).toFixed(1)}</b></div>`).join(''):'<div>plantel completo</div>'}</div>`;
+  ${S.mk!=='ast'?rw('Assistências',r.ast):''}${isA?rw('Assist. potenciais',r.pa!=null?r.pa:'—',S.ov==='pa')+(r.pm!=null?rw('Passes feitos',r.pm):''):''}${S.mk!=='reb'?rw('Ressaltos',r.reb):''}${rw('Faltas',r.pf)}${rw('Usage',r.usg+'%',S.ov==='usg')}
+  <div class="dn">Não jogaram (média ${esc(m[1].toLowerCase())})${out.length?out.map(x=>`<div><span>${esc(x.name)}</span><b>${avg(x).toFixed(1)}</b></div>`).join(''):'<div>plantel completo</div>'}</div>`;
 }
 function renderDetail(){
   const p=player(),G=LOG[p.team].find(g=>g.n===S.sel&&g.rows[p.id]);
@@ -533,7 +534,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.tf!==undefined){S.tf=+b.dataset.tf;renderOpp();return}
   if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
   if(b.id==='simmore'){S.simAll=!S.simAll;renderSimilar();return}
-  if(b.dataset.mk){const was=S.mk;S.mk=b.dataset.mk;if(S.mk==='ast'&&was!=='ast'&&S.ov!=='pa'){S.ovPrev=S.ov;S.ov='pa'}else if(S.mk!=='ast'&&was==='ast'&&S.ov==='pa'){S.ov=S.ovPrev||'min'}renderMarkets();upd();return}
+  if(b.dataset.mk){S.mk=b.dataset.mk;renderMarkets();upd();return}
   if(b.closest('#ngames')){S.n=+b.dataset.n;renderMarkets();upd();return}
   if(b.dataset.m&&b.closest('#zmode')){S.zm=b.dataset.m;renderMarkets();renderZones();return}
   if(b.classList.contains('mate')){const id=b.dataset.m,c=S.mates[id];S.mates[id]=!c?'with':c==='with'?'without':'';if(!S.mates[id])delete S.mates[id];upd();return}

@@ -38,6 +38,10 @@ def main():
         print("Lesões indisponíveis:", e, file=sys.stderr)
         return
     players = {}
+    team_of = {}
+    for tm in (data.get("injuries") or []) if isinstance(data, dict) else []:
+        for it in tm.get("injuries") or []:
+            team_of[id(it)] = tm.get("displayName") or ""
     for it in walk(data):
         a = it.get("athlete") or {}
         name = a.get("displayName") or a.get("fullName")
@@ -47,7 +51,9 @@ def main():
         if not name or not status:
             continue
         detail = it.get("shortComment") or (it.get("details") or {}).get("type") or ""
-        players[norm(name)] = {"name": name, "status": str(status), "detail": str(detail)[:160]}
+        img = (a.get("headshot") or {}).get("href") if isinstance(a.get("headshot"), dict) else None
+        players[norm(name)] = {"name": name, "status": str(status), "detail": str(detail)[:160],
+                               "team": team_of.get(id(it), ""), "img": img or ""}
     if not players:
         print("Relatório de lesões vazio — não altero o ficheiro.", file=sys.stderr)
         return

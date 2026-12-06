@@ -198,6 +198,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .tmc .st{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;color:#fff;white-space:nowrap;z-index:2}
 .inj{display:inline-block;font:700 11px Barlow,sans-serif;padding:1px 5px;border-radius:4px;color:#fff;vertical-align:2px;margin-left:5px}
 .inj.out{background:var(--miss)}.inj.q{background:#f0a03c}
+.tmc.xo{cursor:default;opacity:.85}
 .tmc .tg{font-size:11px;color:var(--mut)}
 .fsl .clr{border:0;background:none;color:var(--mut);font:600 13px Barlow,sans-serif;cursor:pointer;padding:4px 0}
 .fbtn{border:1px solid var(--bd);background:var(--bg);border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
@@ -589,10 +590,16 @@ const injB=p=>{const i=injOf(p);return i?`<span class="inj ${injCls(i.status)}" 
 function renderMates(){
   const p=player(),T=TEAMS[p.team],m=mkd(),gl=LOG[p.team].filter(G=>G.rows[p.id]);
   const avgOf=g=>g.length?g.reduce((s,G)=>s+m[2](G.rows[p.id]),0)/g.length:null,base=avgOf(gl);
-  const mates=T.p.filter(x=>x.id!==p.id).sort((a,b)=>(injOf(b)&&/out/i.test(injOf(b).status))-(injOf(a)&&/out/i.test(injOf(a).status)));
-  $('#mates').innerHTML=mates.map(x=>{const st=S.mates[x.id]||'',wo=gl.filter(G=>G.out.has(x.id)),a=avgOf(wo),d=a==null?0:a-base,i=injOf(x);
+  const sr=x=>{const i=injOf(x);if(!i)return 9;const s=i.status;return /out/i.test(s)?0:/doubt/i.test(s)?1:/question/i.test(s)?2:/day/i.test(s)?3:4};
+  const mates=T.p.filter(x=>x.id!==p.id).sort((a,b)=>sr(a)-sr(b));
+  const extra=Object.values(INJ).filter(i=>i.team&&T.name&&i.team.endsWith(T.name)&&nkey(i.name)!==nkey(p.name)&&!T.p.some(x=>nkey(x.name)===nkey(i.name))).sort((a,b)=>(/out/i.test(b.status))-(/out/i.test(a.status)));
+  const cards=mates.map(x=>{const st=S.mates[x.id]||'',wo=gl.filter(G=>G.out.has(x.id)),a=avgOf(wo),d=a==null?0:a-base,i=injOf(x);
     const short=x.name.split(' ');const nm=short.length>1?short[0][0]+'. '+short.slice(1).join(' '):x.name;
-    return `<button class="tmc ${st}" data-m="${x.id}" title="${esc(x.name)} — sem ele: ${wo.length} jogos">${i?`<span class="st inj ${injCls(i.status)}">${injLab(i.status)}</span>`:''}${av(x)}<span class="nm">${esc(nm)}</span><span class="dl ${d>0.05?'good':d<-0.05?'bad':''}">${d>0?'+':''}${d.toFixed(1)}</span><span class="tg">${st==='with'?'com ele':st==='without'?'sem ele':wo.length?`sem: ${wo.length} j`:'nunca faltou'}</span></button>`}).join('');
+    return `<button class="tmc ${st}" data-m="${x.id}" title="${esc(x.name)} — sem ele: ${wo.length} jogos">${i?`<span class="st inj ${injCls(i.status)}">${injLab(i.status)}</span>`:''}${av(x)}<span class="nm">${esc(nm)}</span><span class="dl ${d>0.05?'good':d<-0.05?'bad':''}">${d>0?'+':''}${d.toFixed(1)}</span><span class="tg">${st==='with'?'com ele':st==='without'?'sem ele':wo.length?`sem: ${wo.length} j`:'nunca faltou'}</span></button>`});
+  const ex=extra.map(i=>{const w=i.name.split(' '),nm=w.length>1?w[0][0]+'. '+w.slice(1).join(' '):i.name;
+    return `<div class="tmc xo" title="${esc(i.name)} — ${esc(i.status)}${i.detail?': '+esc(i.detail):''}"><span class="st inj ${injCls(i.status)}">${injLab(i.status)}</span><span class="av">${esc(ini(i.name))}${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nm">${esc(nm)}</span><span class="dl">—</span><span class="tg">sem jogos</span></div>`});
+  const outFirst=[...cards.filter((_,j)=>sr(mates[j])===0),...ex.filter((_,j)=>/out/i.test(extra[j].status)),...cards.filter((_,j)=>sr(mates[j])!==0),...ex.filter((_,j)=>!/out/i.test(extra[j].status))];
+  $('#mates').innerHTML=outFirst.join('');
 }
 function niceStep(t){const raw=t/4,pw=10**Math.floor(Math.log10(raw||1)),n=raw/pw;return Math.max(1,(n<=1?1:n<=2?2:n<=5?5:10)*pw)}
 const oppAllowed=(t,p)=>{const x=DEF&&DEF[t]&&(DEF[t].posv||{})[p.pos];return x?mkd()[2](x):null};

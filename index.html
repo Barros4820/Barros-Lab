@@ -6,7 +6,7 @@
 <title>Barros Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter:wght@500;600;700;800&family=Poppins:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ferramenta de pesquisa, direta, densa como um ecrã de scouting.
    IDEA: a folha de scouting antes do jogo — linha, historial, matchup.
@@ -131,7 +131,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 #chart .ax{fill:var(--mut);font:500 12px Barlow,sans-serif}
 #chart .b{cursor:pointer}#chart .hit{fill:var(--hit)}#chart .miss{fill:var(--miss)}#chart .push{fill:var(--push)}
 #chart .sel{stroke:var(--sel);stroke-width:2.5}
-#chart .bv{font:800 12px Inter,sans-serif;fill:var(--ink)}#chart .bv.in{fill:#fff}
+#chart .bv{font:600 12px Poppins,Inter,sans-serif;fill:var(--ink)}#chart .bv.in{fill:#fff}
 #chart .ln{stroke:var(--ora);stroke-width:2;stroke-dasharray:6 5}
 #chart .lnp{fill:var(--ora)}#chart .lnt{fill:#fff;font:700 12px Inter,sans-serif}
 #chart .ovl{fill:none;stroke:#4a7dff;stroke-width:2.2}#chart .ovd{fill:#4a7dff}
@@ -391,7 +391,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 /* gráfico */
 #chart .gr{stroke:var(--bd);stroke-dasharray:2 4}
 #chart .ax{font-size:11px}
-#chart .vp{rx:4;stroke-width:1.5}#chart .vp.hit{fill:var(--hit);stroke:color-mix(in srgb,var(--hit) 55%,#000)}#chart .vp.miss{fill:var(--miss);stroke:color-mix(in srgb,var(--miss) 55%,#000)}#chart .vp.push{fill:#6b7280;stroke:#4b5160}
+#chart .vp{rx:4;stroke-width:1;stroke:rgba(0,0,0,.28)}#chart .vp.hit{fill:color-mix(in srgb,var(--hit) 88%,#000)}#chart .vp.miss{fill:color-mix(in srgb,var(--miss) 88%,#000)}#chart .vp.push{fill:#6b7280}
 #chart .bv.in{fill:#fff}
 #chart .ln{stroke:var(--ora);stroke-width:1.6;stroke-dasharray:5 4}
 #chart .lnp{fill:var(--ora)}#chart .lnt{fill:#111}

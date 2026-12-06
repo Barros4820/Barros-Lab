@@ -23,9 +23,11 @@ jobs:
       - run: python scripts/fetch_lines.py
         env:
           SHARPAPI_KEY: ${{ secrets.SHARPAPI_KEY }}
+      - run: python scripts/fetch_injuries.py
+        continue-on-error: true
       - name: Guardar
         run: |
           git config user.name "props-bot"
           git config user.email "props-bot@users.noreply.github.com"
-          git add data/lines.json data/history.json
+          git add data/lines.json data/history.json; git add data/injuries.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "linhas $(date -u +%H:%M)" && git pull --rebase && git push)

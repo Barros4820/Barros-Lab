@@ -74,7 +74,15 @@ def run():
     r = git("pull", "--rebase", "--autostash", "-q")
     if r.returncode:
         log("git pull falhou: " + r.stderr.strip()[:300])
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_injuries.py")], capture_output=True, text=True)
     if not force and not needed(now):
+        git("add", "data/injuries.json")
+        if git("diff", "--cached", "--quiet").returncode:
+            git("commit", "-q", "-m", f"lesoes {now:%H:%M}")
+            for _ in range(3):
+                if git("push", "-q").returncode == 0:
+                    break
+                git("pull", "--rebase", "-q")
         return
     log("A recolher estatísticas…")
     r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_stats.py")], capture_output=True, text=True)
@@ -84,7 +92,7 @@ def run():
     for line in r.stderr.splitlines():
         if "Aviso" in line:
             log(line.strip()[:300])
-    git("add", "data/stats.json", "data/potast.json")
+    git("add", "data/stats.json", "data/potast.json", "data/injuries.json")
     if git("diff", "--cached", "--quiet").returncode == 0:
         log("Sem alterações.")
         return

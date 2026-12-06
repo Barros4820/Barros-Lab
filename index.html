@@ -596,7 +596,7 @@ function draw(){
   const p=player(),m=mkd(),L=line(),gl=gamesFor(p),o=opp(p);
   if(!gl.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="empty">Sem jogos com estes filtros</text>`;return}
   const nr=W<520,hasOv=S.ov!=='none',ovv=G=>S.ov==='opp'?oppAllowed(G.opp,p):G.rows[p.id][S.ov];
-  const pl=nr?28:36,pr=hasOv?(nr?28:36):8,pt=14,pb=nr?40:52;
+  const pl=nr?40:50,pr=hasOv?(nr?28:36):8,pt=14,pb=nr?40:52;
   const vals=gl.map(G=>m[2](G.rows[p.id]));
   const n=gl.length+1,top=Math.max(...vals,L,1)*1.15,iw=W-pl-pr,ih=H-pt-pb,slot=iw/n,bw=Math.min(44,slot*0.72);
   const y=v=>pt+ih-v/top*ih,ls=nr?Math.min(16,slot*0.9):Math.min(22,slot*0.8);
@@ -623,7 +623,7 @@ function draw(){
     for(const f of [0,.5,1]){const v=t2/1.15*f;out+=`<text x="${W-pr+5}" y="${y2(v)+4}" class="ovax">${S.ov==='opp'?v.toFixed(0):Math.round(v)}</text>`}
   }
   gl.forEach((G,i)=>{out+=`<rect x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"></rect>`});
-  out+=`<g class="lnh"><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="lnhit"/><rect x="${pl+2}" y="${y(L)-10}" width="38" height="20" rx="4" class="lnp"/><text x="${pl+21}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text><title>Arraste para mudar a linha</title></g>`;
+  out+=`<g class="lnh"><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="lnhit"/><rect x="${pl-(nr?39:47)}" y="${y(L)-10}" width="${nr?36:42}" height="20" rx="4" class="lnp"/><text x="${pl-(nr?21:26)}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text><title>Arraste para mudar a linha</title></g>`;
   s.innerHTML=out;s._g={pt,ih,top};
   const ovn=OV.find(x=>x[0]===S.ov);
   $('#ovleg').innerHTML=hasOv?`<i style="background:#4a7dff"></i>${esc(S.ov==='opp'?`Adv. concede ${m[1].toLowerCase()} a ${p.pos}`:ovn[1])}${ovAvg!=null?` (média ${ovAvg.toFixed(1)})`:''}`:'';

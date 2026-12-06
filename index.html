@@ -597,32 +597,32 @@ function draw(){
   const nr=W<520,hasOv=S.ov!=='none',ovv=G=>S.ov==='opp'?oppAllowed(G.opp,p):G.rows[p.id][S.ov];
   const pl=nr?40:50,pr=hasOv?(nr?28:36):8,pt=14,pb=nr?40:52;
   const vals=gl.map(G=>m[2](G.rows[p.id]));
-  const n=gl.length+1,top=Math.max(...vals,L,1)*1.15,iw=W-pl-pr,ih=H-pt-pb,slot=iw/n,bw=Math.min(44,slot*0.72);
+  const n=gl.length+1,top=Math.max(...vals,L,1)*1.15,iw=W-pl-pr,ih=H-pt-pb,slot=Math.min(iw/n,nr?32:42),bw=Math.min(nr?26:32,slot*0.78),x0=pl+iw-slot*n-(slot<iw/n?6:0);
   const y=v=>pt+ih-v/top*ih,ls=nr?Math.min(16,slot*0.9):Math.min(22,slot*0.8);
   let out='';const st=niceStep(top);
   for(let t=0;t<=top;t+=st)out+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" class="gr"/><text x="${pl-6}" y="${y(t)+4}" class="ax" text-anchor="end">${t}</text>`;
   const every=Math.ceil(n/(nr?6:11));
   const axis=(cx,t,lab,show)=>(ls>=9&&logoUrl(t)?`<image href="${logoUrl(t)}" x="${cx-ls/2}" y="${H-pb+5}" width="${ls}" height="${ls}"><title>${esc(t)}</title></image>`:`<text x="${cx}" y="${H-pb+16}" text-anchor="middle" class="ax">${esc(t)}</text>`)+(show?`<text x="${cx}" y="${H-pb+ls+19}" text-anchor="middle" class="ax">${lab}</text>`:'');
   gl.forEach((G,i)=>{
-    const v=vals[i],x=pl+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
+    const v=vals[i],x=x0+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
     out+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="5" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
     if(bw>=13){const pw=Math.min(bw-4,24);out+=`<rect class="vp ${c}" rx="4" x="${x+bw/2-pw/2}" y="${pt+ih-22}" width="${pw}" height="19"/><text x="${x+bw/2}" y="${pt+ih-8}" text-anchor="middle" class="bv in">${v}</text>`}
     out+=axis(x+bw/2,G.opp,`${G.date.getDate()} ${MES[G.date.getMonth()]}`,i%every===0&&(every===1||i<gl.length-1));
   });
-  {const x=pl+slot*gl.length+(slot-bw)/2,hh=Math.max(6,ih*L/top);
+  {const x=x0+slot*gl.length+(slot-bw)/2,hh=Math.max(6,ih*L/top);
    out+=`<rect x="${x}" y="${pt+ih-hh}" width="${bw}" height="${hh}" rx="3" class="up"><title>Próximo jogo: ${esc(game().h===p.team?'vs':'@')} ${esc(o)}</title></rect>`+(bw>=10?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv">?</text>`:'')+axis(x+bw/2,o,esc(game().d||'Hoje'),true);}
   let ovAvg=null;
   if(hasOv){
     const ov=gl.map(ovv),ok=ov.filter(v=>v!=null),t2=Math.max(...ok,1)*1.15,y2=v=>pt+ih-v/t2*ih;
     if(ok.length)ovAvg=ok.reduce((a,b)=>a+b,0)/ok.length;
-    const P=ov.map((v,i)=>v==null?null:[pl+slot*i+slot/2,y2(v)]).filter(Boolean);
+    const P=ov.map((v,i)=>v==null?null:[x0+slot*i+slot/2,y2(v)]).filter(Boolean);
     let d=P.length?`M${P[0][0]},${P[0][1]}`:'';
     for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],e=P[i+2]||c;d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`}
     out+=`<path d="${d}" class="ovl" fill="none"/>`+P.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.5" class="ovd"/>`).join('');
     for(const f of [0,.5,1]){const v=t2/1.15*f;out+=`<text x="${W-pr+5}" y="${y2(v)+4}" class="ovax">${S.ov==='opp'?v.toFixed(0):Math.round(v)}</text>`}
   }
-  gl.forEach((G,i)=>{out+=`<rect x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"></rect>`});
-  out+=`<g class="lnh"><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="lnhit"/><rect x="${pl-(nr?39:47)}" y="${y(L)-11}" width="${nr?36:42}" height="22" rx="5" class="lnp"/><text x="${pl-(nr?21:26)}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text><path class="lna" data-st="1" d="M${pl-(nr?21:26)-7},${y(L)-15} l7,-8 l7,8 z"/><path class="lna" data-st="-1" d="M${pl-(nr?21:26)-7},${y(L)+15} l7,8 l7,-8 z"/><title>Arraste para mudar a linha</title></g>`;
+  gl.forEach((G,i)=>{out+=`<rect x="${x0+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"></rect>`});
+  out+=`<g class="lnh"><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="lnhit"/><rect x="${pl-(nr?39:47)}" y="${y(L)-11}" width="${nr?36:42}" height="22" rx="5" class="lnp"/><text x="${pl-(nr?21:26)}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text><title>Arraste para mudar a linha</title></g>`;
   s.innerHTML=out;s._g={pt,ih,top};
   const ovn=OV.find(x=>x[0]===S.ov);
   $('#ovleg').innerHTML=hasOv?`<i style="background:#4a7dff"></i>${esc(S.ov==='opp'?`Adv. concede ${m[1].toLowerCase()} a ${p.pos}`:ovn[1])}${ovAvg!=null?` (média ${ovAvg.toFixed(1)})`:''}`:'';

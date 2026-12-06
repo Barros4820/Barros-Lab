@@ -1,4 +1,4 @@
-name: Linhas FanDuel
+name: Linhas FanDuel 
 on:
   schedule:
     # de 15 em 15 min, das 12:00 às 05:45 UTC (quando há props da NBA)

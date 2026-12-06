@@ -1,0 +1,99 @@
+"""Recolha automática no computador (Windows ou Mac).
+
+Corre ao iniciar sessão e de hora a hora. Decide sozinho se deve recolher:
+  - recolhe se ainda não houve recolha hoje (hora de Lisboa);
+  - recolhe outra vez se a de hoje foi antes das 14h e já passa das 14h
+    (o tracking do NBA.com costuma ficar completo à tarde);
+  - caso contrário, não faz nada.
+Use --force para recolher sempre.
+"""
+import json, os, platform, subprocess, sys, time
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+STATS = os.path.join(ROOT, "data", "stats.json")
+LOG = os.path.join(ROOT, "local.log")
+LIS = ZoneInfo("Europe/Lisbon")
+CUTOFF = 14
+
+
+def log(msg):
+    line = f"{datetime.now(LIS):%Y-%m-%d %H:%M} {msg}"
+    print(line)
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True)
+
+
+def last_update():
+    try:
+        with open(STATS, encoding="utf-8") as f:
+            return datetime.fromisoformat(json.load(f)["updated"]).astimezone(LIS)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def needed(now):
+    u = last_update()
+    if u is None or u.date() < now.date():
+        return True
+    return u.hour < CUTOFF <= now.hour
+
+
+def locked():
+    """Evita duas recolhas ao mesmo tempo no mesmo computador."""
+    lock = os.path.join(ROOT, ".git", "barroslab.lock")
+    try:
+        if time.time() - os.path.getmtime(lock) < 20 * 60:
+            return True
+    except OSError:
+        pass
+    open(lock, "w").close()
+    return False
+
+
+def main():
+    if locked():
+        return
+    try:
+        run()
+    finally:
+        try:
+            os.remove(os.path.join(ROOT, ".git", "barroslab.lock"))
+        except OSError:
+            pass
+
+
+def run():
+    force = "--force" in sys.argv
+    now = datetime.now(LIS)
+    r = git("pull", "--rebase", "--autostash", "-q")
+    if r.returncode:
+        log("git pull falhou: " + r.stderr.strip()[:300])
+    if not force and not needed(now):
+        return
+    log("A recolher estatísticas…")
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_stats.py")], capture_output=True, text=True)
+    if r.returncode:
+        log("Recolha falhou: " + (r.stderr or r.stdout).strip()[-400:])
+        return
+    git("add", "data/stats.json")
+    if git("diff", "--cached", "--quiet").returncode == 0:
+        log("Sem alterações.")
+        return
+    git("commit", "-q", "-m", f"estatisticas {now:%Y-%m-%d %H:%M} ({platform.node()})")
+    for _ in range(3):
+        if git("push", "-q").returncode == 0:
+            log("OK: estatísticas enviadas para o GitHub.")
+            return
+        git("pull", "--rebase", "-q")
+        time.sleep(5)
+    log("git push falhou — verifique o login do GitHub neste computador.")
+
+
+if __name__ == "__main__":
+    main()

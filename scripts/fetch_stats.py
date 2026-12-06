@@ -70,19 +70,42 @@ def rank_asc(values):
     return {k: i + 1 for i, k in enumerate(order)}
 
 
+HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+       "Referer": "https://www.nba.com/", "Origin": "https://www.nba.com"}
+
+
 def todays_games():
-    url = "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json"
+    """Próxima jornada: os jogos do próximo dia (hora dos EUA) que ainda não acabaram."""
+    now = datetime.now(timezone.utc)
     try:
-        g = requests.get(url, timeout=30).json()["scoreboard"]["games"]
+        sched = requests.get("https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json", headers=HDR, timeout=60).json()
+        days = {}
+        for gd in sched["leagueSchedule"]["gameDates"]:
+            for x in gd["games"]:
+                t = x.get("gameDateTimeUTC") or x.get("gameTimeUTC")
+                if not t or not x["homeTeam"].get("teamTricode"):
+                    continue
+                t = datetime.fromisoformat(t.replace("Z", "+00:00"))
+                d = t.astimezone(ET).date()
+                days.setdefault(d, []).append({"a": x["awayTeam"]["teamTricode"], "h": x["homeTeam"]["teamTricode"],
+                                               "utc": t.isoformat(), "status": x.get("gameStatus", 1), "_t": t})
+        for d in sorted(days):
+            gs = days[d]
+            if any(g["status"] != 3 and g["_t"] > now - timedelta(hours=4) for g in gs):
+                for g in gs:
+                    g.pop("_t")
+                return sorted(gs, key=lambda g: g["utc"])
+        return []
+    except Exception as e:  # noqa: BLE001
+        print("Calendário indisponível, a usar o scoreboard:", e, file=sys.stderr)
+    try:
+        g = requests.get("https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json", headers=HDR, timeout=30).json()["scoreboard"]["games"]
     except Exception as e:  # noqa: BLE001
         print("Sem jogos de hoje:", e, file=sys.stderr)
         return []
-    out = []
-    for x in g:
-        t = datetime.fromisoformat(x["gameTimeUTC"].replace("Z", "+00:00"))
-        out.append({"a": x["awayTeam"]["teamTricode"], "h": x["homeTeam"]["teamTricode"],
-                    "utc": t.isoformat(), "status": x.get("gameStatus", 1)})
-    return out
+    return [{"a": x["awayTeam"]["teamTricode"], "h": x["homeTeam"]["teamTricode"],
+             "utc": datetime.fromisoformat(x["gameTimeUTC"].replace("Z", "+00:00")).isoformat(),
+             "status": x.get("gameStatus", 1)} for x in g]
 
 
 def main():

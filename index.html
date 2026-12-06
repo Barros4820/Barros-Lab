@@ -235,11 +235,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .ch h2{margin:0;font-size:19px}
-.court{width:100%;max-width:460px;display:block;margin:0 auto}
+.court{width:calc(100% - 56px);max-width:440px;display:block;margin:0 auto;overflow:visible}
 .court .z{stroke:#0a0a0a;stroke-width:3;stroke-linejoin:round;transition:fill .25s}
 .court .cl{fill:none;stroke:#0a0a0a;stroke-width:1.5;opacity:.45}
 .court .pill{fill:#fff;stroke:#3b2a14;stroke-opacity:.25}
-.court .pt{font:700 15px Inter,sans-serif;fill:#121417}
+.court .pt{font:700 13px Inter,sans-serif;fill:#121417}
 .ins{font-size:15px;margin:10px 0 0}
 .st{display:grid;gap:12px}
 .sr .h{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:4px}
@@ -426,7 +426,7 @@ const GAMES=[{a:'SAS',h:'DAL',t:'02:30'},{a:'LAL',h:'DEN',t:'03:00'}];
 const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast]];
 const OV=[['none','Nenhuma'],['opp','Adv. concede (posição)'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais']];
 const ZN=[['ra','Restricted area'],['pnt','Garrafão (fora da RA)'],['mid','Meia-distância'],['lc','Canto esquerdo'],['rc','Canto direito'],['atb','Triplo acima do arco']];
-const ZPOS={ra:[250,58],pnt:[250,145],mid:[250,250],lc:[70,72],rc:[430,72],atb:[250,385]};
+const ZPOS={ra:[250,56],pnt:[250,145],mid:[250,250],lc:[15,66],rc:[485,66],atb:[250,385]};
 const ZBASE={G:[22,10,12,6,6,44],F:[30,12,12,8,8,30],C:[52,20,10,3,3,12]};
 const ZFG=[62,42,41,38,38,35],ZAVG=[32,13,10,4.5,4.5,36],ZSTEP=[.35,.2,.2,.1,.1,.35];
 const SH=[['cs','C&S'],['u10','< 10 pés'],['pu','Pull-up']];
@@ -685,8 +685,8 @@ function renderZones(){
     const pz=p.zone[i],r=D.zone[i].r,df=D.zone[i].f;
     $('#z-'+k).setAttribute('fill',S.zm==='p'?mix(pz.f/maxF):TIERC[tier(r)]);
     const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:`${Math.round(df)}% · #${r}`;
-    const w=txt.length*8.4+16,[x,y]=ZPOS[k];
-    lab+=`<rect class="pill" x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="6"/><text class="pt" x="${x}" y="${y+5}" text-anchor="middle">${txt}</text>`;
+    const fs=matchMedia('(max-width:600px)').matches?19:13,w=txt.length*fs*0.56+12,ph=fs+9,[x,y]=ZPOS[k];
+    lab+=`<rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text>`;
   });
   $('#zlabels').innerHTML=lab;
   $('#zleg').style.display=S.zm==='d'?'':'none';

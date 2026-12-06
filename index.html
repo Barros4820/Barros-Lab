@@ -13,10 +13,10 @@
    PICTURE: o gráfico jogo a jogo contra a linha e o meio-campo pintado por zonas.
    COLOUR and TYPE: fundo neutro, laranja de bola como acento, madeira de pavilhão no campo; Barlow + Barlow Condensed nos números.
    LAYOUT: jogos e jogadores à esquerda, análise à direita; no telemóvel empilha. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1113);--pn:light-dark(#f4f5f7,#171a1e);--ink:light-dark(#121417,#eef0f2);--mut:light-dark(#5d6672,#9aa4ae);--bd:light-dark(#e1e4e8,#2a2f36);--ora:#ef7d1a;--hit:light-dark(#1f9d55,#2fbf6b);--miss:light-dark(#d9383e,#ef5a5f);--push:#8a929c;--sel:light-dark(#121417,#ffffff)}
+:root{color-scheme:light dark;--pg:light-dark(#f1f3f6,#0a0c10);--pn:light-dark(#ffffff,#12151a);--bg:light-dark(#f1f3f6,#1a1e25);--ink:light-dark(#10131a,#e8ebf0);--mut:light-dark(#667080,#8790a0);--bd:light-dark(#e3e6eb,#222731);--ora:#f5a623;--hit:light-dark(#16a34a,#22c55e);--miss:light-dark(#dc2626,#f05252);--push:#8a929c;--sel:light-dark(#10131a,#ffffff);--blue:#4f7cff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 button,select{font:inherit;color:inherit}
 button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
 .num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
@@ -111,7 +111,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .mk .chip{flex:none}
 @media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.lnbox{justify-self:start}}
 </style>
-<section class="card head" id="head"></section>
+<section class="card hero" id="head"></section>
 <div class="mk scroll" id="markets" role="toolbar" aria-label="Mercado"></div>
 
 <style>
@@ -328,6 +328,74 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </main>
 </div>
 
+<style>
+/* ---- Redesenho: painéis escuros, tipografia compacta, números condensados ---- */
+.top{padding-top:16px;align-items:center;max-width:1480px}
+.app{max-width:1480px}
+.top h1{font-size:24px;letter-spacing:-.01em}
+.top p{background:var(--pn);border:1px solid var(--bd);border-radius:999px;padding:4px 12px;font-size:13px}
+.card,.side{background:var(--pn);border:1px solid var(--bd);border-radius:16px}
+.card{padding:16px 18px}
+.mk{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:0 10px;gap:2px;margin-bottom:14px}
+.mk .chip{border:0;background:none;border-radius:0;min-height:46px;padding:0 10px;color:var(--mut);font-weight:600;font-size:15px;border-bottom:2px solid transparent}
+.mk .chip[aria-pressed=true]{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+.mk .chip:hover{color:var(--ink)}
+.seg{background:var(--bg);border-radius:10px;padding:3px}
+.seg button{min-height:32px;padding:0 11px;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--pn);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ovs select,.filt select{min-height:36px;font-size:14px;background:var(--bg)}
+.fbtn{min-height:36px;font-size:14px;background:var(--bg)}
+.pi{background:none;border:1px solid transparent;min-height:52px;padding:6px 8px}
+.pi:hover{background:var(--bg)}
+.pi[aria-pressed=true]{background:var(--bg);border-color:var(--ora);box-shadow:none}
+.pi .ln{font-size:19px}
+.gc{background:var(--bg);border-color:transparent}
+.gc:hover{border-color:var(--bd)}
+.ghd{text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+/* cabeçalho do jogador */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1.4fr);gap:16px 26px;align-items:center}
+.hwho{display:flex;gap:14px;align-items:center}
+.hav{position:relative;flex:none}
+.hav .av{width:68px;height:68px;font-size:20px;background:var(--bg)}
+.hav .tlg{position:absolute;right:-4px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--pn);border:1px solid var(--bd);display:grid;place-items:center;overflow:hidden;font-size:9px;font-weight:700}
+.hav .tlg img{width:20px;height:20px;object-fit:contain}
+.hwho h2{margin:0;font:700 24px/1.1 Barlow,sans-serif;letter-spacing:-.01em}
+.hwho h2 span{font-size:14px;color:var(--mut);font-weight:600;margin-left:5px}
+.hwho .sub{font-size:13px;color:var(--mut)}
+.lpill{display:inline-flex;align-items:center;gap:2px;margin-top:8px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:3px}
+.lpill .fdl{font:700 10px Barlow,sans-serif;background:#1b6ef3;color:#fff;border-radius:6px;padding:3px 5px;margin:0 4px}
+.lpill output{font:700 20px "Barlow Condensed",sans-serif;color:var(--ink);min-width:40px;text-align:right}
+.lpill .mkn{font-size:13px;color:var(--mut);font-weight:600;margin:0 6px 0 4px}
+.lpill button{width:30px;height:30px;border:0;border-radius:7px;background:none;color:var(--mut);font-size:18px;font-weight:700;cursor:pointer}
+.lpill button:hover{background:var(--pn);color:var(--ink)}
+.fdsub{font-size:12px;color:var(--mut);margin-top:4px}.fdsub b{color:var(--ink)}
+.fdsub .reset{border:0;background:none;color:var(--ora);font:600 12px Barlow,sans-serif;cursor:pointer;padding:0 0 0 6px}
+.hhr{text-align:center;padding:0 22px;border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
+.hhr>span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mut)}
+.hhr b{display:block;font-size:34px;line-height:1.05}
+.hhr small{font-size:14px;color:var(--mut);font-weight:600}
+.hhr em{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:2px;white-space:nowrap}
+.hst{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;gap:4px}
+.hst div span{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);padding-bottom:3px}
+.hst div.cur span{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.hst b{display:block;font-size:20px;line-height:1.1}
+.hst i{display:block;font:600 12px "Barlow Condensed",sans-serif;font-style:normal}
+.match{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:12px;border-top:1px solid var(--bd)}
+.tag{font-size:13px;padding:5px 10px;border-radius:8px}
+@media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr) auto}.hst{grid-column:1/-1}.hhr{border-right:0;padding-right:0}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hhr{border:0;padding:0;text-align:left}.hhr b{display:inline;margin-right:6px}.hst b{font-size:17px}}
+/* gráfico */
+#chart .gr{stroke:var(--bd);stroke-dasharray:2 4}
+#chart .ax{font-size:11px}
+#chart .vp{rx:4}#chart .vp.hit{fill:color-mix(in srgb,var(--hit) 55%,#000)}#chart .vp.miss{fill:color-mix(in srgb,var(--miss) 60%,#000)}#chart .vp.push{fill:#555b66}
+#chart .bv.in{fill:#fff}
+#chart .ln{stroke:var(--ora);stroke-width:1.6;stroke-dasharray:5 4}
+#chart .lnp{fill:var(--ora)}#chart .lnt{fill:#111}
+#chart .ovl{stroke:var(--blue);stroke-width:2.4;stroke-linecap:round}#chart .ovd{fill:var(--blue)}#chart .ovax{fill:var(--blue)}
+#chart .up{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 3}
+.leg{font-size:12px;letter-spacing:.02em}
+.oppleg{font-size:14px}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -492,16 +560,16 @@ function renderHead(){
   if(l){const d=l.cur-l.open;fd=`<span>FanDuel · abriu <b class="num">${fmt(l.open)}</b> → agora <b class="num">${fmt(l.cur)}</b> ${d>0?`<span class="up">▲ ${fmt(d)}</span>`:d<0?`<span class="dn">▼ ${fmt(-d)}</span>`:'<span>sem mexer</span>'}</span>`}
   const edited=(p.id+'|'+S.mk) in S.ln;
   const topZ=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1];
-  $('#head').innerHTML=`<div class="who">${av(p)}<div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2><div class="sub">${esc(home?'vs':'@')} ${esc(o)} · hoje ${esc(g.t)}</div></div></div>
-  <div class="lnbox" aria-label="Linha"><button id="lm" aria-label="Baixar linha">−</button><output class="num" id="lv">${fmt(L)}</output><button id="lp" aria-label="Subir linha">+</button></div>
-  <div class="fd">${fd}${edited?'<button class="reset" id="lr">Repor linha</button>':''}</div>
-  <div class="kpis">
-   <div class="kpi"><span>Hit rate (over)</span><b class="num ${hr>=60?'good':hr<=40?'bad':''}">${hr}%</b><small>${hits}/${vals.length-pushes}</small></div>
-   <div class="kpi"><span>Média</span><b class="num">${avg.toFixed(1)}</b><small class="${avg>L?'good':'bad'}">${avg-L>=0?'+':''}${(avg-L).toFixed(1)}</small></div>
-   <div class="kpi"><span>Mediana</span><b class="num">${fmt(median(vals))}</b></div>
-   <div class="kpi"><span>Minutos</span><b class="num">${mins.toFixed(1)}</b></div>
-   <div class="kpi"><span>Jogos</span><b class="num">${vals.length}</b></div>${S.mk==='ast'&&gl.some(G=>G.rows[p.id].pa!=null)?(()=>{const v=gl.map(G=>G.rows[p.id].pa).filter(x=>x!=null);return `<div class="kpi"><span>Assist. potenciais</span><b class="num">${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}</b></div>`})():''}
-  </div>
+  const seasonRows=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean),avgK=(rs,f)=>rs.length?rs.reduce((s,r)=>s+f(r),0)/rs.length:0,fr=gl.map(G=>G.rows[p.id]);
+  const cols=[['pts','PTS',r=>r.pts],['ast','AST',r=>r.ast],['reb','REB',r=>r.reb],['tpm','3PM',r=>r.tpm],['min','MIN',r=>r.min],['usg','USG',r=>r.usg]];
+  if(!cols.some(c=>c[0]===S.mk))cols.unshift([S.mk,m[1].replace('Pts+Reb+Ast','PRA').toUpperCase().slice(0,7),m[2]]);
+  if(['ast','pa','ra','pra'].includes(S.mk)&&fr.some(r=>r.pa!=null))cols.push(['pa','POT AST',r=>r.pa??0]);
+  const short={pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[S.mk];
+  $('#head').innerHTML=`<div class="hwho"><span class="hav">${av(p)}<span class="tlg">${esc(p.team)}${TID[p.team]?`<img src="${logoUrl(p.team)}" alt="" onerror="this.remove()">`:''}</span></span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2><div class="sub">${esc(home?'vs':'@')} ${esc(o)} · ${esc(g.d||'Hoje')} ${esc(g.t)}</div>
+   <div class="lpill" aria-label="Linha">${l?'<span class="fdl">FD</span>':''}<button id="lm" aria-label="Baixar linha">−</button><output id="lv">${fmt(L)}</output><span class="mkn">${short}</span><button id="lp" aria-label="Subir linha">+</button></div>
+   <div class="fdsub">${l?`abriu <b>${fmt(l.open)}</b> → agora <b>${fmt(l.cur)}</b> ${l.cur>l.open?`<span class="up">▲ ${fmt(l.cur-l.open)}</span>`:l.cur<l.open?`<span class="dn">▼ ${fmt(l.open-l.cur)}</span>`:'· sem mexer'}`:'sem linha FanDuel · linha pela média'}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
+  <div class="hhr"><span>HIT RATE</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small><em>média ${avg.toFixed(1)} <span class="${avg>L?'good':'bad'}">(${avg-L>=0?'+':''}${(avg-L).toFixed(1)})</span> · mediana ${fmt(median(vals))}</em></div>
+  <div class="hst">${cols.map(([k,n,f])=>{const a=avgK(fr,f),s=avgK(seasonRows,f),d=a-s;return `<div class="${k===S.mk?'cur':''}"><span>${n}</span><b class="num">${k==='usg'?a.toFixed(1)+'%':a.toFixed(1)}</b><i class="${Math.abs(d)<0.05?'':d>0?'good':'bad'}">${Math.abs(d)<0.05?'—':(d>0?'+':'')+d.toFixed(1)}</i></div>`}).join('')}</div>
   <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(D.shot[0].r)}</span></div>`;
 }
 const injOf=p=>INJ[nkey(p.name)];
@@ -534,8 +602,8 @@ function draw(){
   const axis=(cx,t,lab,show)=>(ls>=9&&logoUrl(t)?`<image href="${logoUrl(t)}" x="${cx-ls/2}" y="${H-pb+5}" width="${ls}" height="${ls}"><title>${esc(t)}</title></image>`:`<text x="${cx}" y="${H-pb+16}" text-anchor="middle" class="ax">${esc(t)}</text>`)+(show?`<text x="${cx}" y="${H-pb+ls+19}" text-anchor="middle" class="ax">${lab}</text>`:'');
   gl.forEach((G,i)=>{
     const v=vals[i],x=pl+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
-    out+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="3" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
-    if(bw>=13)out+=h>22?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv in">${v}</text>`:`<text x="${x+bw/2}" y="${pt+ih-h-5}" text-anchor="middle" class="bv">${v}</text>`;
+    out+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="5" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
+    if(bw>=13){const pw=Math.min(bw-4,24);out+=`<rect class="vp ${c}" rx="4" x="${x+bw/2-pw/2}" y="${pt+ih-22}" width="${pw}" height="19"/><text x="${x+bw/2}" y="${pt+ih-8}" text-anchor="middle" class="bv in">${v}</text>`}
     out+=axis(x+bw/2,G.opp,`${G.date.getDate()} ${MES[G.date.getMonth()]}`,i%every===0&&(every===1||i<gl.length-1));
   });
   {const x=pl+slot*gl.length+(slot-bw)/2,hh=Math.max(6,ih*L/top);
@@ -545,8 +613,10 @@ function draw(){
   if(hasOv){
     const ov=gl.map(ovv),ok=ov.filter(v=>v!=null),t2=Math.max(...ok,1)*1.15,y2=v=>pt+ih-v/t2*ih;
     if(ok.length)ovAvg=ok.reduce((a,b)=>a+b,0)/ok.length;
-    const pts=ov.map((v,i)=>v==null?null:`${pl+slot*i+slot/2},${y2(v)}`).filter(Boolean);
-    out+=`<polyline points="${pts.join(' ')}" class="ovl"/>`+pts.map(q=>{const [a,b]=q.split(',');return `<circle cx="${a}" cy="${b}" r="3" class="ovd"/>`}).join('');
+    const P=ov.map((v,i)=>v==null?null:[pl+slot*i+slot/2,y2(v)]).filter(Boolean);
+    let d=P.length?`M${P[0][0]},${P[0][1]}`:'';
+    for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],e=P[i+2]||c;d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`}
+    out+=`<path d="${d}" class="ovl" fill="none"/>`+P.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.5" class="ovd"/>`).join('');
     for(const f of [0,.5,1]){const v=t2/1.15*f;out+=`<text x="${W-pr+5}" y="${y2(v)+4}" class="ovax">${S.ov==='opp'?v.toFixed(0):Math.round(v)}</text>`}
   }
   gl.forEach((G,i)=>{out+=`<rect x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"></rect>`});

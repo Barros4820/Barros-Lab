@@ -43,7 +43,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .plist{display:grid;gap:6px;margin-top:10px}
 .pi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:var(--bg);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:56px}
 .pi[aria-pressed=true]{border-color:var(--ora);box-shadow:0 0 0 1px var(--ora)}
-.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--pn);border:1px solid var(--bd)}
+.av{position:relative;overflow:hidden;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--pn);border:1px solid var(--bd)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;background:var(--pn)}
 .pi b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pi .meta{font-size:13px;color:var(--mut)}
 .pi .ln{text-align:right;font-size:20px;line-height:1}
@@ -83,7 +84,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .match{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .tag{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
 .tag b{margin-left:4px}
-.good{color:var(--hit)}.bad{color:var(--miss)}
+.good{color:var(--hit)}.bad{color:var(--miss)}.mid{color:#d9861a}
 .mk{display:flex;gap:6px;margin-bottom:14px;padding-bottom:2px}
 .mk .chip{flex:none}
 @media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.lnbox{justify-self:start}}
@@ -175,12 +176,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
     <g id="zlabels"></g>
   </svg>
   <p class="ins" id="zins"></p>
+  <p class="leg" id="zleg"><span><i style="background:#2fae62"></i>Favorável (#23–30)</span><span><i style="background:#f0a03c"></i>Mais ou menos</span><span><i style="background:#e0484e"></i>8 piores (#1–8)</span></p>
   <p class="note">Jogador: % dos lançamentos e FG% em cada zona. Defesa: % dos lançamentos que concede e ranking (#30 = concede mais, bom para o jogador).</p>
 </section>
 <section class="card">
   <div class="ch"><h2>Tipos de lançamento</h2></div>
   <div class="st" id="shots"></div>
-  <p class="note">C&amp;S = catch and shoot. Barra laranja: o jogador (% dos FGA). Barra cinzenta: o que a defesa adversária concede, com ranking.</p>
+  <p class="note">C&amp;S = catch and shoot. Barra laranja: o jogador (% dos FGA). Segunda barra: o que a defesa adversária concede, com ranking — verde favorável, laranja mais ou menos, vermelho nos 8 piores.</p>
 </section>
 </div>
 </main>
@@ -212,6 +214,7 @@ const ZFG=[62,42,41,38,38,35],ZAVG=[32,13,10,4.5,4.5,36],ZSTEP=[.35,.2,.2,.1,.1,
 const SH=[['cs','C&S'],['u10','< 10 pés'],['pu','Pull-up']];
 const SBASE={G:[30,30,35],F:[40,38,18],C:[12,75,6]},SFG=[37,60,40],SAVG=[38,40,22];
 const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const av=p=>`<span class="av">${esc(ini(p.name))}${/^\d+$/.test(p.id)?`<img src="https://cdn.nba.com/headshots/nba/latest/260x190/${p.id}.png" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
 const rank30=()=>1+Math.floor(rnd()*30);
 
 /* ---- dados de exemplo ---- */
@@ -287,7 +290,9 @@ function gamesFor(p){
   return S.n?gl.slice(-S.n):gl;
 }
 const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
-const rk=r=>`<b class="${r>=21?'good':r<=10?'bad':''}">#${r}</b>`;
+const tier=r=>r>=23?'good':r<=8?'bad':'mid';
+const TIERC={good:'#2fae62',mid:'#f0a03c',bad:'#e0484e'};
+const rk=r=>`<b class="${tier(r)}">#${r}</b>`;
 
 /* ---- render ---- */
 function renderGames(){
@@ -300,7 +305,7 @@ function renderPlayers(){
   $('#plist').innerHTML=T.p.map(p=>{
     const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>';
     if(l){const d=l.cur-l.open;ln=`<span class="ln num">${fmt(l.cur)}<small>abriu ${fmt(l.open)} ${d>0?'<span class="up">▲</span>':d<0?'<span class="dn">▼</span>':'='}</small></span>`}
-    return `<button class="pi" data-p="${p.id}" aria-pressed="${p.id===S.pid}"><span class="av">${esc(ini(p.name))}</span><span><b>${esc(p.name)}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}</span></span>${ln}</button>`}).join('');
+    return `<button class="pi" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span><b>${esc(p.name)}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}</span></span>${ln}</button>`}).join('');
 }
 function renderMarkets(){
   $('#markets').innerHTML=MK.map(([k,n])=>`<button class="chip" data-mk="${k}" aria-pressed="${k===S.mk}">${esc(n)}</button>`).join('');
@@ -320,7 +325,7 @@ function renderHead(){
   if(l){const d=l.cur-l.open;fd=`<span>FanDuel · abriu <b class="num">${fmt(l.open)}</b> → agora <b class="num">${fmt(l.cur)}</b> ${d>0?`<span class="up">▲ ${fmt(d)}</span>`:d<0?`<span class="dn">▼ ${fmt(-d)}</span>`:'<span>sem mexer</span>'}</span>`}
   const edited=(p.id+'|'+S.mk) in S.ln;
   const topZ=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1];
-  $('#head').innerHTML=`<div class="who"><span class="av">${esc(ini(p.name))}</span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span></h2><div class="sub">${esc(home?'vs':'@')} ${esc(o)} · hoje ${esc(g.t)}</div></div></div>
+  $('#head').innerHTML=`<div class="who">${av(p)}<div><h2>${esc(p.name)}<span>${esc(p.pos)}</span></h2><div class="sub">${esc(home?'vs':'@')} ${esc(o)} · hoje ${esc(g.t)}</div></div></div>
   <div class="lnbox" aria-label="Linha"><button id="lm" aria-label="Baixar linha">−</button><output class="num" id="lv">${fmt(L)}</output><button id="lp" aria-label="Subir linha">+</button></div>
   <div class="fd">${fd}${edited?'<button class="reset" id="lr">Repor linha</button>':''}</div>
   <div class="kpis">
@@ -387,15 +392,15 @@ function renderZones(){
   let lab='';
   ZN.forEach(([k],i)=>{
     const pz=p.zone[i],r=D.zone[i].r,df=D.zone[i].f;
-    const t=S.zm==='p'?pz.f/maxF:(r-1)/29;
-    $('#z-'+k).setAttribute('fill',mix(t));
+    $('#z-'+k).setAttribute('fill',S.zm==='p'?mix(pz.f/maxF):TIERC[tier(r)]);
     const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:`${Math.round(df)}% · #${r}`;
     const w=txt.length*7.4+16,[x,y]=ZPOS[k];
     lab+=`<rect class="pill" x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="6"/><text class="pt" x="${x}" y="${y+5}" text-anchor="middle">${txt}</text>`;
   });
   $('#zlabels').innerHTML=lab;
+  $('#zleg').style.display=S.zm==='d'?'':'none';
   const top=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],r=D.zone[top].r;
-  $('#zins').innerHTML=`Zona preferida do ${esc(p.name.split(' ').slice(-1)[0])}: <b>${esc(ZN[top][1])}</b> (${p.zone[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 a conceder aí — ${r>=21?'matchup favorável.':r<=10?'matchup difícil.':'matchup neutro.'}`;
+  $('#zins').innerHTML=`Zona preferida do ${esc(p.name.split(' ').slice(-1)[0])}: <b>${esc(ZN[top][1])}</b> (${p.zone[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 a conceder aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
 function renderShots(){
   const p=player(),o=opp(p),D=TEAMS[o].def;
@@ -403,7 +408,7 @@ function renderShots(){
     const ps=p.shot[i],r=D.shot[i].r,df=D.shot[i].f;
     return `<div class="sr"><div class="h">${esc(n)}<span>FG ${ps.fg}%</span></div>
     <div class="bar"><i style="width:${Math.min(100,ps.f)}%;background:var(--ora)"></i><em>${esc(p.name.split(' ').slice(-1)[0])} ${ps.f}%</em></div>
-    <div class="bar"><i style="width:${Math.min(100,df)}%;background:color-mix(in srgb,var(--mut) 45%,transparent)"></i><em>${esc(o)} concede ${df}% · #${r}</em></div></div>`}).join('');
+    <div class="bar"><i style="width:${Math.min(100,df)}%;background:color-mix(in srgb,${TIERC[tier(r)]} 60%,transparent)"></i><em>${esc(o)} concede ${df}% · #${r}</em></div></div>`}).join('');
 }
 function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots()}
 function upd(){renderPlayers();renderHead();renderMates();draw();renderDetail()}

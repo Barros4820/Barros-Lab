@@ -241,6 +241,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .court .pill{fill:#fff;stroke:#3b2a14;stroke-opacity:.25}
 .court .pt{font:700 13px Inter,sans-serif;fill:#121417}
 .ins{font-size:15px;margin:10px 0 0}
+.mscore{display:flex;align-items:baseline;gap:10px;background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:8px}.mscore span{font-size:13px;color:var(--mut);font-weight:600}.mscore b{font-size:24px}.mscore em{font-style:normal;font-weight:700}
 .st{display:grid;gap:12px}
 .sr .h{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:4px}
 .sr .h span{color:var(--mut);font-weight:500}
@@ -266,7 +267,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 
 <div class="grid2">
 <section class="card">
-  <div class="ch"><h2>Zonas de lançamento</h2><div class="seg" id="zmode" role="group" aria-label="Modo"><button data-m="p">Jogador</button><button data-m="d">Defesa adv.</button></div></div>
+  <div class="ch"><h2>Zonas de lançamento</h2><div class="seg" id="zmode" role="group" aria-label="Modo"><button data-m="p">Jogador</button><button data-m="v">Matchup</button><button data-m="d">Defesa adv.</button></div></div>
   <svg class="court" viewBox="0 0 500 470" role="img" aria-label="Meio-campo por zonas">
     <path id="z-atb" class="z" d="M0,142 L30,142 A237.5,237.5 0 0 0 470,142 L500,142 L500,470 L0,470 Z"/>
     <path id="z-lc" class="z" d="M0,0 H30 V142 H0 Z"/>
@@ -284,8 +285,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
     <g id="zlabels"></g>
   </svg>
   <p class="ins" id="zins"></p>
-  <p class="leg" id="zleg"><span><i style="background:#2fae62"></i>Favorável (#23–30)</span><span><i style="background:#f0a03c"></i>Mais ou menos</span><span><i style="background:#e0484e"></i>8 piores (#1–8)</span></p>
-  <p class="note">Jogador: % dos lançamentos e FG% em cada zona. Defesa: % dos lançamentos que concede e ranking (#30 = concede mais, bom para o jogador).</p>
+  <p class="leg" id="zleg"><span id="zgrey" hidden><i style="background:#8b929c"></i>Zona pouco usada (&lt;5%)</span><span><i style="background:#2fae62"></i>Favorável (#23–30)</span><span><i style="background:#f0a03c"></i>Mais ou menos</span><span><i style="background:#e0484e"></i>8 piores (#1–8)</span></p>
+  <p class="note">Jogador: % dos lançamentos e FG% em cada zona. Defesa: % dos lançamentos que concede e ranking (#30 = concede mais, bom para o jogador). Matchup: % dos lançamentos do jogador | ranking da defesa nessa zona; o número do matchup é a média dos rankings pesada pela frequência do jogador em cada zona (1 a 30, mais alto = melhor).</p>
 </section>
 <section class="card">
   <div class="ch"><h2>Tipos de lançamento</h2></div>
@@ -495,7 +496,7 @@ for(const t in TEAMS){
 
 /* ---- estado ---- */
 let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='';
-const S={season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'d',ln:{}};
+const S={season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'v',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -685,15 +686,18 @@ function renderZones(){
   let lab='';
   ZN.forEach(([k],i)=>{
     const pz=p.zone[i],r=D.zone[i].r,df=D.zone[i].f;
-    $('#z-'+k).setAttribute('fill',S.zm==='p'?mix(pz.f/maxF):TIERC[tier(r)]);
-    const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:`${Math.round(df)}% · #${r}`;
+    $('#z-'+k).setAttribute('fill',S.zm==='p'?mix(pz.f/maxF):S.zm==='v'&&pz.f<5?'#8b929c':TIERC[tier(r)]);
+    const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:S.zm==='v'?`${pz.f}% | #${r}`:`${Math.round(df)}% · #${r}`;
     const fs=matchMedia('(max-width:600px)').matches?19:13,w=txt.length*fs*0.56+12,ph=fs+9,[x,y]=ZPOS[k];
     lab+=`<rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text>`;
   });
   $('#zlabels').innerHTML=lab;
-  $('#zleg').style.display=S.zm==='d'?'':'none';
+  $('#zleg').style.display=S.zm==='p'?'none':'';
+  $('#zgrey').hidden=S.zm!=='v';
   const top=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],r=D.zone[top].r;
-  $('#zins').innerHTML=`Zona preferida do ${esc(lastName(p.name))}: <b>${esc(ZN[top][1])}</b> (${p.zone[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 a conceder aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
+  const tf=p.zone.reduce((s,z)=>s+z.f,0)||1,wr=p.zone.reduce((s,z,i)=>s+z.f*D.zone[i].r,0)/tf,wt=wr>=19?'good':wr<=12?'bad':'mid';
+  const vs=S.zm==='v'?`<span class="mscore"><span>Matchup de lançamento</span><b class="num ${wt}">${wr.toFixed(1)}</b><em class="${wt}">${{good:'favorável',mid:'neutro',bad:'difícil'}[wt]}</em></span>`:'';
+  $('#zins').innerHTML=vs+`Zona preferida do ${esc(lastName(p.name))}: <b>${esc(ZN[top][1])}</b> (${p.zone[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 a conceder aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
 function renderShots(){
   const p=player(),o=opp(p),D=TEAMS[o].def;

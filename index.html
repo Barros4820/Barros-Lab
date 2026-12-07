@@ -432,6 +432,7 @@ const ZBASE={G:[22,10,12,6,6,44],F:[30,12,12,8,8,30],C:[52,20,10,3,3,12]};
 const ZFG=[62,42,41,38,38,35],ZAVG=[32,13,10,4.5,4.5,36],ZSTEP=[.35,.2,.2,.1,.1,.35];
 const SH=[['cs','C&S'],['u10','< 10 pés'],['pu','Pull-up']];
 const SBASE={G:[30,30,35],F:[40,38,18],C:[12,75,6]},SFG=[37,60,40],SAVG=[38,40,22];
+const lastName=n=>{const w=n.split(' ').filter(x=>!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(x));return w[w.length-1]||n};
 const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
 const av=p=>`<span class="av">${esc(ini(p.name))}${/^\d+$/.test(p.id)?`<img src="https://cdn.nba.com/headshots/nba/latest/260x190/${p.id}.png" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
 const rank30=()=>1+Math.floor(rnd()*30);
@@ -692,14 +693,14 @@ function renderZones(){
   $('#zlabels').innerHTML=lab;
   $('#zleg').style.display=S.zm==='d'?'':'none';
   const top=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],r=D.zone[top].r;
-  $('#zins').innerHTML=`Zona preferida do ${esc(p.name.split(' ').slice(-1)[0])}: <b>${esc(ZN[top][1])}</b> (${p.zone[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 a conceder aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
+  $('#zins').innerHTML=`Zona preferida do ${esc(lastName(p.name))}: <b>${esc(ZN[top][1])}</b> (${p.zone[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 a conceder aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
 function renderShots(){
   const p=player(),o=opp(p),D=TEAMS[o].def;
   $('#shots').innerHTML=SH.map(([,n],i)=>{
     const ps=p.shot[i],r=D.shot[i].r,df=D.shot[i].f;
     return `<div class="sr"><div class="h">${esc(n)}<span>FG ${ps.fg}%</span></div>
-    <div class="bar"><i style="width:${Math.min(100,ps.f)}%;background:var(--ora)"></i><em>${esc(p.name.split(' ').slice(-1)[0])} ${ps.f}%</em></div>
+    <div class="bar"><i style="width:${Math.min(100,ps.f)}%;background:var(--ora)"></i><em>${esc(lastName(p.name))} ${ps.f}%</em></div>
     <div class="bar"><i style="width:${Math.min(100,df)}%;background:color-mix(in srgb,${TIERC[tier(r)]} 60%,transparent)"></i><em>${esc(o)} concede ${df}% · #${r}</em></div></div>`}).join('');
 }
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');

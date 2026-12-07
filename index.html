@@ -555,7 +555,7 @@ const tfHas=(t,p,k)=>{const OT=((DEF||{})[t]?.opp||{})[String(S.ftf)];return !!O
 const rk1=(v,n)=>{let i=n;while(i>0&&Math.abs(v[i-1][1]-v[n][1])<1e-9)i--;return i+1};
 let SHR=null;
 // ranking dos tipos de lançamento concedidos (shx: cestos por jogo 'm', FG% 'fg'); #30 = concede mais
-function shRank(t,i,tf=0,met='m'){if(!DEF)return null;SHR=SHR||{};const k=tf+'|'+met;if(!SHR[k]){const R={};for(let j=0;j<3;j++){const v=[];for(const a in DEF){const x=(((DEF[a].shx||{})[String(tf)])||[])[j];if(x&&x[met]!=null)v.push([a,x[met]])}v.sort((x,y)=>x[1]-y[1]||String(x[0]).localeCompare(String(y[0])));v.forEach(([a],n)=>{(R[a]||(R[a]=[]))[j]=rk1(v,n)})}SHR[k]=R}return ((SHR[k][t])||[])[i]??null}
+function shRank(t,i,tf=0,met='m'){if(!DEF)return null;SHR=SHR||{};const k=tf+'|'+met;if(!SHR[k]){const R={};for(let j=0;j<3;j++){const v=[];for(const a in DEF){const x=(((DEF[a].shx||{})[String(tf)])||[])[j],val=x&&(met==='m'?(x.p??x.m):x[met]);if(val!=null)v.push([a,val])}v.sort((x,y)=>x[1]-y[1]||String(x[0]).localeCompare(String(y[0])));v.forEach(([a],n)=>{(R[a]||(R[a]=[]))[j]=rk1(v,n)})}SHR[k]=R}return ((SHR[k][t])||[])[i]??null}
 function oppRank(t,p,k,tf=0){
   if(!DEF)return null;
   if(k.startsWith('sh')){const r=shRank(t,+k.slice(2),tf,'m');if(r!=null)return r}
@@ -832,7 +832,7 @@ function renderShots(){
   const seg=SH.map(([,n],i)=>({n,i,w:100*sv(i)/tot,r:sr(i)})).filter(x=>x.w>=1);
   $('#shots').innerHTML=`<div class="stkh">${seg.map(x=>`<div style="width:${x.w}%">${x.w>=12?esc(x.n):''}</div>`).join('')}</div>
   <div class="stk">${seg.map(x=>`<div style="width:${x.w}%;background:${mColor(x.w,x.r)}" title="${esc(x.n)}: ${Math.round(x.w)}% destes lançamentos · ${esc(o)} #${x.r}">${x.w>=12?`<span class="pill">${Math.round(x.w)}% | #${x.r}</span>`:''}</div>`).join('')}</div>
-  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${usePts?`${Math.round(100*sv(i)/tot)}% dos pontos destes tipos · `:''}${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${sx(i).m!=null?`${sx(i).m.toFixed(1)} cestos/j · ${sx(i).fg}% FG`:d.f+'%'} · <b style="color:${zRank(sr(i))}">#${sr(i)}</b> <span style="font-size:10px">(${met==='m'?'cestos':'FG%'})</span></div>`}).join('')}</div>`;
+  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${usePts?`${Math.round(100*sv(i)/tot)}% dos pontos destes tipos · `:''}${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${sx(i).p!=null?`${sx(i).p.toFixed(1)} pts/j · ${sx(i).fg}% FG`:sx(i).m!=null?`${sx(i).m.toFixed(1)} cestos/j · ${sx(i).fg}% FG`:d.f+'%'} · <b style="color:${zRank(sr(i))}">#${sr(i)}</b> <span style="font-size:10px">(${met==='m'?'pontos sofridos':'FG%'})</span></div>`}).join('')}</div>`;
 }
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
 function renderOpp(){

@@ -233,7 +233,7 @@ def main():
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: tipo de lançamento '{gr}' indisponível: {e}", file=sys.stderr)
     print("Tipos de jogada (Synergy)…")
-    ppts, tppp = {}, {}
+    ppts, tppp, pppx, tpppv = {}, {}, {}, {}
     for pt in PLAYTYPES:
         try:
             best = {}
@@ -244,12 +244,14 @@ def main():
                     best[pid] = r
             for pid, r in best.items():
                 ppts.setdefault(pid, {})[pt] = round(r.get("PTS") or 0, 1)
+                pppx.setdefault(pid, {})[pt] = [round(r.get("PPP") or 0, 3), round(r.get("POSS") or 0, 1)]
             vals = {}
             for r in rows(call(synergyplaytypes.SynergyPlayTypes, season=season, play_type_nullable=pt,
                                player_or_team_abbreviation="T", type_grouping_nullable="defensive", per_mode_simple="PerGame")):
                 a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r.get("TEAM_ID"))
                 if a:
                     vals[a] = r.get("PPP") or 0
+                    tpppv.setdefault(a, {})[pt] = round(r.get("PPP") or 0, 3)
             for a, rk in rank_asc(vals).items():
                 tppp.setdefault(a, {})[pt] = rk
         except (Exception, SystemExit) as e:  # noqa: BLE001
@@ -395,6 +397,7 @@ def main():
                          "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3),
                          "pt": {**ppts.get(p["id"], {}),
                                 "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)},
+                         "ptx": pppx.get(p["id"], {}),
                          "prev": prev_rows.get(p["id"], [])}
                         for p in roster],
             "games": gl,
@@ -404,7 +407,7 @@ def main():
                    "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i]),
                              "fg": round(tfg.get(a, [0] * 6)[i], 1), "fr": fg_rank.get(a, [15] * 6)[i]} for i in range(6)],
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
-                   "pt": tppp.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {})}
+                   "pt": tppp.get(a, {}), "ptv": tpppv.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {})}
                for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.

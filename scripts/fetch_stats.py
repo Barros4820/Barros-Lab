@@ -229,10 +229,12 @@ def main():
                         {"f": round(100 * r["z"][z]["fga"] / tot), "fg": round(100 * (r["z"][z]["pct"] or 0))} for z in ZONES]
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: zonas do jogador (L{n}) indisponíveis: {e}", file=sys.stderr)
-    tfreq, tfg = {}, {}
+    tfreq, tfg, tfgm = {}, {}, {}
     for r in tz:
         a = abbr_by_id.get(r["TEAM_ID"])
         tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
+        gp = max(1, len(team_games.get(a, {})))
+        tfgm[a] = [r["z"][z]["fgm"] / gp for z in ZONES]  # cestos sofridos por jogo em cada zona
         tfreq[a] = [100 * r["z"][z]["fga"] / tot for z in ZONES]
         tfg[a] = [100 * (r["z"][z]["fgm"] / r["z"][z]["fga"] if r["z"][z]["fga"] else 0) for z in ZONES]
     zone_rank = {a: [0] * 6 for a in tfreq}
@@ -342,8 +344,10 @@ def main():
                     a = abbr_by_id.get(r["TEAM_ID"])
                     tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
                     if a:
+                        gp = max(1, min(n, len(team_games.get(a, {}))))
                         dzone_n.setdefault(a, {})[str(n)] = [{"fg": round(100 * r["z"][z]["fgm"] / r["z"][z]["fga"], 1) if r["z"][z]["fga"] else None,
-                                                              "f": round(100 * r["z"][z]["fga"] / tot)} for z in ZONES]
+                                                              "f": round(100 * r["z"][z]["fga"] / tot),
+                                                              "m": round(r["z"][z]["fgm"] / gp, 2)} for z in ZONES]
             except (Exception, SystemExit) as e:  # noqa: BLE001
                 print(f"  Aviso: zonas (L{n}) indisponíveis: {e}", file=sys.stderr)
             for i, gr in enumerate(SHOTS):
@@ -462,7 +466,8 @@ def main():
 
     defense = {a: {"pos": pos_rank.get(a, {"G": 15, "F": 15, "C": 15}),
                    "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i]),
-                             "fg": round(tfg.get(a, [0] * 6)[i], 1), "fr": fg_rank.get(a, [15] * 6)[i]} for i in range(6)],
+                             "fg": round(tfg.get(a, [0] * 6)[i], 1), "fr": fg_rank.get(a, [15] * 6)[i],
+                             "m": round(tfgm.get(a, [0] * 6)[i], 2)} for i in range(6)],
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
                    "pt": tppp.get(a, {}), "ptv": tpppv.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {}),
                    "zl": dzone_n.get(a, {})}

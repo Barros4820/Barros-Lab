@@ -551,8 +551,12 @@ const OPS={defrtg:'DefRtg',pace:'Pace',ast:'Ast. conced.',fg3a:'3PA conced.',fta
 const PTS={Spotup:'Spot Up',Transition:'Transição',Cut:'Cut',PRBallHandler:'PnR BH',PRRollman:'PnR RM',Isolation:'Iso',Postup:'Post Up',Handoff:'Handoff',OffScreen:'Off Scr',OffRebound:'Putback',FT:'LL'};
 const OPGRP=()=>({def:['op:mk',...Object.keys(OPN).map(k=>'op:'+k),'op:sh0','op:sh1','op:sh2'],pt:PTN.map(([k])=>'op:pt'+k),z:[0,1,2,3,4,5].map(i=>'op:z'+i)});
 const tfHas=(t,p,k)=>{const OT=((DEF||{})[t]?.opp||{})[String(S.ftf)];return !!OT&&(OT[k]!=null||(k==='mk'&&S.mk==='pts'&&OT[p.pos]!=null))};
+let SHR=null;
+// ranking dos tipos de lançamento concedidos (shx: cestos por jogo 'm', FG% 'fg'); #30 = concede mais
+function shRank(t,i,tf=0,met='m'){if(!DEF)return null;SHR=SHR||{};const k=tf+'|'+met;if(!SHR[k]){const R={};for(let j=0;j<3;j++){const v=[];for(const a in DEF){const x=(((DEF[a].shx||{})[String(tf)])||[])[j];if(x&&x[met]!=null)v.push([a,x[met]])}v.sort((x,y)=>x[1]-y[1]);v.forEach(([a],n)=>{(R[a]||(R[a]=[]))[j]=n+1})}SHR[k]=R}return ((SHR[k][t])||[])[i]??null}
 function oppRank(t,p,k,tf=0){
   if(!DEF)return null;
+  if(k.startsWith('sh')){const r=shRank(t,+k.slice(2),tf,'m');if(r!=null)return r}
   const OT=tf?((DEF[t]||{}).opp||{})[String(tf)]:null;
   if(OT&&k==='mk'&&S.mk==='pts'&&OT[p.pos]!=null)return OT[p.pos];
   if(OT&&OT[k]!=null)return OT[k];
@@ -645,7 +649,7 @@ function renderHead(){
    <div class="fdsub">${l?`<span class="fdl">FD</span> ${fmt(L)} ${short} · abriu <b>${fmt(l.open)}</b> → agora <b>${fmt(l.cur)}</b> ${l.cur>l.open?`<span class="up">▲ ${fmt(l.cur-l.open)}</span>`:l.cur<l.open?`<span class="dn">▼ ${fmt(l.open-l.cur)}</span>`:'· sem mexer'}`:'sem linha FanDuel · linha pela média'}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
   <div class="hhr"><span>HIT RATE</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small><em>média ${avg.toFixed(1)} <span class="${avg>L?'good':'bad'}">(${avg-L>=0?'+':''}${(avg-L).toFixed(1)})</span> · mediana ${fmt(median(vals))}</em></div>
   <div class="hst">${cols.map(([k,n,f])=>{const a=avgK(fr,f),s=avgK(seasonRows,f),d=a-s;return `<div class="${k===S.mk?'cur':''}"><span>${n}</span><b class="num">${k==='usg'?a.toFixed(1)+'%':a.toFixed(1)}</b><i class="${Math.abs(d)<0.05?'':d>0?'good':'bad'}">${Math.abs(d)<0.05?'—':(d>0?'+':'')+d.toFixed(1)}</i></div>`}).join('')}</div>
-  <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} FG% em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].fr??D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(D.shot[0].r)}</span>${(()=>{const M=overallMatch(p);if(!M)return '';const f=v=>v==null?'—':v.toFixed(1);const M10=overallMatch(p,10);return `<span class="tag mtag ${M.t}">Matchup geral <b class="num">${M.v.toFixed(1)}</b> ${mLab[M.t]}</span>${M10?`<span class="tag mtag ${M10.t} m10" title="Mesma conta com os últimos 10 jogos (posição e zonas); jogadas da época. Em teste — o número principal é o da época.">L10 <b class="num">${M10.v.toFixed(1)}</b></span>`:''}<span class="tag msub">posição ${f(M.pos)} · lançamento ${f(M.z)} · jogadas ${f(M.j)}</span>`})()}</div>`;
+  <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} FG% em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].fr??D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(shRank(o,0)??D.shot[0].r)}</span>${(()=>{const M=overallMatch(p);if(!M)return '';const f=v=>v==null?'—':v.toFixed(1);const M10=overallMatch(p,10);return `<span class="tag mtag ${M.t}">Matchup geral <b class="num">${M.v.toFixed(1)}</b> ${mLab[M.t]}</span>${M10?`<span class="tag mtag ${M10.t} m10" title="Mesma conta com os últimos 10 jogos (posição e zonas); jogadas da época. Em teste — o número principal é o da época.">L10 <b class="num">${M10.v.toFixed(1)}</b></span>`:''}<span class="tag msub">posição ${f(M.pos)} · lançamento ${f(M.z)} · jogadas ${f(M.j)}</span>`})()}</div>`;
 }
 const injOf=p=>INJ[nkey(p.name)];
 const injCls=s=>/out/i.test(s)?'out':'q';
@@ -822,10 +826,11 @@ function renderZones(){
 const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.r:s<=-200?ZC.o:(s>=300||(s>=120&&r>=23))?ZC.g:ZC.y};
 function renderShots(){
   const p=player(),o=opp(p),D=TEAMS[o].def,tot=SH.reduce((s,_,i)=>s+(p.shot[i].f||0),0)||1;
-  const seg=SH.map(([,n],i)=>({n,i,w:100*(p.shot[i].f||0)/tot,r:D.shot[i].r})).filter(x=>x.w>=1);
+  const met=S.zmet==='mk'?'m':'fg',sr=i=>shRank(o,i,S.zd,met)??shRank(o,i,0,met)??D.shot[i].r,sx=i=>(((D.shx||{})[String(S.zd)]||(D.shx||{})['0']||[])[i])||{};
+  const seg=SH.map(([,n],i)=>({n,i,w:100*(p.shot[i].f||0)/tot,r:sr(i)})).filter(x=>x.w>=1);
   $('#shots').innerHTML=`<div class="stkh">${seg.map(x=>`<div style="width:${x.w}%">${x.w>=12?esc(x.n):''}</div>`).join('')}</div>
   <div class="stk">${seg.map(x=>`<div style="width:${x.w}%;background:${mColor(x.w,x.r)}" title="${esc(x.n)}: ${Math.round(x.w)}% destes lançamentos · ${esc(o)} #${x.r}">${x.w>=12?`<span class="pill">${Math.round(x.w)}% | #${x.r}</span>`:''}</div>`).join('')}</div>
-  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${d.f}% · <b style="color:${zRank(d.r)}">#${d.r}</b></div>`}).join('')}</div>`;
+  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${sx(i).m!=null?`${sx(i).m.toFixed(1)} cestos/j · ${sx(i).fg}% FG`:d.f+'%'} · <b style="color:${zRank(sr(i))}">#${sr(i)}</b> <span style="font-size:10px">(${met==='m'?'cestos':'FG%'})</span></div>`}).join('')}</div>`;
 }
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
 function renderOpp(){
@@ -836,7 +841,7 @@ function renderOpp(){
   const chip=(n,r)=>`<span class="ochip">${esc(n)}${r?rk(r):'<b>N/A</b>'}</span>`;
   $('#oteam').innerHTML=O?[[p.pos,`Pontos vs ${p.pos}`],['defrtg','DefRtg'],['ast','Assist. concedidas'],['paint','Pts no garrafão'],['fg3a','3PA concedidos'],['fta','LL tentados concedidos'],['pace','Pace']].map(([k,n])=>chip(n,O[k])).join(''):chip(`Pontos vs ${p.pos}`,D.pos&&D.pos[p.pos])+'<span class="hint" style="align-self:center">Resto disponível com os dados reais.</span>';
   const pt=D.pt||{};
-  $('#oplay').innerHTML=[chip('C&S',D.shot&&D.shot[0].r),chip('< 10 pés',D.shot&&D.shot[1].r),chip('Pull-up',D.shot&&D.shot[2].r)].join('')+PTN.filter(([k])=>pt[k]).map(([k,n])=>chip(n,pt[k])).join('');
+  $('#oplay').innerHTML=[chip('C&S',shRank(o,0,S.tf)??(D.shot&&D.shot[0].r)),chip('< 10 pés',shRank(o,1,S.tf)??(D.shot&&D.shot[1].r)),chip('Pull-up',shRank(o,2,S.tf)??(D.shot&&D.shot[2].r))].join('')+PTN.filter(([k])=>pt[k]).map(([k,n])=>chip(n,pt[k])).join('');
 }
 const PTN=[['Spotup','Spot Up'],['Transition','Transição'],['Cut','Cut'],['PRBallHandler','PnR Ball Handler'],['PRRollman','PnR Roll Man'],['Isolation','Isolamento'],['Postup','Post Up'],['Handoff','Handoff'],['OffScreen','Off Screen'],['OffRebound','Putback'],['FT','Lances livres']];
 const mTier=v=>v>=20?'good':v<=10?'bad':'mid';
@@ -1022,8 +1027,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.mk){S.mk=b.dataset.mk;renderMarkets();upd();renderZones();return}
   if(b.closest('#ngames')){S.n=+b.dataset.n;renderMarkets();upd();return}
   if(b.dataset.zp!==undefined){S.zp=+b.dataset.zp;renderZones();return}
-  if(b.dataset.zd!==undefined){S.zd=+b.dataset.zd;renderZones();return}
-  if(b.dataset.zmet){S.zmet=b.dataset.zmet;renderZones();return}
+  if(b.dataset.zd!==undefined){S.zd=+b.dataset.zd;renderZones();renderShots();return}
+  if(b.dataset.zmet){S.zmet=b.dataset.zmet;renderZones();renderShots();return}
   if(b.dataset.m&&b.closest('#zmode')){S.zm=b.dataset.m;renderMarkets();renderZones();return}
   if(b.classList.contains('tmc')||b.classList.contains('mate')){const id=b.dataset.m,c=S.mates[id],pp=player(),miss=LOG[pp.team].some(G=>G.rows[pp.id]&&G.out.has(id));S.mates[id]=!c?'with':c==='with'&&miss?'without':'';if(!S.mates[id])delete S.mates[id];upd();return}
   if(b.id==='lm'||b.id==='lp'){const k=player().id+'|'+S.mk;S.ln[k]=Math.max(0.5,Math.floor(line()+(b.id==='lp'?1:-1))+0.5);upd();return}
@@ -1077,7 +1082,7 @@ function fromReal(st,ln,hi){
   const markB2B=gl=>{const ds=new Set(gl.map(G=>ymd(G.date)));for(const G of gl){const a=new Date(G.date),b=new Date(G.date);a.setDate(a.getDate()-1);b.setDate(b.getDate()+1);G.b2b2=ds.has(ymd(a));G.b2b1=ds.has(ymd(b))}};
   for(const t in LL)markB2B(LL[t]);for(const t in TT)for(const p of TT[t].p)markB2B(p.prevG);
   for(const k in TEAMS)delete TEAMS[k];
-  Object.assign(TEAMS,TT);Object.assign(LOG,LL);SEAS=st.season||'';VS=st.vs||null;AVG=st.avg||{};HI=hi||{};HG=(hi&&hi._games)||{};DEF=st.defense||null;MKR=null;AZR=null;GAMES.length=0;GAMES.push(...GG);
+  Object.assign(TEAMS,TT);Object.assign(LOG,LL);SEAS=st.season||'';VS=st.vs||null;AVG=st.avg||{};HI=hi||{};HG=(hi&&hi._games)||{};DEF=st.defense||null;MKR=null;AZR=null;SHR=null;GAMES.length=0;GAMES.push(...GG);
   return true;
 }
 async function start(){

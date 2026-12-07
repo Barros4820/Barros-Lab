@@ -818,8 +818,8 @@ function renderZones(){
   $('#zins').innerHTML=vs+`Zona preferida do ${esc(lastName(p.name))}${ptf?` (L${ptf})`:''}: <b>${esc(ZN[top][1])}</b> (${PZ[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 ${S.zmet==='mk'?'nos cestos que sofrem':'no FG% que deixam fazer'} aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
 // cor do matchup (como o PropsMadness): pesa o ranking da defesa pela importância da zona para o jogador
-// impacto = % dos lançamentos × (ranking − 15.5); vermelho ≤ −400, laranja ≤ −200, verde ≥ +200 (e ranking #23+), resto neutro
-const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.r:s<=-200?ZC.o:s>=200&&r>=23?ZC.g:ZC.y};
+// impacto = % dos lançamentos × (ranking − 15.5); vermelho ≤ −400, laranja ≤ −200, verde ≥ +300 (ou ≥ +120 com ranking #23+), resto neutro
+const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.r:s<=-200?ZC.o:(s>=300||(s>=120&&r>=23))?ZC.g:ZC.y};
 function renderShots(){
   const p=player(),o=opp(p),D=TEAMS[o].def,tot=SH.reduce((s,_,i)=>s+(p.shot[i].f||0),0)||1;
   const seg=SH.map(([,n],i)=>({n,i,w:100*(p.shot[i].f||0)/tot,r:D.shot[i].r})).filter(x=>x.w>=1);

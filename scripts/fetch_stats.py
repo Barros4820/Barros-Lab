@@ -353,6 +353,7 @@ def main():
 
     print("Tipos de lançamento…")
     pshot, tshot = {}, {}
+    shx = {}  # tipos de lançamento concedidos: cestos por jogo, FG% e frequência (época e últimos n)
     for i, gr in enumerate(SHOTS):
         try:
             for r in rows(call(leaguedashplayerptshot.LeagueDashPlayerPtShot,
@@ -363,6 +364,9 @@ def main():
                     season=season, general_range_nullable=gr, per_mode_simple="Totals")):
                 a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"])
                 tshot.setdefault(a, [0] * len(SHOTS))[i] = 100 * (r["FGA_FREQUENCY"] or 0)
+                gp = max(1, len(team_games.get(a, {})))
+                shx.setdefault("0", {}).setdefault(a, [None] * len(SHOTS))[i] = {
+                    "m": round((r["FGM"] or 0) / gp, 2), "fg": round(100 * (r["FG_PCT"] or 0), 1), "f": round(100 * (r["FGA_FREQUENCY"] or 0), 1)}
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: tipo de lançamento '{gr}' indisponível: {e}", file=sys.stderr)
     print("Tipos de jogada (Synergy)…")
@@ -463,6 +467,10 @@ def main():
                         a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"])
                         if a:
                             vals[f"sh{i}"][a] = 100 * (r["FGA_FREQUENCY"] or 0)
+                            gp = max(1, min(n, len(team_games.get(a, {}))))
+                            shx.setdefault(str(n), {}).setdefault(a, [None] * len(SHOTS))[i] = {
+                                "m": round((r["FGM"] or 0) / gp, 2), "fg": round(100 * (r["FG_PCT"] or 0), 1),
+                                "f": round(100 * (r["FGA_FREQUENCY"] or 0), 1)}
                 except (Exception, SystemExit) as e:  # noqa: BLE001
                     print(f"  Aviso: '{gr}' (L{n}) indisponível: {e}", file=sys.stderr)
         for f, v in vals.items():
@@ -639,7 +647,8 @@ def main():
                              "m": round(tfgm.get(a, [0] * 6)[i], 2)} for i in range(6)],
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
                    "pt": tppp.get(a, {}), "ptv": tpppv.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {}),
-                   "zl": dzone_n.get(a, {}), "az": daz.get(a, {})}
+                   "zl": dzone_n.get(a, {}), "az": daz.get(a, {}),
+                   "shx": {k: v[a] for k, v in shx.items() if a in v}}
                for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.

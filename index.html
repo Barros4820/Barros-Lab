@@ -41,14 +41,19 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .tabs button{white-space:nowrap;font-size:14px;border:0;background:none;border-radius:8px;min-height:40px;font-weight:700;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ora);color:#fff}
 .plist{display:grid;gap:6px;margin-top:10px}
-.pi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:var(--bg);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:56px}
+.pi{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:9px;align-items:center;text-align:left;border:1px solid transparent;background:var(--bg);border-radius:9px;padding:6px 9px;cursor:pointer;min-height:46px;font-family:Inter,sans-serif;letter-spacing:-.01em}
+.pi .av{width:32px;height:32px;font-size:11px}
+.pi .unc{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#f0a03c;color:#000;font:800 10px Inter,sans-serif;font-style:normal;margin-left:5px;vertical-align:1px}
+.pi .unc.d{background:var(--miss);color:#fff}
+.pi.isout{opacity:.45}
 .pi[aria-pressed=true]{border-color:var(--ora);box-shadow:0 0 0 1px var(--ora)}
 .av{position:relative;overflow:hidden;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--pn);border:1px solid var(--bd)}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;background:var(--pn)}
-.pi b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pi .meta{font-size:13px;color:var(--mut)}
-.pi .ln{text-align:right;font-size:20px;line-height:1}
-.pi .ln small{display:block;font:500 12px Barlow,sans-serif;color:var(--mut);margin-top:3px;white-space:nowrap}
+.pi b{display:flex;align-items:center;font-weight:700;font-size:13.5px;white-space:nowrap;min-width:0}.pi b .nm{overflow:hidden;text-overflow:ellipsis}.pi .unc{flex:none}
+.pi .meta{font-size:11.5px;color:var(--mut);font-weight:500}
+.pi .meta .inj{font:700 9.5px Inter,sans-serif;padding:1px 4px}
+.pi .ln{text-align:right;font-size:16px;font-weight:700;line-height:1}
+.pi .ln small{display:block;font:500 10.5px Inter,sans-serif;color:var(--mut);margin-top:3px;white-space:nowrap}
 .up{color:var(--hit)}.dn{color:var(--miss)}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.plist{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.pi{flex:0 0 235px;scroll-snap-align:start}}
 </style>
@@ -575,7 +580,8 @@ const TID={ATL:1610612737,BOS:1610612738,CLE:1610612739,NOP:1610612740,CHI:16106
 const logo=t=>`<span class="lg">${esc(t)}${TID[t]?`<img src="https://cdn.nba.com/logos/nba/${TID[t]}/global/L/logo.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
 const prow=p=>{const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>';
   if(l){const d=l.cur-l.open;ln=`<span class="ln num">${fmt(l.cur)}<small>abriu ${fmt(l.open)} ${d>0?'<span class="up">▲</span>':d<0?'<span class="dn">▼</span>':'='}</small></span>`}
-  return `<button class="pi" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span><b>${esc(p.name)}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}${injB(p)}</span></span>${ln}</button>`};
+  const iq=injOf(p),out=iq&&/out/i.test(iq.status),unc=iq&&!out?`<i class="unc${/doubt/i.test(iq.status)?' d':''}" title="Não é certo que jogue — ${esc(iq.status)}${iq.detail?': '+esc(iq.detail):''}">!</i>`:'';
+  return `<button class="pi${out?' isout':''}" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span><b><span class="nm">${esc(p.name)}</span>${unc}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}${injB(p)}</span></span>${ln}</button>`};
 function renderSide(){
   $('#smk').innerHTML=MK.map(([k,n])=>`<option value="${k}"${k===S.mk?' selected':''}>${esc(n)}</option>`).join('');
   $('#sgame').innerHTML=`<option value="-1">Todos os jogos (${GAMES.length})</option>`+GAMES.map((g,i)=>`<option value="${i}"${i===S.gf?' selected':''}>${esc(g.a)} @ ${esc(g.h)} · ${esc(g.t)}</option>`).join('');

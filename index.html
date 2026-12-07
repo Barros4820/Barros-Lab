@@ -665,7 +665,7 @@ function draw(){
     const v=vals[i],x=x0+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
     out+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="5" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
     const cl=((G.ln||{})[p.id]||{})[S.mk];if(cl)out+=`<line x1="${x}" x2="${x+bw}" y1="${y(cl.c)}" y2="${y(cl.c)}" class="clt"><title>Fecho FanDuel ${fmt(cl.c)}</title></line>`;
-    if(bw>=13){const pw=Math.min(bw-4,24);out+=`<rect class="vp ${c}" rx="4" x="${x+bw/2-pw/2}" y="${pt+ih-22}" width="${pw}" height="19"/><text x="${x+bw/2}" y="${pt+ih-8}" text-anchor="middle" class="bv in">${v}</text>`}
+    if(bw>=13){out+=`<text x="${x+bw/2}" y="${pt+ih-8}" text-anchor="middle" class="bv in">${v}</text>`}
     out+=axis(x+bw/2,G.opp,`${G.date.getDate()} ${MES[G.date.getMonth()]}`,i%every===0&&(every===1||i<gl.length-1));
   });
   {const k=gl.findIndex(G=>!G.prev);if(k>0){const xd=x0+slot*k;out+=`<line x1="${xd}" x2="${xd}" y1="${pt}" y2="${pt+ih}" class="sdiv"/><text x="${xd-6}" y="${pt+10}" text-anchor="end" class="ax">época passada</text><text x="${xd+6}" y="${pt+10}" class="ax">esta época</text>`}}

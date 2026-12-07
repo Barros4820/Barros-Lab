@@ -217,18 +217,41 @@ def main():
     for r in pz:
         tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
         pzone[r["PLAYER_ID"]] = [{"f": round(100 * r["z"][z]["fga"] / tot), "fg": round(100 * (r["z"][z]["pct"] or 0))} for z in ZONES]
-    pzone_n = {}  # zonas do jogador nos últimos 5 / 10 jogos
-    for n in (5, 10):
+    pzone_n = {}  # zonas do jogador nos últimos 5 / 10 jogos QUE ELE JOGOU
+    # O NBA.com conta "últimos N" como os últimos N jogos da equipa; para quem faltou a jogos
+    # pedimos janelas maiores e escolhemos a que tem exatamente N jogos do jogador.
+    WIN = {5: (5, 6, 7, 8), 10: (10, 11, 12, 13)}
+    byw = {}
+    for w in sorted({w for ws in WIN.values() for w in ws}):
         try:
+            byw[w] = {}
             for r in shot_loc_rows(call(leaguedashplayershotlocations.LeagueDashPlayerShotLocations, season=season,
-                    distance_range="By Zone", per_mode_detailed="Totals", last_n_games=n),
+                    distance_range="By Zone", per_mode_detailed="Totals", last_n_games=w),
                     ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "AGE"]):
                 tot = sum(r["z"][z]["fga"] for z in ZONES)
                 if tot:
-                    pzone_n.setdefault(r["PLAYER_ID"], {})[str(n)] = [
+                    byw[w][r["PLAYER_ID"]] = [
                         {"f": round(100 * r["z"][z]["fga"] / tot), "fg": round(100 * (r["z"][z]["pct"] or 0))} for z in ZONES]
         except (Exception, SystemExit) as e:  # noqa: BLE001
-            print(f"  Aviso: zonas do jogador (L{n}) indisponíveis: {e}", file=sys.stderr)
+            print(f"  Aviso: zonas do jogador (L{w}) indisponíveis: {e}", file=sys.stderr)
+    tdates = {a: sorted(v.values(), key=lambda g: g["date"]) for a, v in team_games.items()}
+
+    def played(pid, w):
+        pl = players.get(pid)
+        if not pl:
+            return None
+        return sum(1 for g in tdates.get(pl["team"], [])[-w:] if g["id"] in pl["rows"])
+    for n, ws in WIN.items():
+        for pid in byw.get(n, {}):
+            pick = None
+            for w in ws:
+                if pid in byw.get(w, {}):
+                    pick = w
+                    c = played(pid, w)
+                    if c is None or c >= n:
+                        break
+            if pick:
+                pzone_n.setdefault(pid, {})[str(n)] = byw[pick][pid]
     tfreq, tfg, tfgm = {}, {}, {}
     for r in tz:
         a = abbr_by_id.get(r["TEAM_ID"])

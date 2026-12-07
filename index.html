@@ -316,7 +316,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 <section class="card">
   <div class="ch"><h2>Tipos de lançamento</h2><span class="hint" style="font-size:12px">jogador % | ranking da defesa</span></div>
   <div class="st" id="shots"></div>
-  <p class="note">C&amp;S = catch and shoot · &lt;10 pés = perto do cesto · Pull-up = lançamento após drible. Largura = parte dos lançamentos do jogador nestes três tipos; cor = ranking do que a defesa adversária concede (#30 = concede mais). Por baixo: FG% dele e o que a defesa concede.</p>
+  <p class="note">C&amp;S = catch and shoot · &lt;10 pés = perto do cesto · Pull-up = lançamento após drible. Largura = parte dos lançamentos do jogador nestes três tipos; cor = ranking do que a defesa adversária concede (#30 = concede mais), pesado pela importância do tipo para ele — vermelho/laranja = lança muito assim e a defesa é forte, verde = lança muito assim e a defesa é fraca. Por baixo: FG% dele e o que a defesa concede.</p>
 </section>
 <section class="card sim">
   <div class="ch"><h2 id="simt">Jogadores semelhantes</h2></div>
@@ -755,7 +755,7 @@ function renderZones(){
   let lab='';
   ZN.forEach(([k],i)=>{
     const pz=PZ[i],d=dZ(D,dtf,i,S.zmet,o);
-    $('#z-'+k).setAttribute('fill',S.zm==='p'?zFreq(pz.f):S.zm==='v'&&pz.f<10?ZC.y:zRank(d.fr));
+    $('#z-'+k).setAttribute('fill',S.zm==='p'?zFreq(pz.f):S.zm==='v'?mColor(pz.f,d.fr):zRank(d.fr));
     const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:S.zm==='v'?`${pz.f}% | #${d.fr}`:(S.zmet==='mk'?`${d.f!=null?Math.round(d.f)+'% FGA · ':''}#${d.fr}`:`${d.fg!=null?Math.round(d.fg)+'% FG · ':''}#${d.fr}`);
     const tt=S.zm==='p'?`${pz.f}% dos lançamentos dele · ${pz.fg}% FG`:`${TEAMS[o].name}: deixam ${d.fg!=null?d.fg+'% FG':'—'} aqui (#${dZ(D,dtf,i).fr} em FG%${S.zmet==='mk'?` · #${d.fr} em cestos sofridos`:''})${d.f!=null?` · ${Math.round(d.f)}% dos lançamentos dos adversários são daqui${d.r?` (#${d.r} em frequência)`:''}`:''}`;
     const fs=matchMedia('(max-width:600px)').matches?19:13,w=txt.length*fs*0.56+12,ph=fs+9,[x,y]=ZPOS[k];
@@ -768,8 +768,9 @@ function renderZones(){
   $('#zdef').innerHTML='<span class="zsl">Defesa</span>'+[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-zd="${n}" aria-pressed="${S.zd===n}" title="Defesa adversária: ${n?`últimos ${n} jogos`:'época toda'}">${l}</button>`).join('');
   const fbn=[pfb&&'zonas do jogador',dfb&&'defesa'].filter(Boolean);
   $('#zleg').innerHTML=(S.zm==='p'?`<span><i style="background:${ZC.g}"></i>25%+ dos lançamentos</span><span><i style="background:${ZC.y}"></i>12–24%</span><span><i style="background:${ZC.o}"></i>6–11%</span><span><i style="background:${ZC.r}"></i>até 5%</span>`
-    :`<span><i style="background:${ZC.g}"></i>#23–30 favorável</span><span><i style="background:${ZC.y}"></i>#13–22</span><span><i style="background:${ZC.o}"></i>#7–12</span><span><i style="background:${ZC.r}"></i>#1–6 difícil</span>${S.zm==='v'?'<span><b>contorno preto</b> = zona com 15%+ dos lançamentos dele · zonas com menos de 10% ficam a amarelo (pesam pouco)</span>':''}`)
+    :`<span><i style="background:${ZC.g}"></i>#23–30 favorável</span><span><i style="background:${ZC.y}"></i>#13–22</span><span><i style="background:${ZC.o}"></i>#7–12</span><span><i style="background:${ZC.r}"></i>#1–6 difícil</span>${S.zm==='v'?'<span><b>cor</b> = ranking pesado pela importância da zona para ele (% × distância à média): vermelho/laranja = zona onde lança muito e a defesa é forte; verde = lança muito e a defesa é fraca · <b>contorno preto</b> = 15%+ dos lançamentos</span>':''}`)
     +(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda até à próxima recolha</span>`:'');
+  if(S.zm==='v')$('#zleg').innerHTML=`<span><i style="background:${ZC.g}"></i>favorável</span><span><i style="background:${ZC.y}"></i>neutro</span><span><i style="background:${ZC.o}"></i>difícil</span><span><i style="background:${ZC.r}"></i>muito difícil</span><span>cor = ranking pesado pela importância da zona para ele (% dos lançamentos × distância ao #15.5) · <b>contorno preto</b> = 15%+ dos lançamentos</span>`+(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda até à próxima recolha</span>`:'');
   const top=PZ.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],r=dZ(D,dtf,top,S.zmet,o).fr;
   const wr=zoneMatch(p,ptf,S.zmet,dtf),wt=mTier(wr);
   // eficácia esperada: FG% do jogador em cada zona ajustado pelo FG% que esta defesa concede face à média da liga
@@ -780,11 +781,14 @@ function renderZones(){
   const vs=S.zm==='v'&&wr!=null?`<span class="mscore"><span>Matchup de lançamento <small style="font-weight:500">(${per})</small></span><b class="num ${wt}">${wr.toFixed(1)}</b><em class="${wt}">${mLab[wt]}</em>${eff}</span>`:'';
   $('#zins').innerHTML=vs+`Zona preferida do ${esc(lastName(p.name))}${ptf?` (L${ptf})`:''}: <b>${esc(ZN[top][1])}</b> (${PZ[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 ${S.zmet==='mk'?'nos cestos que sofrem':'no FG% que deixam fazer'} aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
+// cor do matchup (como o PropsMadness): pesa o ranking da defesa pela importância da zona para o jogador
+// impacto = % dos lançamentos × (ranking − 15.5); vermelho ≤ −400, laranja ≤ −200, verde ≥ +200 (e ranking #23+), resto neutro
+const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.r:s<=-200?ZC.o:s>=200&&r>=23?ZC.g:ZC.y};
 function renderShots(){
   const p=player(),o=opp(p),D=TEAMS[o].def,tot=SH.reduce((s,_,i)=>s+(p.shot[i].f||0),0)||1;
   const seg=SH.map(([,n],i)=>({n,i,w:100*(p.shot[i].f||0)/tot,r:D.shot[i].r})).filter(x=>x.w>=1);
   $('#shots').innerHTML=`<div class="stkh">${seg.map(x=>`<div style="width:${x.w}%">${x.w>=12?esc(x.n):''}</div>`).join('')}</div>
-  <div class="stk">${seg.map(x=>`<div style="width:${x.w}%;background:${zRank(x.r)}" title="${esc(x.n)}: ${Math.round(x.w)}% destes lançamentos · ${esc(o)} #${x.r}">${x.w>=12?`<span class="pill">${Math.round(x.w)}% | #${x.r}</span>`:''}</div>`).join('')}</div>
+  <div class="stk">${seg.map(x=>`<div style="width:${x.w}%;background:${mColor(x.w,x.r)}" title="${esc(x.n)}: ${Math.round(x.w)}% destes lançamentos · ${esc(o)} #${x.r}">${x.w>=12?`<span class="pill">${Math.round(x.w)}% | #${x.r}</span>`:''}</div>`).join('')}</div>
   <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${d.f}% · <b style="color:${zRank(d.r)}">#${d.r}</b></div>`}).join('')}</div>`;
 }
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');

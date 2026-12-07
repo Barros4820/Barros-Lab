@@ -106,6 +106,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .match{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .tag{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
 .tag b{margin-left:4px}
+.mtag{font-weight:700;border:1px solid currentColor}.mtag.good{color:var(--hit)}.mtag.mid{color:#f0a03c}.mtag.bad{color:var(--miss)}.msub{color:var(--mut)}
 .good{color:var(--hit)}.bad{color:var(--miss)}.mid{color:#d9861a}
 .mk{display:flex;gap:6px;margin-bottom:14px;padding-bottom:2px}
 .mk .chip{flex:none}
@@ -308,7 +309,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 <section class="card ptt">
   <div class="ch"><h2>Tipos de jogada</h2></div>
   <div id="ptt"></div>
-  <p class="note">Pontos por jogo do jogador em cada tipo de jogada (Synergy, NBA.com) e % do total. Ranking da defesa adversária: pontos por posse concedidos (#30 = concede mais) — verde favorável, laranja mais ou menos, vermelho nos 8 piores. Matchup de jogadas: média dos rankings pesada pelos pontos que ele faz em cada tipo. Eficácia esperada: os pontos por posse dele em cada tipo ajustados ao que esta defesa concede face à média da liga.</p>
+  <p class="note">Pontos por jogo do jogador em cada tipo de jogada (Synergy, NBA.com) e % do total. Ranking da defesa adversária: pontos por posse concedidos (#30 = concede mais) — verde favorável, laranja mais ou menos, vermelho nos 8 piores. Matchup de jogadas: média dos rankings pesada pelos pontos que ele faz em cada tipo (20+ favorável, 10 ou menos difícil).</p>
 </section>
 
 <style>
@@ -584,7 +585,7 @@ function renderHead(){
    <div class="fdsub">${l?`<span class="fdl">FD</span> ${fmt(L)} ${short} · abriu <b>${fmt(l.open)}</b> → agora <b>${fmt(l.cur)}</b> ${l.cur>l.open?`<span class="up">▲ ${fmt(l.cur-l.open)}</span>`:l.cur<l.open?`<span class="dn">▼ ${fmt(l.open-l.cur)}</span>`:'· sem mexer'}`:'sem linha FanDuel · linha pela média'}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
   <div class="hhr"><span>HIT RATE</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small><em>média ${avg.toFixed(1)} <span class="${avg>L?'good':'bad'}">(${avg-L>=0?'+':''}${(avg-L).toFixed(1)})</span> · mediana ${fmt(median(vals))}</em></div>
   <div class="hst">${cols.map(([k,n,f])=>{const a=avgK(fr,f),s=avgK(seasonRows,f),d=a-s;return `<div class="${k===S.mk?'cur':''}"><span>${n}</span><b class="num">${k==='usg'?a.toFixed(1)+'%':a.toFixed(1)}</b><i class="${Math.abs(d)<0.05?'':d>0?'good':'bad'}">${Math.abs(d)<0.05?'—':(d>0?'+':'')+d.toFixed(1)}</i></div>`}).join('')}</div>
-  <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(D.shot[0].r)}</span>${(()=>{const pm=ptMatch(p);return pm?`<span class="tag">Matchup jogadas <b class="${pm.t}">${pm.wr.toFixed(1)}</b></span>`:''})()}${(()=>{const tf=p.zone.reduce((s,z)=>s+z.f,0)||1,wr=p.zone.reduce((s,z,i)=>s+z.f*(D.zone[i].fr??D.zone[i].r),0)/tf,t=wr>=19?'good':wr<=12?'bad':'mid';return `<span class="tag">Matchup lançamento <b class="${t}">${wr.toFixed(1)}</b></span>`})()}</div>`;
+  <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} FG% em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].fr??D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(D.shot[0].r)}</span>${(()=>{const M=overallMatch(p);if(!M)return '';const f=v=>v==null?'—':v.toFixed(1);return `<span class="tag mtag ${M.t}">Matchup geral <b class="num">${M.v.toFixed(1)}</b> ${mLab[M.t]}</span><span class="tag msub">posição ${f(M.pos)} · lançamento ${f(M.z)} · jogadas ${f(M.j)}</span>`})()}</div>`;
 }
 const injOf=p=>INJ[nkey(p.name)];
 const injCls=s=>/out/i.test(s)?'out':'q';
@@ -695,13 +696,13 @@ function renderZones(){
   $('#zleg').style.display=S.zm==='p'?'none':'';
   $('#zgrey').hidden=S.zm!=='v';
   const top=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],useFg=S.zm==='v'&&D.zone[top].fr!=null,r=useFg?D.zone[top].fr:D.zone[top].r;
-  const tf=p.zone.reduce((s,z)=>s+z.f,0)||1,wr=p.zone.reduce((s,z,i)=>s+z.f*(D.zone[i].fr??D.zone[i].r),0)/tf,wt=wr>=19?'good':wr<=12?'bad':'mid';
+  const tf=p.zone.reduce((s,z)=>s+z.f,0)||1,wr=p.zone.reduce((s,z,i)=>s+z.f*(D.zone[i].fr??D.zone[i].r),0)/tf,wt=mTier(wr);
   // eficácia esperada: FG% do jogador em cada zona ajustado pelo FG% que esta defesa concede face à média da liga
   let eff='';
   if(DEF&&D.zone[0].fg!=null){const V=[2,2,2,3,3,3],L=ZN.map((_,i)=>{const v=Object.values(DEF).map(d=>d.zone&&d.zone[i]&&d.zone[i].fg).filter(x=>x!=null);return v.reduce((a,b)=>a+b,0)/(v.length||1)});
     let n0=0,n1=0;p.zone.forEach((z,i)=>{n0+=z.f*z.fg*V[i];n1+=z.f*Math.max(0,z.fg+(D.zone[i].fg-L[i]))*V[i]});
     const ch=n0?(n1/n0-1)*100:0;eff=`<span class="msep"></span><span>Eficácia esperada</span><b class="num ${ch>1?'good':ch<-1?'bad':'mid'}">${ch>=0?'+':''}${ch.toFixed(1)}%</b><em>pontos por lançamento vs o normal dele</em>`}
-  const vs=S.zm==='v'?`<span class="mscore"><span>Matchup de lançamento</span><b class="num ${wt}">${wr.toFixed(1)}</b><em class="${wt}">${{good:'favorável',mid:'neutro',bad:'difícil'}[wt]}</em>${eff}</span>`:'';
+  const vs=S.zm==='v'?`<span class="mscore"><span>Matchup de lançamento</span><b class="num ${wt}">${wr.toFixed(1)}</b><em class="${wt}">${mLab[wt]}</em>${eff}</span>`:'';
   $('#zins').innerHTML=vs+`Zona preferida do ${esc(lastName(p.name))}: <b>${esc(ZN[top][1])}</b> (${p.zone[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 ${useFg?'no FG% que deixam fazer':'a conceder'} aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
 function renderShots(){
@@ -724,16 +725,16 @@ function renderOpp(){
   $('#oplay').innerHTML=[chip('C&S',D.shot&&D.shot[0].r),chip('< 10 pés',D.shot&&D.shot[1].r),chip('Pull-up',D.shot&&D.shot[2].r)].join('')+PTN.filter(([k])=>pt[k]).map(([k,n])=>chip(n,pt[k])).join('');
 }
 const PTN=[['Spotup','Spot Up'],['Transition','Transição'],['Cut','Cut'],['PRBallHandler','PnR Ball Handler'],['PRRollman','PnR Roll Man'],['Isolation','Isolamento'],['Postup','Post Up'],['Handoff','Handoff'],['OffScreen','Off Screen'],['OffRebound','Putback'],['FT','Lances livres']];
+const mTier=v=>v>=20?'good':v<=10?'bad':'mid';
+const mLab={good:'favorável',mid:'neutro',bad:'difícil'};
+function zoneMatch(p){const D=TEAMS[opp(p)].def,tf=p.zone.reduce((s,z)=>s+z.f,0);if(!tf)return null;return p.zone.reduce((s,z,i)=>s+z.f*(D.zone[i].fr??D.zone[i].r),0)/tf}
+function overallMatch(p){const o=opp(p),pos=oppRank(o,p,'mk')??(TEAMS[o].def.pos||{})[p.pos],z=zoneMatch(p),j=ptMatch(p);const parts=[pos,z,j&&j.wr].filter(v=>v!=null);if(!parts.length)return null;const v=parts.reduce((a,b)=>a+b,0)/parts.length;return {v,t:mTier(v),pos,z,j:j&&j.wr}}
 function ptMatch(p){
   const o=opp(p),D=TEAMS[o].def||{},pr=D.pt||{},pv=D.ptv||{};if(!p.pt)return null;
   const it=PTN.map(([k])=>({k,v:p.pt[k]||0,r:pr[k]})).filter(x=>x.v>=0.1&&x.r);
   const tot=it.reduce((s,x)=>s+x.v,0);if(!tot)return null;
   const wr=it.reduce((s,x)=>s+x.v*x.r,0)/tot;
-  let ch=null;
-  if(DEF&&Object.keys(pv).length&&Object.keys(p.ptx||{}).length){let n0=0,n1=0;
-    for(const [k,[ppp,poss]] of Object.entries(p.ptx)){const d=pv[k];if(d==null||!poss)continue;const l=Object.values(DEF).map(x=>x.ptv&&x.ptv[k]).filter(v=>v!=null);const L=l.reduce((a,b)=>a+b,0)/(l.length||1);n0+=poss*ppp;n1+=poss*Math.max(0,ppp+(d-L))}
-    if(n0)ch=(n1/n0-1)*100}
-  return {wr,ch,t:wr>=19?'good':wr<=12?'bad':'mid'};
+  return {wr,t:mTier(wr)};
 }
 function renderPlayTypes(){
   const p=player(),o=opp(p),D=(TEAMS[o].def||{}).pt||{};
@@ -741,7 +742,7 @@ function renderPlayTypes(){
   const items=PTN.map(([k,n])=>({k,n,v:p.pt[k]||0,r:D[k]})).filter(x=>x.v>=0.1).sort((a,b)=>b.v-a.v);
   const tot=items.reduce((s,x)=>s+x.v,0)||1,mx=Math.max(...items.map(x=>x.v),1);
   const pm=ptMatch(p);
-  const box=pm?`<span class="mscore"><span>Matchup de jogadas</span><b class="num ${pm.t}">${pm.wr.toFixed(1)}</b><em class="${pm.t}">${{good:'favorável',mid:'neutro',bad:'difícil'}[pm.t]}</em>${pm.ch!=null?`<span class="msep"></span><span>Eficácia esperada</span><b class="num ${pm.ch>1?'good':pm.ch<-1?'bad':'mid'}">${pm.ch>=0?'+':''}${pm.ch.toFixed(1)}%</b><em>pontos por posse vs o normal dele</em>`:''}</span>`:'';
+  const box=pm?`<span class="mscore"><span>Matchup de jogadas</span><b class="num ${pm.t}">${pm.wr.toFixed(1)}</b><em class="${pm.t}">${mLab[pm.t]}</em></span>`:'';
   $('#ptt').innerHTML=box+(items.length?`<table><thead><tr><th>Tipo de jogada</th><th class="n">Pontos do jogador</th><th class="n">Defesa ${esc(o)}</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.n)}<div class="bar"><i style="width:${x.v/mx*100}%;background:var(--ora)"></i></div></td><td class="n num">${x.v.toFixed(1)}<small>(${Math.round(x.v/tot*100)}%)</small></td><td class="n">${x.r?`<span class="rkp" style="background:${TIERC[tier(x.r)]}">#${x.r}</span>`:'<span class="rkp na">N/A</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Sem dados de tipos de jogada para este jogador.</p>');
 }
 function renderSimilar(){

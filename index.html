@@ -497,7 +497,8 @@ for(const t in TEAMS){
 }
 
 /* ---- estado ---- */
-let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='';
+let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='',HG={};
+const FULL={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GSW:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'Los Angeles Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NOP:'New Orleans Pelicans',NYK:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SAS:'San Antonio Spurs',TOR:'Toronto Raptors',UTA:'Utah Jazz',WAS:'Washington Wizards'};
 const S={season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'v',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
@@ -516,8 +517,17 @@ function oppRank(t,p,k){
   if(k==='mk'){const c=S.mk+'|'+p.pos;if(!RKC[c]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[c]={};o.forEach((a,i)=>RKC[c][a]=i+1)}if(!Object.keys(RKC[c]).length&&S.mk==='pts')return DEF[t]?.pos?.[p.pos]??null;return RKC[c][t]??null}
   return ((DEF[t]||{}).opp||{})['0']?.[k]??null;
 }
-const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op')return x==='mk'?`Adv. ${mkd()[1].toLowerCase()} a ${p.pos}`:`Adv. ${OPN[x]}`;if(t==='st')return STN[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H'}[x]};
-function fBounds(k,p){if(k.startsWith('op:'))return [1,30];const x=k.slice(3),v=LOG[p.team].map(G=>G.rows[p.id]&&G.rows[p.id][x]).filter(v=>v!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:[0,1]}
+const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op')return x==='mk'?`Adv. ${mkd()[1].toLowerCase()} a ${p.pos}`:`Adv. ${OPN[x]}`;if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
+function fBounds(k,p){if(k.startsWith('op:'))return [1,30];if(k.startsWith('gm:')){const v=baseGames(p).map(G=>gameVal(G,p,k.slice(3))).filter(x=>x!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:null}const x=k.slice(3),v=LOG[p.team].map(G=>G.rows[p.id]&&G.rows[p.id][x]).filter(v=>v!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:[0,1]}
+function gameVal(G,p,k){
+  if(k==='margin')return G.margin;
+  if(k==='total')return G.tp!=null?2*G.tp-G.margin:null;
+  if(k==='clpts')return ((G.ln||{})[p.id]||{})[S.mk]?.c??null;
+  const team=G.prev?G.team:p.team,home=G.home?team:G.opp,away=G.home?G.opp:team,x=(HG[`${FULL[away]}|${FULL[home]}`]||{})[ymd(G.date)];
+  if(!x)return null;
+  if(k==='clspread'){const s=x.spread&&x.spread[1];return s==null?null:(G.home?s:-s)}
+  if(k==='cltotal')return x.total?x.total[1]:null;return null;
+}
 function fActive(){return Object.keys(S.f.r).length+S.f.sp.size}
 function baseGames(p){const cur=LOG[p.team].filter(G=>G.rows[p.id]),pv=p.prevG||[];return S.season==='prev'?pv:S.season==='all'?[...pv,...cur]:cur}
 function gamesFor(p){
@@ -525,10 +535,12 @@ function gamesFor(p){
   if(Object.keys(S.mates).length)gl=gl.filter(G=>!G.prev);
   const f=S.f,o=opp(p);
   gl=gl.filter(G=>{const r=G.rows[p.id];
-    for(const [k,[lo,hi]] of Object.entries(f.r)){const op=k.startsWith('op:'),v=op?oppRank(G.opp,p,k.slice(3)):r[k.slice(3)];if(v==null){if(op)continue;return false}if(v<lo||v>hi)return false}
+    for(const [k,[lo,hi]] of Object.entries(f.r)){const op=k.startsWith('op:'),v=op?oppRank(G.opp,p,k.slice(3)):k.startsWith('gm:')?gameVal(G,p,k.slice(3)):r[k.slice(3)];if(v==null){if(op)continue;return false}if(v<lo||v>hi)return false}
     if(f.sp.has('h')&&!G.home||f.sp.has('a')&&G.home)return false;
     if(f.sp.has('w')&&G.margin<=0||f.sp.has('l')&&G.margin>0)return false;
-    if(f.sp.has('h2h')&&G.opp!==o)return false;return true});
+    if(f.sp.has('h2h')&&G.opp!==o)return false;
+    if(f.sp.has('b2b1')&&!G.b2b1||f.sp.has('b2b2')&&!G.b2b2)return false;
+    if(f.sp.has('blow')&&Math.abs(G.margin)<15||f.sp.has('noblow')&&Math.abs(G.margin)>=15)return false;return true});
   for(const [id,m] of Object.entries(S.mates)){if(id===p.id)continue;if(m==='with')gl=gl.filter(G=>!G.out.has(id));if(m==='without')gl=gl.filter(G=>G.out.has(id))}
   return S.n?gl.slice(-S.n):gl;
 }
@@ -795,26 +807,28 @@ function renderFilt(){
   $('#fgames').innerHTML=[[5,'5'],[10,'10'],[20,'20'],[0,'Máx']].map(([n,l])=>`<button data-fn="${n}" aria-pressed="${n?S.n===n:!S.n||S.n>=tot}" title="${n?`Últimos ${n} jogos`:'Todos os jogos'}">${l}</button>`).join('')+`<span class="stp"><button data-fs="-1" aria-label="Menos um jogo">−</button><b class="num">${nv}</b><button data-fs="1" aria-label="Mais um jogo">+</button></span>`;
   $('#ftabs').innerHTML=[['sug','Sugeridos'],['opp','Adversário'],['spl','Splits'],['st','Stats']].map(([k,n])=>`<button role="tab" data-ft="${k}" aria-selected="${S.ftab===k}">${n}</button>`).join('');
   const mk=S.mk,sugX={pts:['st:fga','st:usg'],reb:['op:mk'],ast:['st:pa','op:ast'],tpm:['st:tpa','st:tpm','op:fg3a'],pra:['st:usg'],pr:['st:usg'],pa:['st:pa'],ra:['st:pa']}[mk]||[];
-  let keys={sug:['st:min','op:mk','sp:h2h',...sugX],opp:['op:mk',...Object.keys(OPN).map(k=>'op:'+k)],spl:['sp:h','sp:a','sp:w','sp:l','sp:h2h'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
+  let keys={sug:['st:min','op:mk','sp:h2h',...sugX],opp:['op:mk',...Object.keys(OPN).map(k=>'op:'+k)],spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
   keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3))==null)));
-  if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...['op:mk',...Object.keys(OPN).map(k=>'op:'+k),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3))==null)))}
+  if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...['op:mk',...Object.keys(OPN).map(k=>'op:'+k),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3))==null)))}
   $('#fchips').innerHTML=keys.map(k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';
     if(k.startsWith('op:')){const r=oppRank(o,p,k.slice(3));if(r)tag=rk(r)}
     if(k==='sp:h2h')tag=`<b>${esc(o)}</b>`;
+    if(k.startsWith('gm:')&&!fBounds(k,p))tag='<b style="color:var(--mut)">sem dados</b>';
     return `<button class="fc${on?' on':''}" data-fk="${k}" aria-pressed="${!sp&&S.fsel===k}">${esc(fName(k,p))}${tag}</button>`}).join('')||'<p class="hint">Nenhum filtro com esse nome.</p>';
   const k=S.fsel;
   if(k&&!k.startsWith('sp:')&&(!k.startsWith('op:')||DEF)){
-    const [b0,b1]=fBounds(k,p),[lo,hi]=f.r[k]||[b0,b1],pct=v=>(b1>b0?(v-b0)/(b1-b0)*100:0);
+    const bb=fBounds(k,p);if(!bb){$('#fslider').innerHTML=`<p class="hint" style="margin-top:10px">${esc(fName(k,p))}: ainda sem dados — aparece à medida que as linhas de fecho são gravadas.</p>`;}else{
+    const [b0,b1]=bb,[lo,hi]=f.r[k]||[b0,b1],pct=v=>(b1>b0?(v-b0)/(b1-b0)*100:0);
     const unit=k.startsWith('op:')?'#':'',lab=v=>unit+v;
     $('#fslider').innerHTML=`<div class="fsl"><div class="hd">${esc(fName(k,p))}<span>${lab(lo)} – ${lab(hi)}</span></div>
-    <div class="dr"><div class="tr"></div><div class="fi" style="left:${pct(lo)}%;width:${pct(hi)-pct(lo)}%"></div><input type="range" id="flo" min="${b0}" max="${b1}" step="1" value="${lo}" aria-label="Mínimo"><input type="range" id="fhi" min="${b0}" max="${b1}" step="1" value="${hi}" aria-label="Máximo"></div>
+    <div class="dr"><div class="tr"></div><div class="fi" style="left:${pct(lo)}%;width:${pct(hi)-pct(lo)}%"></div><input type="range" id="flo" min="${b0}" max="${b1}" step="${k.startsWith('gm:cl')?0.5:1}" value="${lo}" aria-label="Mínimo"><input type="range" id="fhi" min="${b0}" max="${b1}" step="${k.startsWith('gm:cl')?0.5:1}" value="${hi}" aria-label="Máximo"></div>
     <div class="ends"><span>${lab(b0)}</span>${k in f.r?`<button class="clr" data-fclr="${k}">Limpar este filtro</button>`:''}<span>${lab(b1)}</span></div></div>`;
     for(const id of ['flo','fhi'])$('#'+id).addEventListener('input',()=>{let a=+$('#flo').value,b=+$('#fhi').value;if(a>b)[a,b]=[b,a];if(a<=b0&&b>=b1)delete f.r[k];else f.r[k]=[a,b];S.sel=null;
       const fi=document.querySelector('.dr .fi');fi.style.left=pct(a)+'%';fi.style.width=(pct(b)-pct(a))+'%';document.querySelector('.fsl .hd span').textContent=`${lab(a)} – ${lab(b)}`;
       const c=document.querySelector(`.fc[data-fk="${k}"]`);if(c)c.classList.toggle('on',k in f.r);
       renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar();
       const got=gamesFor(p).length,n=fActive();$('#fnote').querySelector('b').textContent=`${got} de ${tot} jogos`;$('#fcnt').hidden=!n;$('#fcnt').textContent=n});
-    for(const id of ['flo','fhi'])$('#'+id).addEventListener('change',()=>renderFilt());
+    for(const id of ['flo','fhi'])$('#'+id).addEventListener('change',()=>renderFilt());}
   }else $('#fslider').innerHTML='';
   const got=gamesFor(p).length,n=fActive();
   $('#fnote').innerHTML=`<b>${got} de ${tot} jogos</b> com estes filtros.${DEF?' Rankings do adversário: época atual, #30 = concede mais.':' Filtros do adversário disponíveis com os dados reais.'}`;
@@ -830,7 +844,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
   if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();renderLineSl();return}
-  if(b.dataset.fk){const k=b.dataset.fk;if(k.startsWith('sp:')){const x=k.slice(3),sp=S.f.sp;if(sp.has(x))sp.delete(x);else{sp.add(x);if(x==='h')sp.delete('a');if(x==='a')sp.delete('h');if(x==='w')sp.delete('l');if(x==='l')sp.delete('w')}S.sel=null;upd()}else{S.fsel=k;renderFilt()}return}
+  if(b.dataset.fk){const k=b.dataset.fk;if(k.startsWith('sp:')){const x=k.slice(3),sp=S.f.sp;if(sp.has(x))sp.delete(x);else{sp.add(x);if(x==='h')sp.delete('a');if(x==='a')sp.delete('h');if(x==='w')sp.delete('l');if(x==='l')sp.delete('w');if(x==='blow')sp.delete('noblow');if(x==='noblow')sp.delete('blow')}S.sel=null;upd()}else{S.fsel=k;renderFilt()}return}
   if(b.dataset.ft){S.ftab=b.dataset.ft;renderFilt();return}
   if(b.dataset.fse){S.season=b.dataset.fse;S.sel=null;upd();return}
   if(b.dataset.fn!==undefined){S.n=+b.dataset.fn;renderMarkets();upd();return}
@@ -882,7 +896,7 @@ function fromReal(st,ln,hi){
       prevG:(x.prev||[]).map((r,j)=>({n:-1-j,prev:true,date:new Date(r[0]+'T12:00:00'),opp:r[1],home:!!r[2],margin:r[3]||1,out:new Set(),ln:{},team:r[16],rows:{[String(x.id)]:{min:r[4],pts:r[5],reb:r[6],ast:r[7],tpm:r[8],tpa:r[9],fgm:r[10],fga:r[11],ftm:r[12],fta:r[13],pf:r[14],usg:r[15]}}}))}));
     if(!p.length)continue;
     TT[t]={name:T.name||t,p,def:(st.defense||{})[t]||dflt};
-    LL[t]=T.games.map((g,n)=>({n,date:new Date(g.date+'T12:00:00'),opp:g.opp,home:!!g.home,margin:g.margin||1,out:new Set((g.out||[]).map(String)),rows:g.rows||{},ln:{}}));
+    LL[t]=T.games.map((g,n)=>({n,tp:g.tp??null,date:new Date(g.date+'T12:00:00'),opp:g.opp,home:!!g.home,margin:g.margin||1,out:new Set((g.out||[]).map(String)),rows:g.rows||{},ln:{}}));
   }
   for(const g of st.games)if(TT[g.a]&&TT[g.h])GG.push({a:g.a,h:g.h,t:hm(g.utc),d:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(g.utc).getDay()]});
   if(!GG.length)return false;
@@ -892,8 +906,10 @@ function fromReal(st,ln,hi){
     const h=hi&&hi[p.key];
     if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
   }
+  const markB2B=gl=>{const ds=new Set(gl.map(G=>ymd(G.date)));for(const G of gl){const a=new Date(G.date),b=new Date(G.date);a.setDate(a.getDate()-1);b.setDate(b.getDate()+1);G.b2b2=ds.has(ymd(a));G.b2b1=ds.has(ymd(b))}};
+  for(const t in LL)markB2B(LL[t]);for(const t in TT)for(const p of TT[t].p)markB2B(p.prevG);
   for(const k in TEAMS)delete TEAMS[k];
-  Object.assign(TEAMS,TT);Object.assign(LOG,LL);SEAS=st.season||'';VS=st.vs||null;AVG=st.avg||{};HI=hi||{};DEF=st.defense||null;GAMES.length=0;GAMES.push(...GG);
+  Object.assign(TEAMS,TT);Object.assign(LOG,LL);SEAS=st.season||'';VS=st.vs||null;AVG=st.avg||{};HI=hi||{};HG=(hi&&hi._games)||{};DEF=st.defense||null;GAMES.length=0;GAMES.push(...GG);
   return true;
 }
 async function start(){

@@ -388,7 +388,7 @@ def main():
         gl = []
         for g in tg:
             out_ids = [p["id"] for p in roster if g["id"] not in p["rows"]]
-            gl.append({"id": g["id"], "date": g["date"], "opp": g["opp"], "home": g["home"], "margin": g["margin"],
+            gl.append({"id": g["id"], "date": g["date"], "opp": g["opp"], "home": g["home"], "margin": g["margin"], "tp": g["pts"],
                        "out": out_ids, "rows": {str(p["id"]): p["rows"][g["id"]] for p in roster if g["id"] in p["rows"]}})
         teams_out[a] = {
             "name": names.get(a, a),

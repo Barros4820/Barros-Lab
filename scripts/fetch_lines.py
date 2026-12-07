@@ -49,7 +49,7 @@ def fetch(key):
     items, cursor = [], None
     for page in range(40):
         # só props e só a linha principal: muito menos páginas do que pedir tudo (e não pára a meio)
-        params = {"league": "nba", "sportsbook": BOOK, "is_live": "false", "market": "props", "is_main_line": "true", "limit": 200}
+        params = {"league": "nba", "sportsbook": BOOK, "is_live": "false", "market": "props,point_spread,total_points", "is_main_line": "true", "limit": 200}
         if cursor:
             params["cursor"] = cursor
         r = requests.get(API, params=params, headers={"X-API-Key": key}, timeout=60)
@@ -88,6 +88,29 @@ def main():
 
     seen = 0
     for o in fetch(key):
+        mt = str(o.get("market_type", ""))
+        if mt in ("point_spread", "total_points"):
+            # linhas do jogo (spread da equipa da casa e total), para os splits de fecho
+            seg = str(o.get("market_segment") or "").lower()
+            if seg and not any(x in seg for x in ("full", "game", "match")) or o.get("line") is None:
+                continue
+            sel = str(o.get("selection") or "")
+            if mt == "point_spread" and sel != str(o.get("home_team")):
+                continue
+            if mt == "total_points" and (o.get("selection_type") or sel.lower()) != "over":
+                continue
+            gk = "spread" if mt == "point_spread" else "total"
+            k = f'{o.get("event_id")}|_game|{gk}'
+            line = float(o["line"])
+            p = props.get(k)
+            if not p:
+                props[k] = {"name": "_game", "key": "_game", "mk": gk, "home": o.get("home_team"), "away": o.get("away_team"),
+                            "start": o.get("event_start_time"), "open": line, "cur": line, "open_at": stamp, "cur_at": stamp,
+                            "hist": [[stamp, line]]}
+            elif p["cur"] != line:
+                p["cur"], p["cur_at"] = line, stamp
+                p["hist"] = (p["hist"] + [[stamp, line]])[-40:]
+            continue
         if not o.get("is_player_prop") and not str(o.get("market_type", "")).startswith("player"):
             continue
         if (o.get("selection_type") or str(o.get("selection", "")).lower()) != "over":
@@ -118,7 +141,10 @@ def main():
             continue
         if start <= now:
             d = start.astimezone(ET).date().isoformat()
-            hist.setdefault(p["key"], {}).setdefault(p["mk"], {})[d] = [p["open"], p["cur"]]
+            if p["key"] == "_game":
+                hist.setdefault("_games", {}).setdefault(f'{p["away"]}|{p["home"]}', {}).setdefault(d, {})[p["mk"]] = [p["open"], p["cur"]]
+            else:
+                hist.setdefault(p["key"], {}).setdefault(p["mk"], {})[d] = [p["open"], p["cur"]]
             del props[k]
 
     os.makedirs(DATA, exist_ok=True)

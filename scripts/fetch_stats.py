@@ -694,6 +694,12 @@ def main():
                   "prev": {"p": lg_players(prev_plog), "t": lg_teams(ptl.values())}}
         with open(os.path.join(os.path.dirname(OUT), "league.json"), "w") as f:
             json.dump(league, f, separators=(",", ":"))
+        # zonas de lançamento de todos os jogadores da liga (época, L5, L10), para comparar e para jogadores de outros dias
+        zall = {str(pid): {"n": pnames.get(pid, ""), "t": (players.get(pid) or {}).get("team", ""),
+                           "0": [z["f"] for z in zs], **{k: [z["f"] for z in v] for k, v in pzone_n.get(pid, {}).items()}}
+                for pid, zs in pzone.items()}
+        with open(os.path.join(os.path.dirname(OUT), "zones_all.json"), "w") as f:
+            json.dump(zall, f, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001
         print(f"  Aviso: league.json não gravado: {e}", file=sys.stderr)
     with open(OUT, "w") as f:

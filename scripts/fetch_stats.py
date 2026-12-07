@@ -203,6 +203,18 @@ def main():
     for r in pz:
         tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
         pzone[r["PLAYER_ID"]] = [{"f": round(100 * r["z"][z]["fga"] / tot), "fg": round(100 * (r["z"][z]["pct"] or 0))} for z in ZONES]
+    pzone_n = {}  # zonas do jogador nos últimos 5 / 10 jogos
+    for n in (5, 10):
+        try:
+            for r in shot_loc_rows(call(leaguedashplayershotlocations.LeagueDashPlayerShotLocations, season=season,
+                    distance_range="By Zone", per_mode_detailed="Totals", last_n_games=n),
+                    ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "AGE"]):
+                tot = sum(r["z"][z]["fga"] for z in ZONES)
+                if tot:
+                    pzone_n.setdefault(r["PLAYER_ID"], {})[str(n)] = [
+                        {"f": round(100 * r["z"][z]["fga"] / tot), "fg": round(100 * (r["z"][z]["pct"] or 0))} for z in ZONES]
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            print(f"  Aviso: zonas do jogador (L{n}) indisponíveis: {e}", file=sys.stderr)
     tfreq, tfg = {}, {}
     for r in tz:
         a = abbr_by_id.get(r["TEAM_ID"])
@@ -279,6 +291,7 @@ def main():
     for (d, gid, pp), v in per_game_pos.items():
         pos_pts.setdefault((d, gid), {})[pp] = v
     opp_rank = {}
+    dzone_n = {}  # FG% e frequência concedidos por zona nos últimos n jogos
     for n in (0, 5, 10, 15):
         vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint")}
         for a, gs in team_games.items():
@@ -311,6 +324,12 @@ def main():
                 for i, z in enumerate(ZONES):
                     vals[f"z{i}"] = {abbr_by_id.get(r["TEAM_ID"]): 100 * r["z"][z]["fgm"] / r["z"][z]["fga"]
                                      for r in tzn if r["z"][z]["fga"] and abbr_by_id.get(r["TEAM_ID"])}
+                for r in tzn:
+                    a = abbr_by_id.get(r["TEAM_ID"])
+                    tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
+                    if a:
+                        dzone_n.setdefault(a, {})[str(n)] = [{"fg": round(100 * r["z"][z]["fgm"] / r["z"][z]["fga"], 1) if r["z"][z]["fga"] else None,
+                                                              "f": round(100 * r["z"][z]["fga"] / tot)} for z in ZONES]
             except (Exception, SystemExit) as e:  # noqa: BLE001
                 print(f"  Aviso: zonas (L{n}) indisponíveis: {e}", file=sys.stderr)
             for i, gr in enumerate(SHOTS):
@@ -414,6 +433,7 @@ def main():
             "name": names.get(a, a),
             "players": [{"id": p["id"], "name": p["name"], "key": norm(p["name"]), "pos": p["pos"],
                          "zone": pzone.get(p["id"], [{"f": 0, "fg": 0}] * 6),
+                         "zl": pzone_n.get(p["id"], {}),
                          "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3),
                          "pt": {**ppts.get(p["id"], {}),
                                 "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)},
@@ -427,7 +447,8 @@ def main():
                    "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i]),
                              "fg": round(tfg.get(a, [0] * 6)[i], 1), "fr": fg_rank.get(a, [15] * 6)[i]} for i in range(6)],
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
-                   "pt": tppp.get(a, {}), "ptv": tpppv.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {})}
+                   "pt": tppp.get(a, {}), "ptv": tpppv.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {}),
+                   "zl": dzone_n.get(a, {})}
                for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.

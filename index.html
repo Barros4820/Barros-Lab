@@ -245,7 +245,10 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </section>
 
 <style>
-.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.gcol{display:flex;flex-direction:column;gap:14px;min-width:0}.gcol>.card{margin:0}
+.stk{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:6px 0 4px}.stk>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border-right:2px solid #000}.stk>div:last-child{border-right:0}
+.stk .pill{background:#fff;color:#111;border-radius:5px;padding:1px 6px;font:700 12px Inter,sans-serif;white-space:nowrap}.stkh{display:flex;font:600 12px Inter,sans-serif;color:var(--mut)}.stkh>div{text-align:center;min-width:0;overflow:hidden;white-space:nowrap}
+.stkd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.stkd div{background:var(--bg);border-radius:8px;padding:6px 8px;font:500 11.5px/1.45 Inter,sans-serif;color:var(--mut)}.stkd b{color:var(--ink)}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .ch h2{margin:0;font-size:19px}
 .court{width:calc(100% - 56px);max-width:440px;display:block;margin:0 auto;overflow:visible}
@@ -280,6 +283,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </section>
 
 <div class="grid2">
+<div class="gcol">
 <section class="card">
   <div class="ch"><div class="zt"><h2>Zonas de lançamento</h2><div class="seg zp" id="zper" role="group" aria-label="Período"></div></div><div class="seg" id="zmode" role="group" aria-label="Modo"><button data-m="p">Jogador</button><button data-m="v">Matchup</button><button data-m="d">Defesa adv.</button></div></div>
   <svg class="court" viewBox="0 0 500 470" role="img" aria-label="Meio-campo por zonas">
@@ -302,11 +306,24 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <p class="leg" id="zleg"><span id="zgrey" hidden><i style="background:#8b929c"></i>Zona pouco usada (&lt;5%)</span><span><i style="background:#2fae62"></i>Favorável (#23–30)</span><span><i style="background:#f0a03c"></i>Mais ou menos</span><span><i style="background:#e0484e"></i>8 piores (#1–8)</span></p>
   <p class="note">Jogador: % dos lançamentos e FG% em cada zona. Defesa: FG% que a defesa deixa fazer em cada zona e ranking (#30 = deixa acertar mais, bom para o jogador); passa o rato para ver também a frequência. Matchup: % dos lançamentos do jogador | ranking do FG% que a defesa concede nessa zona (#30 = deixa acertar mais). O número do matchup é a média desses rankings pesada pela frequência do jogador em cada zona. Eficácia esperada: o FG% do jogador em cada zona ajustado ao FG% que esta defesa concede face à média da liga.</p>
 </section>
-<section class="card">
-  <div class="ch"><h2>Tipos de lançamento</h2></div>
-  <div class="st" id="shots"></div>
-  <p class="note">C&amp;S = catch and shoot. Barra laranja: o jogador (% dos FGA). Segunda barra: o que a defesa adversária concede, com ranking — verde favorável, laranja mais ou menos, vermelho nos 8 piores.</p>
+<section class="card ptt">
+  <div class="ch"><h2>Tipos de jogada</h2></div>
+  <div id="ptt"></div>
+  <p class="note">Pontos por jogo do jogador em cada tipo de jogada (Synergy, NBA.com) e % do total. Ranking da defesa adversária: pontos por posse concedidos (#30 = concede mais) — verde favorável, laranja mais ou menos, vermelho nos 8 piores. Matchup de jogadas: média dos rankings pesada pelos pontos que ele faz em cada tipo (20+ favorável, 10 ou menos difícil).</p>
 </section>
+</div>
+<div class="gcol">
+<section class="card">
+  <div class="ch"><h2>Tipos de lançamento</h2><span class="hint" style="font-size:12px">jogador % | ranking da defesa</span></div>
+  <div class="st" id="shots"></div>
+  <p class="note">C&amp;S = catch and shoot · &lt;10 pés = perto do cesto · Pull-up = lançamento após drible. Largura = parte dos lançamentos do jogador nestes três tipos; cor = ranking do que a defesa adversária concede (#30 = concede mais). Por baixo: FG% dele e o que a defesa concede.</p>
+</section>
+<section class="card sim">
+  <div class="ch"><h2 id="simt">Jogadores semelhantes</h2></div>
+  <div id="sim"></div>
+  <p class="note">Ref. = linha de fecho da FanDuel nesse jogo; quando ainda não há linha gravada, usa a média da época do jogador (<small>méd.</small>). Só entram jogadores com 15+ min de média e 10+ min nesse jogo. Mostra os 8 jogadores da mesma posição mais parecidos em média do mercado, minutos e usage.</p>
+</section>
+</div>
 </div>
 
 <style>
@@ -319,11 +336,6 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .rkp.na{background:var(--bd);color:var(--mut)}
 @media(max-width:600px){.ptt td,.ptt th{padding:7px 4px;font-size:14px}}
 </style>
-<section class="card ptt">
-  <div class="ch"><h2>Tipos de jogada</h2></div>
-  <div id="ptt"></div>
-  <p class="note">Pontos por jogo do jogador em cada tipo de jogada (Synergy, NBA.com) e % do total. Ranking da defesa adversária: pontos por posse concedidos (#30 = concede mais) — verde favorável, laranja mais ou menos, vermelho nos 8 piores. Matchup de jogadas: média dos rankings pesada pelos pontos que ele faz em cada tipo (20+ favorável, 10 ou menos difícil).</p>
-</section>
 
 <style>
 .simwho{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}.simwho span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:3px 10px 3px 3px;font-size:13px;font-weight:600}.simwho .av{width:24px;height:24px;font-size:9px}
@@ -340,11 +352,6 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .more{margin-top:10px;border:1px solid var(--bd);background:var(--bg);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
 @media(max-width:600px){.sim .sum b{font-size:20px}.sim td,.sim th{padding:6px 4px;font-size:14px}.sim .tm{display:none}.sim .pl .av{display:none}.pct{min-width:44px}}
 </style>
-<section class="card sim">
-  <div class="ch"><h2 id="simt">Jogadores semelhantes</h2></div>
-  <div id="sim"></div>
-  <p class="note">Ref. = linha de fecho da FanDuel nesse jogo; quando ainda não há linha gravada, usa a média da época do jogador (<small>méd.</small>). Só entram jogadores com 15+ min de média e 10+ min nesse jogo. Mostra os 8 jogadores da mesma posição mais parecidos em média do mercado, minutos e usage.</p>
-</section>
 </main>
 </div>
 
@@ -768,12 +775,11 @@ function renderZones(){
   $('#zins').innerHTML=vs+`Zona preferida do ${esc(lastName(p.name))}${tf?` (L${tf})`:''}: <b>${esc(ZN[top][1])}</b> (${PZ[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 no FG% que deixam fazer aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
 function renderShots(){
-  const p=player(),o=opp(p),D=TEAMS[o].def;
-  $('#shots').innerHTML=SH.map(([,n],i)=>{
-    const ps=p.shot[i],r=D.shot[i].r,df=D.shot[i].f;
-    return `<div class="sr"><div class="h">${esc(n)}<span>FG ${ps.fg}%</span></div>
-    <div class="bar"><i style="width:${Math.min(100,ps.f)}%;background:var(--ora)"></i><em>${esc(lastName(p.name))} ${ps.f}%</em></div>
-    <div class="bar"><i style="width:${Math.min(100,df)}%;background:color-mix(in srgb,${TIERC[tier(r)]} 60%,transparent)"></i><em>${esc(o)} concede ${df}% · #${r}</em></div></div>`}).join('');
+  const p=player(),o=opp(p),D=TEAMS[o].def,tot=SH.reduce((s,_,i)=>s+(p.shot[i].f||0),0)||1;
+  const seg=SH.map(([,n],i)=>({n,i,w:100*(p.shot[i].f||0)/tot,r:D.shot[i].r})).filter(x=>x.w>=1);
+  $('#shots').innerHTML=`<div class="stkh">${seg.map(x=>`<div style="width:${x.w}%">${x.w>=12?esc(x.n):''}</div>`).join('')}</div>
+  <div class="stk">${seg.map(x=>`<div style="width:${x.w}%;background:${zRank(x.r)}" title="${esc(x.n)}: ${Math.round(x.w)}% destes lançamentos · ${esc(o)} #${x.r}">${x.w>=12?`<span class="pill">${Math.round(x.w)}% | #${x.r}</span>`:''}</div>`).join('')}</div>
+  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${d.f}% · <b style="color:${zRank(d.r)}">#${d.r}</b></div>`}).join('')}</div>`;
 }
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
 function renderOpp(){

@@ -747,7 +747,7 @@ function renderDetail(){
 }
 const C0=[251,233,204],C1=[226,110,24];
 const mix=t=>`rgb(${C0.map((c,i)=>Math.round(c+(C1[i]-c)*t)).join(',')})`;
-const ZC={g:'#10d35f',y:'#ffd400',o:'#ff7a00',r:'#ff3434'};
+const ZC={lg:'#a6d96a',g:'#10d35f',y:'#ffd400',o:'#ff7a00',r:'#ff3434'};
 const zRank=r=>r>=23?ZC.g:r>=13?ZC.y:r>=7?ZC.o:ZC.r;
 const zFreq=f=>f>=25?ZC.g:f>=12?ZC.y:f>=6?ZC.o:ZC.r;
 const pZ=(p,tf)=>tf&&p.zl&&p.zl[tf]?p.zl[tf]:p.zone;
@@ -781,7 +781,7 @@ function renderAZones(){
   $('#zdef').innerHTML='<span class="zsl">Defesa</span>'+[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-zd="${n}" aria-pressed="${S.zd===n}">${l}</button>`).join('');
   const fbn=[pfb&&'assistências do jogador',dfb&&'defesa'].filter(Boolean);
   $('#zleg').innerHTML=(S.zm==='p'?`<span><i style="background:${ZC.g}"></i>25%+ das assistências</span><span><i style="background:${ZC.y}"></i>12–24%</span><span><i style="background:${ZC.o}"></i>6–11%</span><span><i style="background:${ZC.r}"></i>até 5%</span>`
-    :S.zm==='v'?`<span><i style="background:${ZC.g}"></i>favorável</span><span><i style="background:${ZC.y}"></i>neutro</span><span><i style="background:${ZC.o}"></i>difícil</span><span><i style="background:${ZC.r}"></i>muito difícil</span>`
+    :S.zm==='v'?`<span><i style="background:${ZC.g}"></i>muito favorável</span><span><i style="background:${ZC.lg}"></i>favorável</span><span><i style="background:${ZC.y}"></i>neutro</span><span><i style="background:${ZC.o}"></i>difícil</span><span><i style="background:${ZC.r}"></i>muito difícil</span>`
     :`<span><i style="background:${ZC.g}"></i>#23–30 sofre muitos</span><span><i style="background:${ZC.y}"></i>#13–22</span><span><i style="background:${ZC.o}"></i>#7–12</span><span><i style="background:${ZC.r}"></i>#1–6 sofre poucos</span>`)
     +(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda</span>`:'');
   const s=PZ.reduce((a,b)=>a+b,0),wr=s?PZ.reduce((a,f,j)=>a+f*((Dz[j]||{}).r||15),0)/s:null,wt=mTier(wr);
@@ -812,7 +812,7 @@ function renderZones(){
   $('#zleg').innerHTML=(S.zm==='p'?`<span><i style="background:${ZC.g}"></i>25%+ dos lançamentos</span><span><i style="background:${ZC.y}"></i>12–24%</span><span><i style="background:${ZC.o}"></i>6–11%</span><span><i style="background:${ZC.r}"></i>até 5%</span>`
     :`<span><i style="background:${ZC.g}"></i>#23–30 favorável</span><span><i style="background:${ZC.y}"></i>#13–22</span><span><i style="background:${ZC.o}"></i>#7–12</span><span><i style="background:${ZC.r}"></i>#1–6 difícil</span>${S.zm==='v'?'<span><b>cor</b> = ranking pesado pela importância da zona para ele (% × distância à média): vermelho/laranja = zona onde lança muito e a defesa é forte; verde = lança muito e a defesa é fraca · <b>contorno preto</b> = 15%+ dos lançamentos</span>':''}`)
     +(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda até à próxima recolha</span>`:'');
-  if(S.zm==='v')$('#zleg').innerHTML=`<span><i style="background:${ZC.g}"></i>favorável</span><span><i style="background:${ZC.y}"></i>neutro</span><span><i style="background:${ZC.o}"></i>difícil</span><span><i style="background:${ZC.r}"></i>muito difícil</span><span>cor = ranking pesado pela importância da zona para ele (% dos lançamentos × distância ao #15.5) · <b>contorno preto</b> = 15%+ dos lançamentos</span>`+(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda até à próxima recolha</span>`:'');
+  if(S.zm==='v')$('#zleg').innerHTML=`<span><i style="background:${ZC.g}"></i>muito favorável</span><span><i style="background:${ZC.lg}"></i>favorável</span><span><i style="background:${ZC.y}"></i>neutro</span><span><i style="background:${ZC.o}"></i>difícil</span><span><i style="background:${ZC.r}"></i>muito difícil</span><span>cor = ranking pesado pela importância da zona para ele (% dos lançamentos × distância ao #15.5) · <b>contorno preto</b> = 15%+ dos lançamentos</span>`+(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda até à próxima recolha</span>`:'');
   const top=PZ.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],r=dZ(D,dtf,top,S.zmet,o).fr;
   const wr=zoneMatch(p,ptf,S.zmet,dtf),wt=mTier(wr);
   // eficácia esperada: FG% do jogador em cada zona ajustado pelo FG% que esta defesa concede face à média da liga
@@ -824,8 +824,8 @@ function renderZones(){
   $('#zins').innerHTML=vs+`Zona preferida do ${esc(lastName(p.name))}${ptf?` (L${ptf})`:''}: <b>${esc(ZN[top][1])}</b> (${PZ[top].f}% dos lançamentos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 ${S.zmet==='mk'?'nos cestos que sofrem':'no FG% que deixam fazer'} aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
 // cor do matchup (como o PropsMadness): pesa o ranking da defesa pela importância da zona para o jogador
-// impacto = % dos lançamentos × (ranking − 15.5); vermelho ≤ −400, laranja ≤ −200, verde ≥ +300 (ou ≥ +120 com ranking #23+), resto neutro
-const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.r:s<=-200?ZC.o:(s>=300||(s>=120&&r>=23))?ZC.g:ZC.y};
+// impacto = % dos lançamentos × (ranking − 15.5); vermelho ≤ −400, laranja ≤ −200, verde-claro ≥ +300 (ou ≥ +120 com ranking #23+), verde forte ≥ +600, resto neutro
+const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.r:s<=-200?ZC.o:s>=600?ZC.g:(s>=300||(s>=120&&r>=23))?ZC.lg:ZC.y};
 function renderShots(){
   const p=player(),o=opp(p),D=TEAMS[o].def,tot=SH.reduce((s,_,i)=>s+(p.shot[i].f||0),0)||1;
   const met=S.zmet==='mk'?'m':'fg',sr=i=>shRank(o,i,S.zd,met)??shRank(o,i,0,met)??D.shot[i].r,sx=i=>(((D.shx||{})[String(S.zd)]||(D.shx||{})['0']||[])[i])||{};

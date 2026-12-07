@@ -112,6 +112,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .tag{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
 .tag b{margin-left:4px}
 .zt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.zt h2{font-size:17px}.seg.zp button{min-height:26px;padding:0 9px;font-size:12px}.mtag.m10{font-weight:600;opacity:.85;border-style:dashed}
+.ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px}.ctx:empty{display:none}
+.ctx .cc{background:var(--bg);border-radius:8px;padding:6px 9px;font:500 11.5px/1.45 Inter,sans-serif;color:var(--mut);min-width:0}
+.ctx .cc h4{margin:0 0 2px;font:700 10px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.ctx .cc b{color:var(--ink);font-weight:700}.ctx .cc .r{display:block}.ctx .cc .hl,.ctx .cc .hl b{color:var(--ora)}
+.ctx .up{color:var(--hit);font-style:normal}.ctx .dn{color:var(--miss);font-style:normal}.ctx .good{color:var(--hit)}.ctx .bad{color:var(--miss)}
 .mtag{font-weight:700;border:1px solid currentColor}.mtag.good{color:var(--hit)}.mtag.mid{color:#f0a03c}.mtag.bad{color:var(--miss)}.msub{color:var(--mut)}
 .good{color:var(--hit)}.bad{color:var(--miss)}.mid{color:#d9861a}
 .mk{display:flex;gap:6px;margin-bottom:14px;padding-bottom:2px}
@@ -222,6 +227,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg><div class="tip" id="tip" hidden></div></div>
   <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span><i style="background:none;border-top:2.5px solid var(--ora);height:0;width:12px;border-radius:0;vertical-align:3px"></i>Fecho FanDuel</span><span id="ovleg"></span></div>
   <div class="oppleg" id="oppleg" hidden></div>
+  <div class="ctx" id="ctx"></div>
   <div class="det" id="detail"></div>
 </div>
 <aside class="filt" aria-label="Filtros">
@@ -799,7 +805,45 @@ function renderPlayTypes(){
   const box=pm?`<span class="mscore"><span>Matchup de jogadas</span><b class="num ${pm.t}">${pm.wr.toFixed(1)}</b><em class="${pm.t}">${mLab[pm.t]}</em></span>`:'';
   $('#ptt').innerHTML=box+(items.length?`<table><thead><tr><th>Tipo de jogada</th><th class="n">Pontos do jogador</th><th class="n">Defesa ${esc(o)}</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.n)}<div class="bar"><i style="width:${x.v/mx*100}%;background:var(--ora)"></i></div></td><td class="n num">${x.v.toFixed(1)}<small>(${Math.round(x.v/tot*100)}%)</small></td><td class="n">${x.r?`<span class="rkp" style="background:${TIERC[tier(x.r)]}">#${x.r}</span>`:'<span class="rkp na">N/A</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Sem dados de tipos de jogada para este jogador.</p>');
 }
-function renderSimilar(){
+function renderCtx(){
+  const el=$('#ctx');if(!el)return;const p=player();if(!p){el.innerHTML='';return}
+  const o=opp(p),m=mkd(),f=m[2],T=TEAMS[p.team],g=game(),cur=LOG[p.team].filter(G=>G.rows[p.id]);
+  if(!cur.length){el.innerHTML='';return}
+  const av=(gs,fn)=>{const v=gs.map(G=>fn(G.rows[p.id])).filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const ar=(a,b,th)=>a==null||b==null?'':a-b>th?' <i class="up">▲</i>':b-a>th?' <i class="dn">▼</i>':'';
+  const f1=v=>v==null?'—':v.toFixed(1),l5=cur.slice(-5),C=[];
+  const card=(t,rows)=>C.push(`<div class="cc"><h4>${t}</h4>${rows.map(r=>`<span class="r">${r}</span>`).join('')}</div>`);
+  // 1. minutos
+  const m5=av(l5,r=>r.min),ms=av(cur,r=>r.min);card('Minutos',[`<b>${f1(m5)}</b> L5${ar(m5,ms,2)} · época ${f1(ms)}`]);
+  // 2. volume do mercado
+  const VOL={pts:[['FGA',r=>r.fga,1.5],['Usage',r=>r.usg,2,'%']],pr:[['FGA',r=>r.fga,1.5]],pa:[['FGA',r=>r.fga,1.5],['Ast. pot.',r=>r.pa,1.5]],pra:[['FGA',r=>r.fga,1.5]],tpm:[['3PA',r=>r.tpa,1]],ast:[['Ast. pot.',r=>r.pa,1.5]],ra:[['Ast. pot.',r=>r.pa,1.5]]}[S.mk]||[];
+  const vr=VOL.map(([n,fn,th,u=''])=>{const a=av(l5,fn),b=av(cur,fn);return a==null?null:`${n} <b>${f1(a)}${u}</b> L5${ar(a,b,th)} · época ${f1(b)}${u}`}).filter(Boolean);
+  if(vr.length)card('Volume',vr);
+  // 3. colegas fora hoje
+  const inj=Object.values(INJ),onTeam=(i,t)=>i.team&&TEAMS[t]&&i.team.endsWith(TEAMS[t].name);
+  const mo=inj.filter(i=>onTeam(i,p.team)&&/out|doubt/i.test(i.status)&&nkey(i.name)!==nkey(p.name)).map(i=>{
+    const x=T.p.find(y=>nkey(y.name)===nkey(i.name)),nm=lastName(i.name),tag=/doubt/i.test(i.status)?' <span class="hl">(DUV)</span>':'';
+    if(!x)return {s:-1,t:`Sem <b>${esc(nm)}</b>${tag}: sem jogos esta época`};
+    const wo=cur.filter(G=>G.out.has(x.id)),wi=cur.filter(G=>!G.out.has(x.id));
+    return wo.length?{s:wo.length,t:`Sem <b>${esc(nm)}</b>${tag} (${wo.length} j): <b>${f1(av(wo,f))}</b> · com: ${f1(av(wi,f))}`}:{s:0,t:`Sem <b>${esc(nm)}</b>${tag}: nunca faltou`}}).sort((a,b)=>b.s-a.s);
+  if(mo.length)card(`Colegas fora · ${m[1].toLowerCase()}`,mo.slice(0,4).map(x=>x.t));
+  // 4. adversário hoje
+  const oo=inj.filter(i=>onTeam(i,o)&&/out|doubt/i.test(i.status)).map(i=>{const x=TEAMS[o].p.find(y=>nkey(y.name)===nkey(i.name)),ps=x?x.pos:'';const same=ps&&ps===p.pos;return {same,t:`${same?'<span class="hl">':''}<b>${esc(lastName(i.name))}</b>${ps?` (${ps})`:''}${same?'</span>':''}${/doubt/i.test(i.status)?' DUV':''}`}}).sort((a,b)=>b.same-a.same);
+  if(oo.length)card(`${esc(TEAMS[o].name)} sem`,[oo.slice(0,5).map(x=>x.t).join(', ')]);
+  // 5. jogo
+  if(g){const home=g.h===p.team,gl=g.gl||{},us=new Date(new Date(g.utc).getTime()-6*36e5),y=new Date(us);y.setUTCDate(y.getUTCDate()-1);const yd=y.toISOString().slice(0,10);
+    const b2b=t=>(LOG[t]||[]).some(G=>ymd(G.date)===yd);
+    const sp=gl.spread!=null?(home?gl.spread:-gl.spread):null;
+    const r1=[`${home?'Casa':'Fora'}${sp!=null?` · ${esc(p.team)} <b>${sp>0?'+':''}${sp}</b>`:''}${gl.total!=null?` · total <b>${gl.total}</b>`:''}`];
+    const bb=[b2b(p.team)&&`${esc(p.team)} em B2B`,b2b(o)&&`${esc(o)} em B2B`].filter(Boolean);
+    if(bb.length)r1.push(`<span class="hl">${bb.join(' · ')}</span>`);
+    card('Jogo',r1)}
+  // 6. parecidos contra este adversário
+  const ss=S.simSum;if(ss&&ss.n){const c=ss.ad>0.05?'good':ss.ad<-0.05?'bad':'';card(`Parecidos vs ${esc(o)}`,[`${ss.n} jogos · <b class="${c}">${ss.ad>=0?'+':''}${ss.ad.toFixed(1)}</b> vs ${ss.nl===ss.n?'linha de fecho':ss.nl?'linha/média':'média'}`,`${ss.nl} com linha · ${ss.n-ss.nl} com média · over ${ss.hits}/${ss.n}`])}
+  el.innerHTML=C.join('');
+}
+function renderSimilar(){S.simSum=null;try{_renderSimilar()}finally{renderCtx()}}
+function _renderSimilar(){
   for(const b of document.querySelectorAll('#simmode button'))b.setAttribute('aria-pressed',b.dataset.sm===S.sm);
   const p=player(),o=opp(p),m=mkd();
   $('#simt').textContent=`Jogadores semelhantes · ${m[1]} vs ${TEAMS[o].name}`;
@@ -819,7 +863,7 @@ function renderSimilar(){
   const rows=list.map(r=>{const res=m[2](st(r)),h=((HI[nkey(r[3])]||{})[S.mk]||{})[r[0]],a=AVG[r[2]];const ref=h?h[1]:a?Math.round(m[2](a)*10)/10:null;return {r,res,ref,line:!!h}}).filter(x=>x.ref);
   if(!rows.length){$('#sim').innerHTML='<p class="hint">Ainda não há jogos de jogadores semelhantes contra esta equipa.</p>';return}
   const d=rows.map(x=>x.res-x.ref),pc=rows.map(x=>(x.res-x.ref)/Math.max(x.ref,0.5)*100),hits=rows.filter(x=>x.res>x.ref).length;
-  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,ad=mean(d),ap=mean(pc),hr=Math.round(hits/rows.length*100);
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,ad=mean(d),ap=mean(pc),hr=Math.round(hits/rows.length*100);S.simSum={n:rows.length,nl:rows.filter(x=>x.line).length,ad,hits};
   const cls=v=>v>0?'good':v<0?'bad':'';
   const show=S.simAll?rows:rows.slice(0,10);
   const MES2=s=>{const [y,mo,da]=s.split('-');return `${+da} ${MES[+mo-1]}`};
@@ -945,7 +989,8 @@ function fromReal(st,ln,hi){
     TT[t]={name:T.name||t,p,def:(st.defense||{})[t]||dflt};
     LL[t]=T.games.map((g,n)=>({n,tp:g.tp??null,date:new Date(g.date+'T12:00:00'),opp:g.opp,home:!!g.home,margin:g.margin||1,out:new Set((g.out||[]).map(String)),rows:g.rows||{},ln:{}}));
   }
-  for(const g of st.games)if(TT[g.a]&&TT[g.h])GG.push({a:g.a,h:g.h,t:hm(g.utc),d:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(g.utc).getDay()]});
+  const GLN={};for(const x of Object.values((ln&&ln.props)||{}))if(x.key==='_game')(GLN[`${x.away}|${x.home}`]||(GLN[`${x.away}|${x.home}`]={}))[x.mk]=x.cur;
+  for(const g of st.games)if(TT[g.a]&&TT[g.h])GG.push({a:g.a,h:g.h,utc:g.utc,gl:GLN[`${FULL[g.a]}|${FULL[g.h]}`]||{},t:hm(g.utc),d:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(g.utc).getDay()]});
   if(!GG.length)return false;
   const props=Object.values((ln&&ln.props)||{}).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
   for(const t in TT)for(const p of TT[t].p){

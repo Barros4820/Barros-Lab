@@ -414,7 +414,8 @@ def main():
                 tshot.setdefault(a, [0] * len(SHOTS))[i] = 100 * (r["FGA_FREQUENCY"] or 0)
                 gp = max(1, len(team_games.get(a, {})))
                 shx.setdefault("0", {}).setdefault(a, [None] * len(SHOTS))[i] = {
-                    "m": round((r["FGM"] or 0) / gp, 2), "fg": round(100 * (r["FG_PCT"] or 0), 1), "f": round(100 * (r["FGA_FREQUENCY"] or 0), 1)}
+                    "m": round((r["FGM"] or 0) / gp, 2), "fg": round(100 * (r["FG_PCT"] or 0), 1), "f": round(100 * (r["FGA_FREQUENCY"] or 0), 1),
+                    "p": round((2 * (r["FGM"] or 0) + (r.get("FG3M") or 0)) / gp, 3)}
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: tipo de lançamento '{gr}' indisponível: {e}", file=sys.stderr)
     print("Tipos de jogada (Synergy)…")
@@ -518,7 +519,8 @@ def main():
                             gp = max(1, min(n, len(team_games.get(a, {}))))
                             shx.setdefault(str(n), {}).setdefault(a, [None] * len(SHOTS))[i] = {
                                 "m": round((r["FGM"] or 0) / gp, 2), "fg": round(100 * (r["FG_PCT"] or 0), 1),
-                                "f": round(100 * (r["FGA_FREQUENCY"] or 0), 1)}
+                                "f": round(100 * (r["FGA_FREQUENCY"] or 0), 1),
+                                "p": round((2 * (r["FGM"] or 0) + (r.get("FG3M") or 0)) / gp, 3)}
                 except (Exception, SystemExit) as e:  # noqa: BLE001
                     print(f"  Aviso: '{gr}' (L{n}) indisponível: {e}", file=sys.stderr)
         for f, v in vals.items():

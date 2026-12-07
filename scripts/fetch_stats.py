@@ -167,8 +167,8 @@ def norm(name):
 
 def rank_asc(values):
     """#1 = valor mais baixo (concede menos), #30 = valor mais alto (concede mais)."""
-    order = sorted(values, key=lambda k: values[k])
-    return {k: i + 1 for i, k in enumerate(order)}
+    vals = {k: round(v, 6) for k, v in values.items() if v is not None}
+    return {k: 1 + sum(1 for x in vals.values() if x < v) for k, v in vals.items()}  # empates partilham o ranking
 
 
 HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",

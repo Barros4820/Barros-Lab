@@ -337,6 +337,20 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </div>
 
 <style>
+/* ---- filtros compactos ---- */
+.filt{padding:10px 12px}
+.fh b{font-size:16px}.fh button{min-height:30px;font-size:13px;padding:0 8px}
+.frow{margin:8px 0 6px;font-size:13px}.fgs button,.stp{min-height:28px;min-width:26px;font-size:13px;padding:0 6px}
+.fsrch{min-height:34px;font-size:14px;margin:2px 0 8px}
+.ftabs{gap:12px;margin-bottom:8px}.ftabs button{font-size:13px;padding:4px 0 6px}
+.fchips{gap:5px}
+.fc{font-size:12.5px;padding:4px 8px;min-height:28px;border-radius:7px}
+.fc b{margin-left:3px}
+.fgh{font-size:10.5px;margin:6px 0 0}
+.fsl{margin-top:10px}.fsl .hd{font-size:13px}.fsl .ends{font-size:12px}
+.fmh{margin:12px 0 4px}.fmh b{font-size:14px}
+.tmc{flex-basis:76px;padding:8px 4px 6px;font-size:12px}.tmc .av{width:38px;height:38px}
+#fnote{font-size:12px}
 /* ---- Redesenho: painéis escuros, tipografia compacta, números condensados ---- */
 .top{padding-top:16px;align-items:center;max-width:1480px}
 .app{max-width:1480px}
@@ -512,7 +526,9 @@ const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 const RKC={};
 const OPN={defrtg:'DefRtg',pace:'Pace',ast:'Assist. concedidas',fg3a:'3PA concedidos',fta:'LL tentados concedidos',paint:'Pts no garrafão'};
 const STN={min:'Minutos',fga:'FGA',tpa:'3PA',tpm:'3P',usg:'Usage %',pf:'Faltas',pts:'Pontos',reb:'Ressaltos',ast:'Assistências',pa:'Assist. potenciais'};
-const OPX={sh:['C&S','< 10 pés','Pull-up'],z:['RA','Garrafão (não RA)','Meia-distância','Canto esq. 3','Canto dir. 3','Triplo acima do arco']};
+const OPX={sh:['C&S','<10 pés','Pull-up'],z:['RA','Garrafão','Meia-dist.','Canto E 3','Canto D 3','Acima arco 3']};
+const OPS={defrtg:'DefRtg',pace:'Pace',ast:'Ast. conced.',fg3a:'3PA conced.',fta:'LL conced.',paint:'Pts garrafão'};
+const PTS={Spotup:'Spot Up',Transition:'Transição',Cut:'Cut',PRBallHandler:'PnR BH',PRRollman:'PnR RM',Isolation:'Iso',Postup:'Post Up',Handoff:'Handoff',OffScreen:'Off Scr',OffRebound:'Putback',FT:'LL'};
 const OPGRP=()=>({def:['op:mk',...Object.keys(OPN).map(k=>'op:'+k),'op:sh0','op:sh1','op:sh2'],pt:PTN.map(([k])=>'op:pt'+k),z:[0,1,2,3,4,5].map(i=>'op:z'+i)});
 function oppRank(t,p,k){
   if(!DEF)return null;
@@ -522,7 +538,7 @@ function oppRank(t,p,k){
   if(k==='mk'){const c=S.mk+'|'+p.pos;if(!RKC[c]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[c]={};o.forEach((a,i)=>RKC[c][a]=i+1)}if(!Object.keys(RKC[c]).length&&S.mk==='pts')return DEF[t]?.pos?.[p.pos]??null;return RKC[c][t]??null}
   return ((DEF[t]||{}).opp||{})['0']?.[k]??null;
 }
-const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op'){if(x.startsWith('sh'))return OPX.sh[+x.slice(2)];if(x.startsWith('pt'))return (PTN.find(y=>y[0]===x.slice(2))||[,x])[1];if(/^z\d$/.test(x))return OPX.z[+x.slice(1)];return x==='mk'?`${mkd()[1]} concedidos a ${p.pos}`:OPN[x]}if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
+const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op'){if(x.startsWith('sh'))return OPX.sh[+x.slice(2)];if(x.startsWith('pt'))return PTS[x.slice(2)]||x;if(/^z\d$/.test(x))return OPX.z[+x.slice(1)];return x==='mk'?`Posição (${p.pos})`:OPS[x]}if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
 function fBounds(k,p){if(k.startsWith('op:'))return [1,30];if(k.startsWith('gm:')){const v=baseGames(p).map(G=>gameVal(G,p,k.slice(3))).filter(x=>x!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:null}const x=k.slice(3),v=LOG[p.team].map(G=>G.rows[p.id]&&G.rows[p.id][x]).filter(v=>v!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:[0,1]}
 function gameVal(G,p,k){
   if(k==='margin')return G.margin;

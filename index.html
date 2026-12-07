@@ -6,14 +6,14 @@
 <title>Barros Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter:wght@500;600;700;800&family=Poppins:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ferramenta de pesquisa, direta, densa como um ecrã de scouting.
    IDEA: a folha de scouting antes do jogo — linha, historial, matchup.
    PICTURE: o gráfico jogo a jogo contra a linha e o meio-campo pintado por zonas.
    COLOUR and TYPE: fundo neutro, laranja de bola como acento, madeira de pavilhão no campo; Barlow no texto, Inter nos números.
    LAYOUT: jogos e jogadores à esquerda, análise à direita; no telemóvel empilha. */
-:root{color-scheme:light dark;--pg:light-dark(#f1f3f6,#000000);--pn:light-dark(#ffffff,#0b0b0d);--bg:light-dark(#f1f3f6,#18191c);--ink:light-dark(#10131a,#ececee);--mut:light-dark(#667080,#8b8d94);--bd:light-dark(#e3e6eb,#1e1f23);--ora:#f5a623;--hit:light-dark(#16a34a,#22c55e);--miss:light-dark(#dc2626,#f05252);--push:#8a929c;--sel:light-dark(#10131a,#ffffff);--blue:#4f7cff}
+:root{color-scheme:light dark;--pg:light-dark(#f1f3f6,#000000);--pn:light-dark(#ffffff,#0b0b0d);--bg:light-dark(#f1f3f6,#18191c);--ink:light-dark(#10131a,#ececee);--mut:light-dark(#667080,#8b8d94);--bd:light-dark(#e3e6eb,#1e1f23);--ora:#f5a623;--hit:light-dark(#0fa845,#10d35f);--miss:light-dark(#e11d1d,#ff3434);--push:#8a929c;--sel:light-dark(#10131a,#ffffff);--blue:#4f7cff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -134,14 +134,14 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .mate.without{border:1px solid var(--miss);color:var(--miss);background:color-mix(in srgb,var(--miss) 10%,transparent)}
 .fig{position:relative;min-height:350px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 #chart .gr{stroke:var(--bd);stroke-width:1}
-#chart .ax{fill:var(--mut);font:500 12px Barlow,sans-serif}
+#chart .ax{fill:var(--mut);font:500 12px Inter,sans-serif}
 #chart .b{cursor:pointer}#chart .hit{fill:var(--hit)}#chart .miss{fill:var(--miss)}#chart .push{fill:var(--push)}
 #chart .sel{stroke:var(--sel);stroke-width:2.5}
-#chart .bv{font:600 12px Poppins,Inter,sans-serif;fill:var(--ink)}#chart .bv.in{fill:#fff}
+#chart .bv{font:700 12px Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;fill:var(--ink)}#chart .bv.in{fill:#fff}
 #chart .ln{stroke:var(--ora);stroke-width:2;stroke-dasharray:6 5}
 #chart .lnp{fill:var(--ora)}#chart .lnt{fill:#fff;font:700 12px Inter,sans-serif}
 #chart .ovl{fill:none;stroke:#4a7dff;stroke-width:2.2}#chart .ovd{fill:#4a7dff}
-#chart .ovax{fill:#4a7dff;font:500 12px Barlow,sans-serif}
+#chart .ovax{fill:#4a7dff;font:500 12px Inter,sans-serif}
 #chart .hz{fill:transparent;cursor:pointer}
 #chart .up{fill:color-mix(in srgb,var(--mut) 10%,transparent);stroke:var(--mut);stroke-dasharray:4 3}
 .oppleg{margin-top:8px;font-size:15px;background:var(--bg);border-radius:10px;padding:8px 12px}.oppleg:empty{display:none}
@@ -220,7 +220,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   </div>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg><div class="tip" id="tip" hidden></div></div>
   <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span><i style="background:none;border-top:2.5px solid var(--ora);height:0;width:12px;border-radius:0;vertical-align:3px"></i>Fecho FanDuel</span><span id="ovleg"></span></div>
-  <div class="oppleg" id="oppleg"></div>
+  <div class="oppleg" id="oppleg" hidden></div>
   <div class="det" id="detail"></div>
 </div>
 <aside class="filt" aria-label="Filtros">
@@ -418,7 +418,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 /* gráfico */
 #chart .gr{stroke:var(--bd);stroke-dasharray:2 4}
 #chart .ax{font-size:11px}
-#chart .vp{rx:4;stroke-width:1;stroke:rgba(0,0,0,.28)}#chart .vp.hit{fill:color-mix(in srgb,var(--hit) 88%,#000)}#chart .vp.miss{fill:color-mix(in srgb,var(--miss) 88%,#000)}#chart .vp.push{fill:#6b7280}
+#chart .vp{rx:4;stroke-width:1;stroke:rgba(0,0,0,.28)}#chart .vp.hit{fill:color-mix(in srgb,var(--hit) 80%,#000)}#chart .vp.miss{fill:color-mix(in srgb,var(--miss) 80%,#000)}#chart .vp.push{fill:#6b7280}
 #chart .bv.in{fill:#fff}
 #chart .ln{stroke:var(--ora);stroke-width:1.6;stroke-dasharray:5 4}
 #chart .lnp{fill:var(--ora)}#chart .lnt{fill:#111}

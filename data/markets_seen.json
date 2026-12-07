@@ -1,9 +1,9 @@
 {
- "at": "2026-12-07T19:01+00:00",
+ "at": "2026-12-07T20:01+00:00",
  "types": {
   "player_assists | -": 114,
   "player_blocks | -": 28,
-  "player_double_double | -": 70,
+  "player_double_double | -": 69,
   "player_made_threes | -": 119,
   "player_points | -": 159,
   "player_points_+_assists | -": 125,

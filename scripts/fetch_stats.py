@@ -203,12 +203,17 @@ def main():
     for r in pz:
         tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
         pzone[r["PLAYER_ID"]] = [{"f": round(100 * r["z"][z]["fga"] / tot), "fg": round(100 * (r["z"][z]["pct"] or 0))} for z in ZONES]
-    tfreq = {}
+    tfreq, tfg = {}, {}
     for r in tz:
         a = abbr_by_id.get(r["TEAM_ID"])
         tot = sum(r["z"][z]["fga"] for z in ZONES) or 1
         tfreq[a] = [100 * r["z"][z]["fga"] / tot for z in ZONES]
+        tfg[a] = [100 * (r["z"][z]["fgm"] / r["z"][z]["fga"] if r["z"][z]["fga"] else 0) for z in ZONES]
     zone_rank = {a: [0] * 6 for a in tfreq}
+    fg_rank = {a: [0] * 6 for a in tfg}
+    for i in range(6):
+        for a, rk in rank_asc({a: v[i] for a, v in tfg.items()}).items():
+            fg_rank[a][i] = rk
     for i in range(6):
         for a, rk in rank_asc({a: v[i] for a, v in tfreq.items()}).items():
             zone_rank[a][i] = rk
@@ -396,7 +401,8 @@ def main():
         }
 
     defense = {a: {"pos": pos_rank.get(a, {"G": 15, "F": 15, "C": 15}),
-                   "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i])} for i in range(6)],
+                   "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i]),
+                             "fg": round(tfg.get(a, [0] * 6)[i], 1), "fr": fg_rank.get(a, [15] * 6)[i]} for i in range(6)],
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
                    "pt": tppp.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {})}
                for a in set(tfreq) | set(tshot) | set(tppp)}

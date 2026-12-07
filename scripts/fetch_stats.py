@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 import requests
 from nba_api.stats.endpoints import (leaguegamelog, leaguedashplayershotlocations,
     leaguedashteamshotlocations, leaguedashplayerptshot, leaguedashoppptshot, playerindex, scheduleleaguev2,
-    synergyplaytypes, leaguedashteamstats, leaguedashptstats)
+    synergyplaytypes, leaguedashteamstats, leaguedashptstats, playergamelogs)
 from nba_api.stats.library.http import NBAStatsHTTP
 from nba_api.stats.static import teams as static_teams
 
@@ -22,6 +22,17 @@ SHOTS = ["Catch and Shoot", "Less Than 10 ft", "Pullups"]
 PLAYTYPES = ["Spotup", "Transition", "Cut", "PRBallHandler", "PRRollman", "Isolation", "Postup", "Handoff", "OffScreen", "OffRebound"]
 TIMEOUT = 90
 
+
+
+def q1_logs(season):
+    """Estatísticas do 1.º período de todos os jogos: (jogador, jogo) -> [pts, reb, ast, 3pm, min, fga]."""
+    out = {}
+    try:
+        for r in rows(call(playergamelogs.PlayerGameLogs, season_nullable=season, period_nullable="1")):
+            out[(r["PLAYER_ID"], r["GAME_ID"])] = [r["PTS"], r["REB"], r["AST"], r["FG3M"], round(float(r["MIN"] or 0), 1), r["FGA"]]
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        print(f"  Aviso: 1.º período ({season}) indisponível: {e}", file=sys.stderr)
+    return out
 
 def season_str(d):
     y = d.year if d.month >= 10 else d.year - 1
@@ -129,6 +140,7 @@ def main():
     print("Game logs de jogadores e equipas…")
     plog = rows(call(leaguegamelog.LeagueGameLog, season=season, player_or_team_abbreviation="P"))
     tlog = rows(call(leaguegamelog.LeagueGameLog, season=season, player_or_team_abbreviation="T"))
+    q1 = q1_logs(season)
 
     print("Posições…")
     pos = {}
@@ -170,6 +182,8 @@ def main():
         players[pid]["rows"][gid] = {"min": round(mins), "pts": r["PTS"], "reb": r["REB"], "ast": r["AST"],
             "tpm": r["FG3M"], "tpa": r["FG3A"], "fgm": r["FGM"], "fga": r["FGA"], "ftm": r["FTM"], "fta": r["FTA"],
             "pf": r["PF"], "usg": round(usg, 1)}
+        if (pid, gid) in q1:
+            players[pid]["rows"][gid]["q1"] = q1[(pid, gid)]
         vs_rows.setdefault(tg["opp"], []).append([tg["date"], a, pid, r["PLAYER_NAME"], pos.get(pid, "F"), round(mins),
                                                   r["PTS"], r["REB"], r["AST"], r["FG3M"]])
         key = (tg["opp"], gid, pos.get(pid, "F"))
@@ -403,6 +417,7 @@ def main():
         for r in rows(call(leaguegamelog.LeagueGameLog, season=prev_season, player_or_team_abbreviation="T")):
             ptl[(r["TEAM_ABBREVIATION"], r["GAME_ID"])] = r
         prev_plog = rows(call(leaguegamelog.LeagueGameLog, season=prev_season, player_or_team_abbreviation="P"))
+        pq1 = q1_logs(prev_season)
         for r in prev_plog:
             mins = float(r["MIN"] or 0)
             tg = ptl.get((r["TEAM_ABBREVIATION"], r["GAME_ID"]))
@@ -413,7 +428,7 @@ def main():
             m = r["MATCHUP"]
             prev_rows.setdefault(r["PLAYER_ID"], []).append([r["GAME_DATE"][:10], m.split(" ")[-1], 1 if " vs. " in m else 0,
                 int(tg["PLUS_MINUS"] or 0), round(mins), r["PTS"], r["REB"], r["AST"], r["FG3M"], r["FG3A"], r["FGM"], r["FGA"],
-                r["FTM"], r["FTA"], r["PF"], round(usg, 1), r["TEAM_ABBREVIATION"]])
+                r["FTM"], r["FTA"], r["PF"], round(usg, 1), r["TEAM_ABBREVIATION"], pq1.get((r["PLAYER_ID"], r["GAME_ID"]))])
         for v in prev_rows.values():
             v.sort(key=lambda x: x[0])
     except (Exception, SystemExit) as e:  # noqa: BLE001

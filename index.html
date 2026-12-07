@@ -453,8 +453,9 @@ const TEAMS={
  DEN:{name:'Nuggets',p:[['Nikola Jokić','C',35,28,12.5,10.5,1.8],['Jamal Murray','G',34,23,4,6,2.8],['Aaron Gordon','F',30,15,5.5,3,1.4],['Christian Braun','G',30,13,5,2.5,1],['Cameron Johnson','F',28,13,4,2,2.2],['Jonas Valančiūnas','C',16,8,6.5,1.5,0]]}
 };
 const GAMES=[{a:'SAS',h:'DAL',t:'02:30'},{a:'LAL',h:'DEN',t:'03:00'}];
-const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast]];
-const OV=[['none','Nenhuma'],['opp','Adv. concede (posição)'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais']];
+const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast],['q1pts','1Q Pts',r=>r.q1pts],['q1reb','1Q Reb',r=>r.q1reb],['q1ast','1Q Ast',r=>r.q1ast],['q1tpm','1Q 3PM',r=>r.q1tpm]];
+const Q1=r=>{if(r&&r.q1){const q=r.q1;r.q1pts=q[0];r.q1reb=q[1];r.q1ast=q[2];r.q1tpm=q[3];r.q1min=q[4];r.q1fga=q[5]}return r};
+const OV=[['none','Nenhuma'],['opp','Adv. concede (posição)'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais'],['q1min','1Q minutos'],['q1fga','1Q FGA']];
 const ZN=[['ra','Restricted area'],['pnt','Garrafão (fora da RA)'],['mid','Meia-distância'],['lc','Canto esquerdo'],['rc','Canto direito'],['atb','Triplo acima do arco']];
 const ZPOS={ra:[250,56],pnt:[250,145],mid:[250,250],lc:[15,66],rc:[485,66],atb:[250,385]};
 const ZBASE={G:[22,10,12,6,6,44],F:[30,12,12,8,8,30],C:[52,20,10,3,3,12]};
@@ -532,7 +533,7 @@ const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[
 const opp=p=>{const g=game();return p.team===g.a?g.h:g.a};
 const mkd=()=>MK.find(m=>m[0]===S.mk);
 const fdLine=p=>p.lines[S.mk];
-const avgAll=(p,f)=>{const r=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean);return r.reduce((s,x)=>s+f(x),0)/r.length};
+const avgAll=(p,f)=>{const r=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean).map(f).filter(v=>v!=null&&!isNaN(v));return r.length?r.reduce((s,x)=>s+x,0)/r.length:0};
 const line=()=>{const p=player(),k=p.id+'|'+S.mk;if(k in S.ln)return S.ln[k];const l=fdLine(p);return l?l.cur:Math.max(0.5,Math.floor(avgAll(p,mkd()[2]))+0.5)};
 const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 const RKC={};
@@ -569,6 +570,7 @@ function fActive(){return Object.keys(S.f.r).length+S.f.sp.size}
 function baseGames(p){const cur=LOG[p.team].filter(G=>G.rows[p.id]),pv=p.prevG||[];return S.season==='prev'?pv:S.season==='all'?[...pv,...cur]:cur}
 function gamesFor(p){
   let gl=baseGames(p);
+  if(S.mk.startsWith('q1'))gl=gl.filter(G=>G.rows[p.id]&&G.rows[p.id][S.mk]!=null);
   if(Object.keys(S.mates).length)gl=gl.filter(G=>!G.prev);
   const f=S.f,o=opp(p);
   gl=gl.filter(G=>{const r=G.rows[p.id];
@@ -627,7 +629,7 @@ function renderHead(){
   if(l){const d=l.cur-l.open;fd=`<span>FanDuel · abriu <b class="num">${fmt(l.open)}</b> → agora <b class="num">${fmt(l.cur)}</b> ${d>0?`<span class="up">▲ ${fmt(d)}</span>`:d<0?`<span class="dn">▼ ${fmt(-d)}</span>`:'<span>sem mexer</span>'}</span>`}
   const edited=(p.id+'|'+S.mk) in S.ln;
   const topZ=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1];
-  const seasonRows=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean),avgK=(rs,f)=>rs.length?rs.reduce((s,r)=>s+f(r),0)/rs.length:0,fr=gl.map(G=>G.rows[p.id]);
+  const seasonRows=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean),avgK=(rs,f)=>{const v=rs.map(f).filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:0},fr=gl.map(G=>G.rows[p.id]);
   const cols=[['pts','PTS',r=>r.pts],['ast','AST',r=>r.ast],['reb','REB',r=>r.reb],['tpm','3PM',r=>r.tpm],['min','MIN',r=>r.min],['usg','USG',r=>r.usg]];
   if(!cols.some(c=>c[0]===S.mk))cols.unshift([S.mk,m[1].replace('Pts+Reb+Ast','PRA').toUpperCase().slice(0,7),m[2]]);
   if(['ast','pa','ra','pra'].includes(S.mk)&&fr.some(r=>r.pa!=null))cols.push(['pa','POT AST',r=>r.pa??0]);
@@ -644,7 +646,7 @@ const injLab=s=>/out/i.test(s)?'OUT':/doubt/i.test(s)?'DUV':/question/i.test(s)?
 const injB=p=>{const i=injOf(p);return i?`<span class="inj ${injCls(i.status)}" title="${esc(i.status)}${i.detail?' — '+esc(i.detail):''}">${injLab(i.status)}</span>`:''};
 function renderMates(){
   const p=player(),T=TEAMS[p.team],m=mkd(),gl=LOG[p.team].filter(G=>G.rows[p.id]);
-  const avgOf=g=>g.length?g.reduce((s,G)=>s+m[2](G.rows[p.id]),0)/g.length:null,base=avgOf(gl);
+  const avgOf=g=>{const v=g.map(G=>m[2](G.rows[p.id])).filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null},base=avgOf(gl);
   const sr=x=>{const i=injOf(x);if(!i)return 9;const s=i.status;return /out/i.test(s)?0:/doubt/i.test(s)?1:/question/i.test(s)?2:/day/i.test(s)?3:4};
   const mates=T.p.filter(x=>x.id!==p.id).sort((a,b)=>sr(a)-sr(b));
   const extra=Object.values(INJ).filter(i=>i.team&&T.name&&i.team.endsWith(T.name)&&nkey(i.name)!==nkey(p.name)&&!T.p.some(x=>nkey(x.name)===nkey(i.name))).sort((a,b)=>(/out/i.test(b.status))-(/out/i.test(a.status)));
@@ -867,6 +869,7 @@ function _renderSimilar(){
   const p=player(),o=opp(p),m=mkd();
   $('#simt').textContent=`Jogadores semelhantes · ${m[1]} vs ${TEAMS[o].name}`;
   if(!VS){$('#sim').innerHTML='<p class="hint">Disponível com os dados reais do NBA.com.</p>';return}
+  if(S.mk.startsWith('q1')){$('#sim').innerHTML='<p class="hint">Para o 1.º período ainda não há dados por adversário — escolhe o mercado do jogo inteiro.</p>';return}
   const st=r=>({pts:r[6],reb:r[7],ast:r[8],tpm:r[9]});
   const mine=(()=>{const rs=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean),a={};for(const k of ['min','pts','reb','ast','tpm','usg'])a[k]=rs.reduce((s,x)=>s+(x[k]||0),0)/(rs.length||1);return a})();
   const myAvg=m[2](mine);
@@ -1003,10 +1006,10 @@ function fromReal(st,ln,hi){
   const dflt={pos:{G:15,F:15,C:15},zone:ZN.map(()=>({r:15,f:0})),shot:SH.map(()=>({r:15,f:0}))};
   for(const [t,T] of Object.entries(st.teams)){
     const p=T.players.map((x,i)=>({id:String(x.id),i,name:x.name,key:x.key,pos:x.pos||'F',team:t,zone:x.zone,zl:x.zl||{},shot:x.shot,pt:x.pt||null,ptx:x.ptx||{},lines:{},
-      prevG:(x.prev||[]).map((r,j)=>({n:-1-j,prev:true,date:new Date(r[0]+'T12:00:00'),opp:r[1],home:!!r[2],margin:r[3]||1,out:new Set(),ln:{},team:r[16],rows:{[String(x.id)]:{min:r[4],pts:r[5],reb:r[6],ast:r[7],tpm:r[8],tpa:r[9],fgm:r[10],fga:r[11],ftm:r[12],fta:r[13],pf:r[14],usg:r[15]}}}))}));
+      prevG:(x.prev||[]).map((r,j)=>({n:-1-j,prev:true,date:new Date(r[0]+'T12:00:00'),opp:r[1],home:!!r[2],margin:r[3]||1,out:new Set(),ln:{},team:r[16],rows:{[String(x.id)]:Q1({min:r[4],pts:r[5],reb:r[6],ast:r[7],tpm:r[8],tpa:r[9],fgm:r[10],fga:r[11],ftm:r[12],fta:r[13],pf:r[14],usg:r[15],q1:r[17]||null})}}))}));
     if(!p.length)continue;
     TT[t]={name:T.name||t,p,def:(st.defense||{})[t]||dflt};
-    LL[t]=T.games.map((g,n)=>({n,tp:g.tp??null,date:new Date(g.date+'T12:00:00'),opp:g.opp,home:!!g.home,margin:g.margin||1,out:new Set((g.out||[]).map(String)),rows:g.rows||{},ln:{}}));
+    LL[t]=T.games.map((g,n)=>({n,tp:g.tp??null,date:new Date(g.date+'T12:00:00'),opp:g.opp,home:!!g.home,margin:g.margin||1,out:new Set((g.out||[]).map(String)),rows:(()=>{const R=g.rows||{};for(const k in R)Q1(R[k]);return R})(),ln:{}}));
   }
   const GLN={};for(const x of Object.values((ln&&ln.props)||{}))if(x.key==='_game')(GLN[`${x.away}|${x.home}`]||(GLN[`${x.away}|${x.home}`]={}))[x.mk]=x.cur;
   for(const g of st.games)if(TT[g.a]&&TT[g.h])GG.push({a:g.a,h:g.h,utc:g.utc,gl:GLN[`${FULL[g.a]}|${FULL[g.h]}`]||{},t:hm(g.utc),d:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(g.utc).getDay()]});

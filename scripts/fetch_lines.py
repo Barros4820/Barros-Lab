@@ -24,13 +24,23 @@ def norm(name):
 
 
 def market(t, segment):
-    """Traduz o market_type da SharpAPI para os mercados da página. Só jogo inteiro."""
+    """Traduz o market_type da SharpAPI para os mercados da página (jogo inteiro e 1.º período, com prefixo q1)."""
     t = (t or "").lower()
     seg = (segment or "").lower()
-    if not t.startswith("player") or (seg and not any(x in seg for x in ("full", "game", "match"))):
+    if not t.startswith("player"):
         return None
-    if any(x in t for x in ("first", "quarter", "half", "_q1", "_1h", "milestone", "attempt", "double", "triple")):
+    q1 = any(x in seg for x in ("1q", "q1", "1st_quarter", "first_quarter", "1st quarter", "first quarter")) or \
+        any(x in t for x in ("1q", "_q1", "1st_quarter", "first_quarter"))
+    if not q1 and seg and not any(x in seg for x in ("full", "game", "match")):
         return None
+    if any(x in t for x in ("half", "_1h", "milestone", "attempt", "double", "triple")) or \
+            (not q1 and any(x in t for x in ("first", "quarter"))):
+        return None
+    base = _base(t)
+    return ("q1" + base) if (base and q1) else base
+
+
+def _base(t):
     if "three" in t or "3pt" in t or "3_pt" in t:
         return "tpm"
     p, r, a = "point" in t, "rebound" in t, "assist" in t
@@ -87,8 +97,11 @@ def main():
     hist = load(HIST, {})
 
     seen = 0
+    types = {}
     for o in fetch(key):
         mt = str(o.get("market_type", ""))
+        tk = f'{mt} | {o.get("market_segment") or "-"}'
+        types[tk] = types.get(tk, 0) + 1
         if mt in ("point_spread", "total_points"):
             # linhas do jogo (spread da equipa da casa e total), para os splits de fecho
             seg = str(o.get("market_segment") or "").lower()
@@ -131,6 +144,12 @@ def main():
         elif p["cur"] != line:
             p["cur"], p["cur_at"] = line, stamp
             p["hist"] = (p["hist"] + [[stamp, line]])[-40:]
+
+    try:  # registo dos tipos de mercado devolvidos (para descobrir os do 1.º período)
+        with open(os.path.join(os.path.dirname(LINES), "markets_seen.json"), "w") as f:
+            json.dump({"at": stamp, "types": dict(sorted(types.items()))}, f, indent=1)
+    except OSError:
+        pass
 
     # Jogos que já começaram: a última linha passa a ser o fecho.
     for k in list(props):

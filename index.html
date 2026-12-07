@@ -860,7 +860,7 @@ function ptMatch(p){
 function renderPlayTypes(){
   const p=player(),o=opp(p),D=(TEAMS[o].def||{}).pt||{};
   if(!p.pt){$('#ptt').innerHTML='<p class="hint">Disponível com os dados reais do NBA.com.</p>';return}
-  const items=PTN.map(([k,n])=>({k,n,v:p.pt[k]||0,r:D[k]})).filter(x=>x.v>=0.1).sort((a,b)=>b.v-a.v);
+  const items=PTN.map(([k,n])=>({k,n,v:p.pt[k]||0,r:D[k]})).filter(x=>x.v>=0.1).sort((a,b)=>b.v-a.v);if((p.pt.Misc||0)>=0.1)items.push({k:'Misc',n:'Outros',v:p.pt.Misc,r:null});
   const tot=items.reduce((s,x)=>s+x.v,0)||1,mx=Math.max(...items.map(x=>x.v),1);
   const pm=ptMatch(p);
   const box=pm?`<span class="mscore"><span>Matchup de jogadas</span><b class="num ${pm.t}">${pm.wr.toFixed(1)}</b><em class="${pm.t}">${mLab[pm.t]}</em></span>`:'';

@@ -19,7 +19,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stats.json")
 PA_CACHE = os.path.join(os.path.dirname(__file__), "..", "data", "potast.json")
 ZONES = ["Restricted Area", "In The Paint (Non-RA)", "Mid-Range", "Left Corner 3", "Right Corner 3", "Above the Break 3"]
 SHOTS = ["Catch and Shoot", "Less Than 10 ft", "Pullups"]
-PLAYTYPES = ["Spotup", "Transition", "Cut", "PRBallHandler", "PRRollman", "Isolation", "Postup", "Handoff", "OffScreen", "OffRebound"]
+PLAYTYPES = ["Spotup", "Transition", "Cut", "PRBallHandler", "PRRollman", "Isolation", "Postup", "Handoff", "OffScreen", "OffRebound", "Misc"]
 TIMEOUT = 90
 
 
@@ -420,6 +420,7 @@ def main():
             print(f"  Aviso: tipo de lançamento '{gr}' indisponível: {e}", file=sys.stderr)
     print("Tipos de jogada (Synergy)…")
     ppts, tppp, pppx, tpppv = {}, {}, {}, {}
+    tptx = {}  # tipos de jogada concedidos: pontos e posses por jogo (para comparar com o PropsMadness)
     for pt in PLAYTYPES:
         try:
             best = {}
@@ -438,6 +439,8 @@ def main():
                 if a:
                     vals[a] = r.get("PPP") or 0
                     tpppv.setdefault(a, {})[pt] = round(r.get("PPP") or 0, 3)
+                    tptx.setdefault(a, {})[pt] = {"pts": round(r.get("PTS") or 0, 2), "poss": round(r.get("POSS") or 0, 2),
+                                                  "freq": round(100 * (r.get("POSS_PCT") or 0), 1)}
             for a, rk in rank_asc(vals).items():
                 tppp.setdefault(a, {})[pt] = rk
         except (Exception, SystemExit) as e:  # noqa: BLE001
@@ -698,7 +701,7 @@ def main():
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
                    "pt": tppp.get(a, {}), "ptv": tpppv.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {}),
                    "zl": dzone_n.get(a, {}), "az": daz.get(a, {}),
-                   "shx": {k: v[a] for k, v in shx.items() if a in v}}
+                   "shx": {k: v[a] for k, v in shx.items() if a in v}, "ptx": tptx.get(a, {})}
                for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.

@@ -2,8 +2,8 @@
 
 Corre ao iniciar sessão e de hora a hora. Decide sozinho se deve recolher:
   - recolhe se ainda não houve recolha hoje (hora de Lisboa);
-  - recolhe outra vez se a de hoje foi antes das 14h e já passa das 14h
-    (o tracking do NBA.com costuma ficar completo à tarde);
+  - recolhe outra vez depois das 11h e depois das 14h, se a última foi antes dessa hora
+    (o tracking do NBA.com costuma ficar completo entre o fim da manhã e a tarde);
   - caso contrário, não faz nada.
 Use --force para recolher sempre.
 """
@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 STATS = os.path.join(ROOT, "data", "stats.json")
 LOG = os.path.join(ROOT, "local.log")
 LIS = ZoneInfo("Europe/Lisbon")
-CUTOFF = 14
+CUTOFFS = (11, 14)  # horas de Lisboa: volta a recolher depois de cada uma, se ainda não o fez
 
 
 def log(msg):
@@ -60,7 +60,7 @@ def needed(now):
     u = last_update()
     if u is None or u.date() < now.date():
         return True
-    return u.hour < CUTOFF <= now.hour
+    return any(u.hour < c <= now.hour for c in CUTOFFS)
 
 
 def locked():

@@ -303,6 +303,26 @@ def main():
                     vals["paint"][a] = r["OPP_PTS_PAINT"]
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: pontos no garrafão (L{n}) indisponíveis: {e}", file=sys.stderr)
+        if n:  # zonas (FG% concedido) e tipos de lançamento nos últimos n jogos
+            try:
+                tzn = shot_loc_rows(call(leaguedashteamshotlocations.LeagueDashTeamShotLocations, season=season,
+                    distance_range="By Zone", measure_type_simple="Opponent", per_mode_detailed="Totals", last_n_games=n),
+                    ["TEAM_ID", "TEAM_NAME"])
+                for i, z in enumerate(ZONES):
+                    vals[f"z{i}"] = {abbr_by_id.get(r["TEAM_ID"]): 100 * r["z"][z]["fgm"] / r["z"][z]["fga"]
+                                     for r in tzn if r["z"][z]["fga"] and abbr_by_id.get(r["TEAM_ID"])}
+            except (Exception, SystemExit) as e:  # noqa: BLE001
+                print(f"  Aviso: zonas (L{n}) indisponíveis: {e}", file=sys.stderr)
+            for i, gr in enumerate(SHOTS):
+                try:
+                    vals[f"sh{i}"] = {}
+                    for r in rows(call(leaguedashoppptshot.LeagueDashOppPtShot, season=season, general_range_nullable=gr,
+                                       per_mode_simple="Totals", last_n_games_nullable=n)):
+                        a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"])
+                        if a:
+                            vals[f"sh{i}"][a] = 100 * (r["FGA_FREQUENCY"] or 0)
+                except (Exception, SystemExit) as e:  # noqa: BLE001
+                    print(f"  Aviso: '{gr}' (L{n}) indisponível: {e}", file=sys.stderr)
         for f, v in vals.items():
             for a, rk in rank_asc(v).items():
                 opp_rank.setdefault(a, {}).setdefault(str(n), {})[f] = rk

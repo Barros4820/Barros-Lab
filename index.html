@@ -535,6 +535,7 @@ const OPX={sh:['C&S','<10 pés','Pull-up'],z:['RA','Garrafão','Meia-dist.','Can
 const OPS={defrtg:'DefRtg',pace:'Pace',ast:'Ast. conced.',fg3a:'3PA conced.',fta:'LL conced.',paint:'Pts garrafão'};
 const PTS={Spotup:'Spot Up',Transition:'Transição',Cut:'Cut',PRBallHandler:'PnR BH',PRRollman:'PnR RM',Isolation:'Iso',Postup:'Post Up',Handoff:'Handoff',OffScreen:'Off Scr',OffRebound:'Putback',FT:'LL'};
 const OPGRP=()=>({def:['op:mk',...Object.keys(OPN).map(k=>'op:'+k),'op:sh0','op:sh1','op:sh2'],pt:PTN.map(([k])=>'op:pt'+k),z:[0,1,2,3,4,5].map(i=>'op:z'+i)});
+const tfHas=(t,p,k)=>{const OT=((DEF||{})[t]?.opp||{})[String(S.ftf)];return !!OT&&(OT[k]!=null||(k==='mk'&&S.mk==='pts'&&OT[p.pos]!=null))};
 function oppRank(t,p,k,tf=0){
   if(!DEF)return null;
   const OT=tf?((DEF[t]||{}).opp||{})[String(tf)]:null;
@@ -845,14 +846,13 @@ function renderFilt(){
   let keys={sug:['st:min','op:mk','sp:h2h',...sugMk,'op:defrtg','op:pace',...sugX],opp:Object.values(OPGRP()).flat(),spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
   keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)));
   if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...[...Object.values(OPGRP()).flat(),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)))}
-  const chip=k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';const nm=S.ftab==='sug'&&/^op:(pt|z|sh)/.test(k)?'Def vs '+fName(k,p):fName(k,p);
+  const chip=k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';let nm=S.ftab==='sug'&&/^op:(pt|z|sh)/.test(k)?'Def vs '+fName(k,p):fName(k,p);if(S.ftab==='opp'&&S.ftf&&k.startsWith('op:')&&tfHas(o,p,k.slice(3)))nm=`L${S.ftf} `+nm;
     if(k.startsWith('op:')){const r=oppRank(o,p,k.slice(3),S.ftf);if(r)tag=rk(r)}
     if(k==='sp:h2h')tag=`<b>${esc(o)}</b>`;
     if(k.startsWith('gm:')&&!fBounds(k,p))tag='<b style="color:var(--mut)">sem dados</b>';
     return `<button class="fc${on?' on':''}" data-fk="${k}" aria-pressed="${!sp&&S.fsel===k}">${esc(nm)}${tag}</button>`};
   if(S.ftab==='opp'&&!S.fq&&DEF){const G=OPGRP(),ok=k=>keys.includes(k);
-    const ep=S.ftf?' · época':'';
-    $('#fchips').innerHTML=`<div class="fper"><span>Período</span><div class="fgs">${[[0,'All'],[5,'L5'],[10,'L10'],[15,'L15']].map(([n,l])=>`<button data-ftf="${n}" aria-pressed="${S.ftf===n}" title="${n?`Rankings dos últimos ${n} jogos do adversário`:'Rankings da época toda'}">${l}</button>`).join('')}</div></div>`+[['Defesa da equipa',G.def],['Tipos de jogada'+ep,G.pt],['Zonas de lançamento (FG% concedido)'+ep,G.z]].map(([n,ks])=>{const c=ks.filter(ok).map(chip).join('');return c?`<div class="fgh">${n}</div>${c}`:''}).join('');}
+    $('#fchips').innerHTML=`<div class="fper"><span>Período</span><div class="fgs">${[[0,'All'],[5,'L5'],[10,'L10'],[15,'L15']].map(([n,l])=>`<button data-ftf="${n}" aria-pressed="${S.ftf===n}" title="${n?`Rankings dos últimos ${n} jogos do adversário`:'Rankings da época toda'}">${l}</button>`).join('')}</div></div>`+[['Defesa da equipa',G.def],...(S.ftf?[]:[['Tipos de jogada',G.pt]]),['Zonas de lançamento (FG% concedido)',G.z]].map(([n,ks])=>{const c=ks.filter(ok).map(chip).join('');return c?`<div class="fgh">${n}</div>${c}`:''}).join('');}
   else $('#fchips').innerHTML=keys.map(chip).join('')||'<p class="hint">Nenhum filtro com esse nome.</p>';
   const k=S.fsel;
   if(k&&!k.startsWith('sp:')&&(!k.startsWith('op:')||DEF)){

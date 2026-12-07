@@ -543,32 +543,6 @@ def main():
     except (Exception, SystemExit) as e:  # noqa: BLE001
         print(f"  Aviso: época passada indisponível: {e}", file=sys.stderr)
 
-    # ---- montar o ficheiro só com as equipas que jogam hoje ----
-    teams_out = {}
-    for a in sorted(playing):
-        tg = sorted(team_games.get(a, {}).values(), key=lambda g: g["date"])
-        roster = [p for p in players.values() if p["team"] == a]
-        roster.sort(key=lambda p: -sum(r["min"] for r in p["rows"].values()) / max(1, len(tg)))
-        roster = [p for p in roster if len(p["rows"]) >= 3][:13]
-        gl = []
-        for g in tg:
-            out_ids = [p["id"] for p in roster if g["id"] not in p["rows"]]
-            gl.append({"id": g["id"], "date": g["date"], "opp": g["opp"], "home": g["home"], "margin": g["margin"], "tp": g["pts"],
-                       "out": out_ids, "rows": {str(p["id"]): p["rows"][g["id"]] for p in roster if g["id"] in p["rows"]}})
-        teams_out[a] = {
-            "name": names.get(a, a),
-            "players": [{"id": p["id"], "name": p["name"], "key": norm(p["name"]), "pos": p["pos"],
-                         "zone": pzone.get(p["id"], [{"f": 0, "fg": 0}] * 6),
-                         "zl": pzone_n.get(p["id"], {}), "az": paz.get(p["id"], {}),
-                         "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3),
-                         "pt": {**ppts.get(p["id"], {}),
-                                "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)},
-                         "ptx": pppx.get(p["id"], {}),
-                         "prev": prev_rows.get(p["id"], [])}
-                        for p in roster],
-            "games": gl,
-        }
-
     # ---- zonas de assistência (play-by-play) ----
     paz, daz = {}, {}
     try:
@@ -632,6 +606,32 @@ def main():
                     daz.setdefault(a, {}).setdefault(str(n), [None] * 6)[i] = {"m": round(vals[a][i], 2), "r": rk}
     except Exception as e:  # noqa: BLE001
         print(f"  Aviso: zonas de assistência indisponíveis: {e}", file=sys.stderr)
+
+    # ---- montar o ficheiro só com as equipas que jogam hoje ----
+    teams_out = {}
+    for a in sorted(playing):
+        tg = sorted(team_games.get(a, {}).values(), key=lambda g: g["date"])
+        roster = [p for p in players.values() if p["team"] == a]
+        roster.sort(key=lambda p: -sum(r["min"] for r in p["rows"].values()) / max(1, len(tg)))
+        roster = [p for p in roster if len(p["rows"]) >= 3][:13]
+        gl = []
+        for g in tg:
+            out_ids = [p["id"] for p in roster if g["id"] not in p["rows"]]
+            gl.append({"id": g["id"], "date": g["date"], "opp": g["opp"], "home": g["home"], "margin": g["margin"], "tp": g["pts"],
+                       "out": out_ids, "rows": {str(p["id"]): p["rows"][g["id"]] for p in roster if g["id"] in p["rows"]}})
+        teams_out[a] = {
+            "name": names.get(a, a),
+            "players": [{"id": p["id"], "name": p["name"], "key": norm(p["name"]), "pos": p["pos"],
+                         "zone": pzone.get(p["id"], [{"f": 0, "fg": 0}] * 6),
+                         "zl": pzone_n.get(p["id"], {}), "az": paz.get(p["id"], {}),
+                         "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3),
+                         "pt": {**ppts.get(p["id"], {}),
+                                "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)},
+                         "ptx": pppx.get(p["id"], {}),
+                         "prev": prev_rows.get(p["id"], [])}
+                        for p in roster],
+            "games": gl,
+        }
 
     defense = {a: {"pos": pos_rank.get(a, {"G": 15, "F": 15, "C": 15}),
                    "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i]),

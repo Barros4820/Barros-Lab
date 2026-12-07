@@ -316,7 +316,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 <section class="card">
   <div class="ch"><h2>Tipos de lançamento</h2><span class="hint" style="font-size:12px">jogador % | ranking da defesa</span></div>
   <div class="st" id="shots"></div>
-  <p class="note">C&amp;S = catch and shoot · &lt;10 pés = perto do cesto · Pull-up = lançamento após drible. Largura = parte dos lançamentos do jogador nestes três tipos; cor = ranking do que a defesa adversária concede (#30 = concede mais), pesado pela importância do tipo para ele — vermelho/laranja = lança muito assim e a defesa é forte, verde = lança muito assim e a defesa é fraca. Por baixo: FG% dele e o que a defesa concede.</p>
+  <p class="note">C&amp;S = catch and shoot · &lt;10 pés = perto do cesto · Pull-up = lançamento após drible. Largura = parte dos pontos do jogador nestes três tipos (como o PropsMadness); cor = ranking do que a defesa adversária concede (#30 = concede mais), pesado pela importância do tipo para ele — vermelho/laranja = lança muito assim e a defesa é forte, verde = lança muito assim e a defesa é fraca. Por baixo: FG% dele e o que a defesa concede.</p>
 </section>
 <section class="card sim">
   <div class="ch"><h2 id="simt">Jogadores semelhantes</h2></div>
@@ -827,12 +827,12 @@ function renderZones(){
 // impacto = % dos lançamentos × (ranking − 15.5); vermelho ≤ −400, laranja ≤ −200, verde-claro ≥ +300 (ou ≥ +120 com ranking #23+), verde forte ≥ +600, resto neutro
 const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.r:s<=-200?ZC.o:s>=600?ZC.g:(s>=300||(s>=120&&r>=23))?ZC.lg:ZC.y};
 function renderShots(){
-  const p=player(),o=opp(p),D=TEAMS[o].def,tot=SH.reduce((s,_,i)=>s+(p.shot[i].f||0),0)||1;
+  const p=player(),o=opp(p),D=TEAMS[o].def,usePts=p.shot.some(x=>x.pts!=null),sv=i=>usePts?(p.shot[i].pts||0):(p.shot[i].f||0),tot=SH.reduce((s,_,i)=>s+sv(i),0)||1;
   const met=S.zmet==='mk'?'m':'fg',sr=i=>shRank(o,i,S.zd,met)??shRank(o,i,0,met)??D.shot[i].r,sx=i=>(((D.shx||{})[String(S.zd)]||(D.shx||{})['0']||[])[i])||{};
-  const seg=SH.map(([,n],i)=>({n,i,w:100*(p.shot[i].f||0)/tot,r:sr(i)})).filter(x=>x.w>=1);
+  const seg=SH.map(([,n],i)=>({n,i,w:100*sv(i)/tot,r:sr(i)})).filter(x=>x.w>=1);
   $('#shots').innerHTML=`<div class="stkh">${seg.map(x=>`<div style="width:${x.w}%">${x.w>=12?esc(x.n):''}</div>`).join('')}</div>
   <div class="stk">${seg.map(x=>`<div style="width:${x.w}%;background:${mColor(x.w,x.r)}" title="${esc(x.n)}: ${Math.round(x.w)}% destes lançamentos · ${esc(o)} #${x.r}">${x.w>=12?`<span class="pill">${Math.round(x.w)}% | #${x.r}</span>`:''}</div>`).join('')}</div>
-  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${sx(i).m!=null?`${sx(i).m.toFixed(1)} cestos/j · ${sx(i).fg}% FG`:d.f+'%'} · <b style="color:${zRank(sr(i))}">#${sr(i)}</b> <span style="font-size:10px">(${met==='m'?'cestos':'FG%'})</span></div>`}).join('')}</div>`;
+  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${usePts?`${Math.round(100*sv(i)/tot)}% dos pontos destes tipos · `:''}${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${sx(i).m!=null?`${sx(i).m.toFixed(1)} cestos/j · ${sx(i).fg}% FG`:d.f+'%'} · <b style="color:${zRank(sr(i))}">#${sr(i)}</b> <span style="font-size:10px">(${met==='m'?'cestos':'FG%'})</span></div>`}).join('')}</div>`;
 }
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
 function renderOpp(){

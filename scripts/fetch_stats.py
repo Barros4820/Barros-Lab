@@ -406,7 +406,8 @@ def main():
             for r in rows(call(leaguedashplayerptshot.LeagueDashPlayerPtShot,
                     season=season, general_range_nullable=gr, per_mode_simple="Totals")):
                 pshot.setdefault(r["PLAYER_ID"], [{"f": 0, "fg": 0} for _ in SHOTS])[i] = {
-                    "f": round(100 * (r["FGA_FREQUENCY"] or 0)), "fg": round(100 * (r["FG_PCT"] or 0))}
+                    "f": round(100 * (r["FGA_FREQUENCY"] or 0)), "fg": round(100 * (r["FG_PCT"] or 0)),
+                    "pts": 2 * (r.get("FGM") or 0) + (r.get("FG3M") or 0)}  # pontos feitos neste tipo (como o PropsMadness)
             for r in rows(call(leaguedashoppptshot.LeagueDashOppPtShot,
                     season=season, general_range_nullable=gr, per_mode_simple="Totals")):
                 a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"])

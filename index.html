@@ -293,7 +293,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   </svg>
   <p class="ins" id="zins"></p>
   <p class="leg" id="zleg"><span id="zgrey" hidden><i style="background:#8b929c"></i>Zona pouco usada (&lt;5%)</span><span><i style="background:#2fae62"></i>Favorável (#23–30)</span><span><i style="background:#f0a03c"></i>Mais ou menos</span><span><i style="background:#e0484e"></i>8 piores (#1–8)</span></p>
-  <p class="note">Jogador: % dos lançamentos e FG% em cada zona. Defesa: % dos lançamentos que concede e ranking (#30 = concede mais, bom para o jogador). Matchup: % dos lançamentos do jogador | ranking do FG% que a defesa concede nessa zona (#30 = deixa acertar mais). O número do matchup é a média desses rankings pesada pela frequência do jogador em cada zona. Eficácia esperada: o FG% do jogador em cada zona ajustado ao FG% que esta defesa concede face à média da liga.</p>
+  <p class="note">Jogador: % dos lançamentos e FG% em cada zona. Defesa: FG% que a defesa deixa fazer em cada zona e ranking (#30 = deixa acertar mais, bom para o jogador); passa o rato para ver também a frequência. Matchup: % dos lançamentos do jogador | ranking do FG% que a defesa concede nessa zona (#30 = deixa acertar mais). O número do matchup é a média desses rankings pesada pela frequência do jogador em cada zona. Eficácia esperada: o FG% do jogador em cada zona ajustado ao FG% que esta defesa concede face à média da liga.</p>
 </section>
 <section class="card">
   <div class="ch"><h2>Tipos de lançamento</h2></div>
@@ -734,16 +734,17 @@ function renderZones(){
   let lab='';
   ZN.forEach(([k],i)=>{
     const pz=p.zone[i],r=D.zone[i].r,df=D.zone[i].f,fr=D.zone[i].fr??r;
-    $('#z-'+k).setAttribute('fill',S.zm==='p'?zFreq(pz.f):zRank(S.zm==='v'?fr:r));
-    const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:S.zm==='v'?`${pz.f}% | #${fr}`:`${Math.round(df)}% · #${r}`;
+    $('#z-'+k).setAttribute('fill',S.zm==='p'?zFreq(pz.f):zRank(fr));
+    const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:S.zm==='v'?`${pz.f}% | #${fr}`:`${D.zone[i].fg!=null?Math.round(D.zone[i].fg):'—'}% FG · #${fr}`;
+    const tt=S.zm==='p'?`${pz.f}% dos lançamentos dele · ${pz.fg}% FG`:`${TEAMS[o].name}: deixam ${D.zone[i].fg??'—'}% FG aqui (#${fr}) · ${Math.round(df)}% dos lançamentos dos adversários são daqui (#${r} em frequência)`;
     const fs=matchMedia('(max-width:600px)').matches?19:13,w=txt.length*fs*0.56+12,ph=fs+9,[x,y]=ZPOS[k];
     const cls=S.zm==='v'?(pz.f>=15?' strong':pz.f<5?' faint':''):'';
-    lab+=`<g class="zl${cls}"><rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text></g>`;
+    lab+=`<g class="zl${cls}"><title>${esc(tt)}</title><rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text></g>`;
   });
   $('#zlabels').innerHTML=lab;
   $('#zleg').innerHTML=S.zm==='p'?`<span><i style="background:${ZC.g}"></i>25%+ dos lançamentos</span><span><i style="background:${ZC.y}"></i>12–24%</span><span><i style="background:${ZC.o}"></i>6–11%</span><span><i style="background:${ZC.r}"></i>até 5%</span>`
     :`<span><i style="background:${ZC.g}"></i>#23–30 favorável</span><span><i style="background:${ZC.y}"></i>#13–22</span><span><i style="background:${ZC.o}"></i>#7–12</span><span><i style="background:${ZC.r}"></i>#1–6 difícil</span>${S.zm==='v'?'<span><b>contorno preto</b> = zona com 15%+ dos lançamentos dele</span>':''}`;
-  const top=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],useFg=S.zm==='v'&&D.zone[top].fr!=null,r=useFg?D.zone[top].fr:D.zone[top].r;
+  const top=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],useFg=D.zone[top].fr!=null,r=useFg?D.zone[top].fr:D.zone[top].r;
   const tf=p.zone.reduce((s,z)=>s+z.f,0)||1,wr=p.zone.reduce((s,z,i)=>s+z.f*(D.zone[i].fr??D.zone[i].r),0)/tf,wt=mTier(wr);
   // eficácia esperada: FG% do jogador em cada zona ajustado pelo FG% que esta defesa concede face à média da liga
   let eff='';

@@ -394,6 +394,7 @@ def main():
 
     # ---- época passada (só game logs) para os jogadores das equipas de hoje ----
     prev_rows = {}
+    ptl, prev_plog = {}, []
     try:
         y0 = int(season[:4]) - 1
         prev_season = f"{y0}-{(y0 + 1) % 100:02d}"
@@ -401,7 +402,8 @@ def main():
         ptl = {}
         for r in rows(call(leaguegamelog.LeagueGameLog, season=prev_season, player_or_team_abbreviation="T")):
             ptl[(r["TEAM_ABBREVIATION"], r["GAME_ID"])] = r
-        for r in rows(call(leaguegamelog.LeagueGameLog, season=prev_season, player_or_team_abbreviation="P")):
+        prev_plog = rows(call(leaguegamelog.LeagueGameLog, season=prev_season, player_or_team_abbreviation="P"))
+        for r in prev_plog:
             mins = float(r["MIN"] or 0)
             tg = ptl.get((r["TEAM_ABBREVIATION"], r["GAME_ID"]))
             if mins <= 0 or not tg:
@@ -459,6 +461,37 @@ def main():
         avg[str(pid)] = {k: round(sum(x[k] for x in rs) / len(rs), 1) for k in ("min", "pts", "reb", "ast", "tpm", "usg")}
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    # ---- liga inteira (para o modelo de projeção): jogos de todos os jogadores, esta época e a passada ----
+    try:
+        def lg_players(pl):
+            out = []
+            for r in pl:
+                mins = float(r["MIN"] or 0)
+                if mins <= 0:
+                    continue
+                m = r["MATCHUP"]
+                out.append([r["GAME_ID"], r["GAME_DATE"][:10], r["TEAM_ABBREVIATION"], m.split(" ")[-1], 1 if " vs. " in m else 0,
+                            r["PLAYER_ID"], round(mins, 1), r["PTS"], r["REB"], r["AST"], r["FG3M"], r["FGA"], r["FTA"]])
+            return out
+
+        def lg_teams(tl):
+            out = []
+            for r in tl:
+                m = r["MATCHUP"]
+                ps = (r["FGA"] or 0) - (r["OREB"] or 0) + (r["TOV"] or 0) + 0.44 * (r["FTA"] or 0)
+                out.append([r["GAME_ID"], r["GAME_DATE"][:10], r["TEAM_ABBREVIATION"], m.split(" ")[-1], 1 if " vs. " in m else 0,
+                            r["PTS"], round(ps, 1)])
+            return out
+        pnames = {r["PLAYER_ID"]: r["PLAYER_NAME"] for r in list(prev_plog) + list(plog)}
+        league = {"cols_p": ["gid", "date", "team", "opp", "home", "pid", "min", "pts", "reb", "ast", "tpm", "fga", "fta"],
+                  "cols_t": ["gid", "date", "team", "opp", "home", "pts", "poss"],
+                  "pos": {str(k): v for k, v in pos.items()}, "names": {str(k): v for k, v in pnames.items()},
+                  "cur": {"p": lg_players(plog), "t": lg_teams(tlog)},
+                  "prev": {"p": lg_players(prev_plog), "t": lg_teams(ptl.values())}}
+        with open(os.path.join(os.path.dirname(OUT), "league.json"), "w") as f:
+            json.dump(league, f, separators=(",", ":"))
+    except Exception as e:  # noqa: BLE001
+        print(f"  Aviso: league.json não gravado: {e}", file=sys.stderr)
     with open(OUT, "w") as f:
         json.dump({"updated": now.isoformat(), "season": season, "games": games_today, "teams": teams_out,
                    "defense": defense, "vs": vs_out, "avg": avg}, f, separators=(",", ":"))

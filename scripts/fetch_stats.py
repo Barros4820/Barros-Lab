@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 import requests
 from nba_api.stats.endpoints import (leaguegamelog, leaguedashplayershotlocations,
     leaguedashteamshotlocations, leaguedashplayerptshot, leaguedashoppptshot, playerindex, scheduleleaguev2,
-    synergyplaytypes, leaguedashteamstats, leaguedashptstats, playergamelogs, playbyplayv3)
+    synergyplaytypes, leaguedashteamstats, leaguedashptstats, playergamelogs, playbyplayv3, shotchartdetail)
 from nba_api.stats.library.http import NBAStatsHTTP
 from nba_api.stats.static import teams as static_teams
 
@@ -700,6 +700,20 @@ def main():
                 for pid, zs in pzone.items()}
         with open(os.path.join(os.path.dirname(OUT), "zones_all.json"), "w") as f:
             json.dump(zall, f, separators=(",", ":"))
+        # todos os lançamentos da liga com coordenadas (para calibrar as zonas ao estilo PropsMadness)
+        try:
+            sc = call(shotchartdetail.ShotChartDetail, team_id=0, player_id=0, context_measure_simple="FGA",
+                      season_nullable=season, season_type_all_star="Regular Season")
+            ZB = {"Restricted Area": 0, "In The Paint (Non-RA)": 1, "Mid-Range": 2, "Left Corner 3": 3,
+                  "Right Corner 3": 4, "Above the Break 3": 5}
+            raw = [[r["PLAYER_ID"], r["GAME_ID"], r["LOC_X"], r["LOC_Y"], r["SHOT_MADE_FLAG"],
+                    ZB.get(r["SHOT_ZONE_BASIC"], 6), 1 if "3PT" in (r["SHOT_TYPE"] or "") else 0] for r in rows(sc)]
+            with open(os.path.join(os.path.dirname(OUT), "shots_raw.json"), "w") as f:
+                json.dump({"season": season, "cols": ["pid", "gid", "x", "y", "made", "zone_nba", "is3"], "shots": raw},
+                          f, separators=(",", ":"))
+            print(f"  {len(raw)} lançamentos com coordenadas")
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            print(f"  Aviso: shot chart indisponível: {e}", file=sys.stderr)
     except Exception as e:  # noqa: BLE001
         print(f"  Aviso: league.json não gravado: {e}", file=sys.stderr)
     with open(OUT, "w") as f:

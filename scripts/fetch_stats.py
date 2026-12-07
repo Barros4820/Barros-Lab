@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 import requests
 from nba_api.stats.endpoints import (leaguegamelog, leaguedashplayershotlocations,
     leaguedashteamshotlocations, leaguedashplayerptshot, leaguedashoppptshot, playerindex, scheduleleaguev2,
-    synergyplaytypes, leaguedashteamstats, leaguedashptstats, playergamelogs)
+    synergyplaytypes, leaguedashteamstats, leaguedashptstats, playergamelogs, playbyplayv3)
 from nba_api.stats.library.http import NBAStatsHTTP
 from nba_api.stats.static import teams as static_teams
 
@@ -23,6 +23,88 @@ PLAYTYPES = ["Spotup", "Transition", "Cut", "PRBallHandler", "PRRollman", "Isola
 TIMEOUT = 90
 
 
+
+
+AST_RE = re.compile(r"\(([^()]+?) \d+ AST\)")
+
+
+def _nm(s):
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", s)
+    return re.sub(r"[^a-z]", "", s)
+
+
+def assist_zone(a):
+    """Zona do cesto assistido a partir das coordenadas do play-by-play: 0 RA, 1 garrafão, 2 meia-distância,
+    3 canto (x<0), 4 canto (x>0), 5 triplo acima do arco."""
+    x, y = a.get("xLegacy") or 0, a.get("yLegacy") or 0
+    if "3PT" in (a.get("description") or ""):
+        if y <= 92:
+            return 3 if x < 0 else 4
+        return 5
+    if (x * x + y * y) ** 0.5 < 40:
+        return 0
+    if abs(x) < 80 and y < 143:
+        return 1
+    return 2
+
+
+def assists_by_zone(season, plog, team_games, max_new=450):
+    """Lê o play-by-play de cada jogo (com cache em data/pbp_assists.json) e devolve
+    {gid: [[equipa, assistente, zona], ...]} para todos os cestos assistidos."""
+    path = os.path.join(os.path.dirname(OUT), "pbp_assists.json")
+    try:
+        cache = json.load(open(path))
+        if cache.get("season") != season:
+            cache = {"season": season, "games": {}}
+    except (OSError, ValueError):
+        cache = {"season": season, "games": {}}
+    G = cache["games"]
+    roster = {}  # (gid, equipa) -> {apelido normalizado: [ids]}
+    for r in plog:
+        last = _nm(r["PLAYER_NAME"].split(" ", 1)[-1])
+        roster.setdefault((r["GAME_ID"], r["TEAM_ABBREVIATION"]), {}).setdefault(last, set()).add(r["PLAYER_ID"])
+        full = _nm(r["PLAYER_NAME"])
+        roster[(r["GAME_ID"], r["TEAM_ABBREVIATION"])].setdefault(full, set()).add(r["PLAYER_ID"])
+    gids = sorted({g for tg in team_games.values() for g in tg})
+    todo = [g for g in gids if g not in G][:max_new]
+    if todo:
+        print(f"Play-by-play para zonas de assistência: {len(todo)} jogos novos (faltam {len([g for g in gids if g not in G]) - len(todo)})…")
+    for n, gid in enumerate(todo):
+        try:
+            ep = playbyplayv3.PlayByPlayV3(game_id=gid, get_request=False)
+            d = None
+            for i in range(3):
+                try:
+                    d = NBAStatsHTTP().send_api_request(endpoint=ep.endpoint, parameters=ep.parameters).get_dict()
+                    break
+                except Exception:  # noqa: BLE001
+                    time.sleep(4 * (i + 1))
+            time.sleep(1.2)
+            acts = ((d or {}).get("game") or {}).get("actions") or []
+            if not acts:
+                continue
+            out = []
+            for a in acts:
+                if a.get("shotResult") != "Made" or not a.get("isFieldGoal"):
+                    continue
+                m = AST_RE.search(a.get("description") or "")
+                if not m:
+                    continue
+                t = a.get("teamTricode")
+                cand = roster.get((gid, t), {})
+                key = _nm(m.group(1))
+                ids = cand.get(key) or cand.get(_nm(m.group(1).split(" ")[-1]))
+                if not ids or len(ids) != 1:
+                    continue
+                out.append([t, next(iter(ids)), assist_zone(a), a.get("xLegacy") or 0])
+            G[gid] = out
+        except Exception as e:  # noqa: BLE001
+            print(f"  Aviso: play-by-play {gid}: {e}", file=sys.stderr)
+        if n % 25 == 24:
+            json.dump(cache, open(path, "w"), separators=(",", ":"))
+    json.dump(cache, open(path, "w"), separators=(",", ":"))
+    return G
 
 def q1_logs(season):
     """Estatísticas do 1.º período de todos os jogos: (jogador, jogo) -> [pts, reb, ast, 3pm, min, fga]."""
@@ -477,7 +559,7 @@ def main():
             "name": names.get(a, a),
             "players": [{"id": p["id"], "name": p["name"], "key": norm(p["name"]), "pos": p["pos"],
                          "zone": pzone.get(p["id"], [{"f": 0, "fg": 0}] * 6),
-                         "zl": pzone_n.get(p["id"], {}),
+                         "zl": pzone_n.get(p["id"], {}), "az": paz.get(p["id"], {}),
                          "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3),
                          "pt": {**ppts.get(p["id"], {}),
                                 "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)},
@@ -487,13 +569,77 @@ def main():
             "games": gl,
         }
 
+    # ---- zonas de assistência (play-by-play) ----
+    paz, daz = {}, {}
+    try:
+        AG = assists_by_zone(season, plog, team_games)
+        # calibrar o lado dos cantos: o código 3/4 é o lado esquerdo ou direito do NBA.com?
+        tzoff = {abbr_by_id.get(r["TEAM_ID"]): r for r in tz}  # cestos que cada equipa sofre (NBA.com)
+        flip = False
+        try:
+            # comparar com os cantos concedidos: cestos assistidos de canto que cada defesa sofre
+            dc = {}
+            for gid, recs in AG.items():
+                for t, pid, z, x in recs:
+                    tg = team_games.get(t, {}).get(gid)
+                    if tg and z in (3, 4):
+                        d = dc.setdefault(tg["opp"], [0, 0]); d[z - 3] += 1
+            def corr(a, b):
+                n = len(a); ma, mb = sum(a) / n, sum(b) / n
+                sa = sum((x - ma) ** 2 for x in a) ** .5; sb = sum((y - mb) ** 2 for y in b) ** .5
+                return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (sa * sb) if sa and sb else 0
+            ts = [t for t in dc if t in tzoff]
+            if len(ts) > 10:
+                off3 = [dc[t][0] for t in ts]
+                LC = [tzoff[t]["z"]["Left Corner 3"]["fgm"] for t in ts]
+                RC = [tzoff[t]["z"]["Right Corner 3"]["fgm"] for t in ts]
+                flip = corr(off3, RC) > corr(off3, LC)
+                print(f"  cantos: código 3 ~ esquerdo {corr(off3, LC):.2f} / direito {corr(off3, RC):.2f} -> {'trocar' if flip else 'manter'}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  Aviso: calibração dos cantos: {e}", file=sys.stderr)
+        zmap = {0: 0, 1: 1, 2: 2, 3: 4 if flip else 3, 4: 3 if flip else 4, 5: 5}
+        tdat = {a: sorted(v.values(), key=lambda g: g["date"]) for a, v in team_games.items()}
+        by_p, by_d = {}, {}
+        for gid, recs in AG.items():
+            for t, pid, z, x in recs:
+                tg = team_games.get(t, {}).get(gid)
+                if not tg:
+                    continue
+                by_p.setdefault(pid, {}).setdefault(gid, [0] * 6)[zmap[z]] += 1
+                by_d.setdefault(tg["opp"], {}).setdefault(gid, [0] * 6)[zmap[z]] += 1
+        for pid, gm in by_p.items():
+            pl = players.get(pid)
+            order = sorted(gm, key=lambda g: (team_games.get(pl["team"], {}).get(g) or {"date": g})["date"] if pl else g)
+            out = {}
+            for n in (0, 5, 10):
+                sel = order[-n:] if n else order
+                tot = [sum(gm[g][i] for g in sel) for i in range(6)]
+                s = sum(tot)
+                if s:
+                    out[str(n)] = [round(100 * v / s) for v in tot]
+            out["n"] = sum(sum(v) for v in gm.values())
+            paz[pid] = out
+        for n in (0, 5, 10):
+            vals = {}
+            for a, gl_ in tdat.items():
+                sel = [g["id"] for g in (gl_[-n:] if n else gl_)]
+                if not sel:
+                    continue
+                gm = by_d.get(a, {})
+                vals[a] = [sum((gm.get(g) or [0] * 6)[i] for g in sel) / len(sel) for i in range(6)]
+            for i in range(6):
+                for a, rk in rank_asc({a: v[i] for a, v in vals.items()}).items():
+                    daz.setdefault(a, {}).setdefault(str(n), [None] * 6)[i] = {"m": round(vals[a][i], 2), "r": rk}
+    except Exception as e:  # noqa: BLE001
+        print(f"  Aviso: zonas de assistência indisponíveis: {e}", file=sys.stderr)
+
     defense = {a: {"pos": pos_rank.get(a, {"G": 15, "F": 15, "C": 15}),
                    "zone": [{"r": zone_rank.get(a, [15] * 6)[i], "f": round(tfreq.get(a, [0] * 6)[i]),
                              "fg": round(tfg.get(a, [0] * 6)[i], 1), "fr": fg_rank.get(a, [15] * 6)[i],
                              "m": round(tfgm.get(a, [0] * 6)[i], 2)} for i in range(6)],
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
                    "pt": tppp.get(a, {}), "ptv": tpppv.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {}),
-                   "zl": dzone_n.get(a, {})}
+                   "zl": dzone_n.get(a, {}), "az": daz.get(a, {})}
                for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.

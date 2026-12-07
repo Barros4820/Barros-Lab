@@ -309,7 +309,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 <section class="card ptt">
   <div class="ch"><h2>Tipos de jogada</h2></div>
   <div id="ptt"></div>
-  <p class="note">Pontos por jogo do jogador em cada tipo de jogada (Synergy, NBA.com) e % do total. Ranking da defesa adversária: pontos por posse concedidos (#30 = concede mais) — verde favorável, laranja mais ou menos, vermelho nos 8 piores. Matchup de jogadas: média dos rankings pesada pelos pontos que ele faz em cada tipo (20+ favorável, 10 ou menos difícil).</p>
+  <p class="note">Pontos por jogo do jogador em cada tipo de jogada (Synergy, NBA.com) e % do total. Ranking da defesa adversária: pontos sofridos por jogo nessa jogada, como o PropsMadness (#30 = sofre mais) — verde favorável, laranja mais ou menos, vermelho nos 8 piores. Matchup de jogadas: média dos rankings pesada pelos pontos que ele faz em cada tipo (20+ favorável, 10 ou menos difícil).</p>
 </section>
 </div>
 <div class="gcol">
@@ -1084,7 +1084,10 @@ function fromReal(st,ln,hi){
   const markB2B=gl=>{const ds=new Set(gl.map(G=>ymd(G.date)));for(const G of gl){const a=new Date(G.date),b=new Date(G.date);a.setDate(a.getDate()-1);b.setDate(b.getDate()+1);G.b2b2=ds.has(ymd(a));G.b2b1=ds.has(ymd(b))}};
   for(const t in LL)markB2B(LL[t]);for(const t in TT)for(const p of TT[t].p)markB2B(p.prevG);
   for(const k in TEAMS)delete TEAMS[k];
-  Object.assign(TEAMS,TT);Object.assign(LOG,LL);SEAS=st.season||'';VS=st.vs||null;AVG=st.avg||{};HI=hi||{};HG=(hi&&hi._games)||{};DEF=st.defense||null;MKR=null;AZR=null;SHR=null;GAMES.length=0;GAMES.push(...GG);
+  Object.assign(TEAMS,TT);Object.assign(LOG,LL);SEAS=st.season||'';VS=st.vs||null;AVG=st.avg||{};HI=hi||{};HG=(hi&&hi._games)||{};DEF=st.defense||null;MKR=null;AZR=null;SHR=null;
+  // tipos de jogada: ranking pelos pontos sofridos por jogo (como o PropsMadness), se os dados existirem
+  if(DEF){const ks=new Set();for(const t in DEF)for(const k in (DEF[t].ptx||{}))ks.add(k);
+    for(const k of ks){const v=[];for(const t in DEF){const x=(DEF[t].ptx||{})[k];if(x&&x.pts!=null)v.push([t,x.pts])}v.sort((x,y)=>x[1]-y[1]||String(x[0]).localeCompare(String(y[0])));v.forEach(([t],n)=>{(DEF[t].pt||(DEF[t].pt={}))[k]=rk1(v,n)})}}GAMES.length=0;GAMES.push(...GG);
   return true;
 }
 async function start(){

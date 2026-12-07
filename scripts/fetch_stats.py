@@ -437,7 +437,7 @@ def main():
                                player_or_team_abbreviation="T", type_grouping_nullable="defensive", per_mode_simple="PerGame")):
                 a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r.get("TEAM_ID"))
                 if a:
-                    vals[a] = r.get("PPP") or 0
+                    vals[a] = r.get("PTS") or 0  # pontos sofridos por jogo nesta jogada (como o PropsMadness)
                     tpppv.setdefault(a, {})[pt] = round(r.get("PPP") or 0, 3)
                     tptx.setdefault(a, {})[pt] = {"pts": round(r.get("PTS") or 0, 2), "poss": round(r.get("POSS") or 0, 2),
                                                   "freq": round(100 * (r.get("POSS_PCT") or 0), 1)}

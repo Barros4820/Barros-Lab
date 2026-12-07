@@ -240,6 +240,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .court .z{stroke:#0a0a0a;stroke-width:3;stroke-linejoin:round;transition:fill .25s}
 .court .cl{fill:none;stroke:#0a0a0a;stroke-width:1.5;opacity:.45}
 .court .pill{fill:#fff;stroke:#3b2a14;stroke-opacity:.25}
+.court .zl.strong .pill{stroke:#0a0a0a;stroke-opacity:1;stroke-width:2.5}.court .zl.strong .pt{font-weight:800}.court .zl.faint{opacity:.55}
 .court .pt{font:700 13px Inter,sans-serif;fill:#121417}
 .ins{font-size:15px;margin:10px 0 0}
 .mscore{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:8px}.mscore span{font-size:13px;color:var(--mut);font-weight:600}.mscore b{font-size:24px}.mscore em{font-style:normal;font-weight:700}.mscore em:last-child:not(.good):not(.bad):not(.mid){font-weight:500;font-size:12px;color:var(--mut)}.msep{flex-basis:100%;height:0}
@@ -681,20 +682,24 @@ function renderDetail(){
 }
 const C0=[251,233,204],C1=[226,110,24];
 const mix=t=>`rgb(${C0.map((c,i)=>Math.round(c+(C1[i]-c)*t)).join(',')})`;
+const ZC={g:'#b3bd63',y:'#efc13c',o:'#e58a3c',r:'#d9534f'};
+const zRank=r=>r>=23?ZC.g:r>=13?ZC.y:r>=7?ZC.o:ZC.r;
+const zFreq=f=>f>=25?ZC.g:f>=12?ZC.y:f>=6?ZC.o:ZC.r;
 function renderZones(){
   const p=player(),o=opp(p),D=TEAMS[o].def;
   const maxF=Math.max(...p.zone.map(z=>z.f));
   let lab='';
   ZN.forEach(([k],i)=>{
     const pz=p.zone[i],r=D.zone[i].r,df=D.zone[i].f,fr=D.zone[i].fr??r;
-    $('#z-'+k).setAttribute('fill',S.zm==='p'?mix(pz.f/maxF):S.zm==='v'?(pz.f<5?'#8b929c':TIERC[tier(fr)]):TIERC[tier(r)]);
+    $('#z-'+k).setAttribute('fill',S.zm==='p'?zFreq(pz.f):zRank(S.zm==='v'?fr:r));
     const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:S.zm==='v'?`${pz.f}% | #${fr}`:`${Math.round(df)}% · #${r}`;
     const fs=matchMedia('(max-width:600px)').matches?19:13,w=txt.length*fs*0.56+12,ph=fs+9,[x,y]=ZPOS[k];
-    lab+=`<rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text>`;
+    const cls=S.zm==='v'?(pz.f>=15?' strong':pz.f<5?' faint':''):'';
+    lab+=`<g class="zl${cls}"><rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text></g>`;
   });
   $('#zlabels').innerHTML=lab;
-  $('#zleg').style.display=S.zm==='p'?'none':'';
-  $('#zgrey').hidden=S.zm!=='v';
+  $('#zleg').innerHTML=S.zm==='p'?`<span><i style="background:${ZC.g}"></i>25%+ dos lançamentos</span><span><i style="background:${ZC.y}"></i>12–24%</span><span><i style="background:${ZC.o}"></i>6–11%</span><span><i style="background:${ZC.r}"></i>até 5%</span>`
+    :`<span><i style="background:${ZC.g}"></i>#23–30 favorável</span><span><i style="background:${ZC.y}"></i>#13–22</span><span><i style="background:${ZC.o}"></i>#7–12</span><span><i style="background:${ZC.r}"></i>#1–6 difícil</span>${S.zm==='v'?'<span><b>contorno preto</b> = zona com 15%+ dos lançamentos dele</span>':''}`;
   const top=p.zone.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],useFg=S.zm==='v'&&D.zone[top].fr!=null,r=useFg?D.zone[top].fr:D.zone[top].r;
   const tf=p.zone.reduce((s,z)=>s+z.f,0)||1,wr=p.zone.reduce((s,z,i)=>s+z.f*(D.zone[i].fr??D.zone[i].r),0)/tf,wt=mTier(wr);
   // eficácia esperada: FG% do jogador em cada zona ajustado pelo FG% que esta defesa concede face à média da liga

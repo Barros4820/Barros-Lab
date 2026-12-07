@@ -340,6 +340,47 @@ def main():
                     pzone_n.setdefault(pid, {})[str(n)] = pzone[pid]
                 else:
                     pzone_n.setdefault(pid, {})[str(n)] = byw[pick][pid]
+    # ---- zonas do jogador como o PropsMadness: % dos PONTOS feitos em cada zona (cestos × 2 ou 3) ----
+    # (calibrado com 14 prints: bate certo na época; L5/L10 = últimos jogos que ele jogou)
+    try:
+        sc = call(shotchartdetail.ShotChartDetail, team_id=0, player_id=0, context_measure_simple="FGA",
+                  season_nullable=season, season_type_all_star="Regular Season")
+        ZB = {z: i for i, z in enumerate(ZONES)}
+        raw = [[r["PLAYER_ID"], r["GAME_ID"], r["LOC_X"], r["LOC_Y"], r["SHOT_MADE_FLAG"],
+                ZB.get(r["SHOT_ZONE_BASIC"], 6), 1 if "3PT" in (r["SHOT_TYPE"] or "") else 0] for r in rows(sc)]
+        with open(os.path.join(os.path.dirname(OUT), "shots_raw.json"), "w") as f:
+            json.dump({"season": season, "cols": ["pid", "gid", "x", "y", "made", "zone_nba", "is3"], "shots": raw},
+                      f, separators=(",", ":"))
+        bysh = {}
+        for s_ in raw:
+            if s_[5] < 6:
+                bysh.setdefault(s_[0], []).append(s_)
+
+        def zstats(sh):
+            pts, att, made = [0] * 6, [0] * 6, [0] * 6
+            for s_ in sh:
+                att[s_[5]] += 1
+                if s_[4]:
+                    made[s_[5]] += 1
+                    pts[s_[5]] += 3 if s_[6] else 2
+            tp, ta = sum(pts), sum(att)
+            if not ta:
+                return None
+            return [{"f": round(100 * pts[i] / tp) if tp else 0, "fa": round(100 * att[i] / ta),
+                     "fg": round(100 * made[i] / att[i]) if att[i] else 0} for i in range(6)]
+        for pid, sh in bysh.items():
+            g = sorted({s_[1] for s_ in sh})
+            z0 = zstats(sh)
+            if z0:
+                pzone[pid] = z0
+            for n in (5, 10):
+                keep = set(g[-n:])
+                zn = zstats([s_ for s_ in sh if s_[1] in keep])
+                if zn:
+                    pzone_n.setdefault(pid, {})[str(n)] = zn
+        print(f"  zonas por pontos: {len(bysh)} jogadores, {len(raw)} lançamentos")
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        print(f"  Aviso: shot chart indisponível (zonas ficam pela % de lançamentos): {e}", file=sys.stderr)
     tfreq, tfg, tfgm = {}, {}, {}
     for r in tz:
         a = abbr_by_id.get(r["TEAM_ID"])
@@ -700,20 +741,6 @@ def main():
                 for pid, zs in pzone.items()}
         with open(os.path.join(os.path.dirname(OUT), "zones_all.json"), "w") as f:
             json.dump(zall, f, separators=(",", ":"))
-        # todos os lançamentos da liga com coordenadas (para calibrar as zonas ao estilo PropsMadness)
-        try:
-            sc = call(shotchartdetail.ShotChartDetail, team_id=0, player_id=0, context_measure_simple="FGA",
-                      season_nullable=season, season_type_all_star="Regular Season")
-            ZB = {"Restricted Area": 0, "In The Paint (Non-RA)": 1, "Mid-Range": 2, "Left Corner 3": 3,
-                  "Right Corner 3": 4, "Above the Break 3": 5}
-            raw = [[r["PLAYER_ID"], r["GAME_ID"], r["LOC_X"], r["LOC_Y"], r["SHOT_MADE_FLAG"],
-                    ZB.get(r["SHOT_ZONE_BASIC"], 6), 1 if "3PT" in (r["SHOT_TYPE"] or "") else 0] for r in rows(sc)]
-            with open(os.path.join(os.path.dirname(OUT), "shots_raw.json"), "w") as f:
-                json.dump({"season": season, "cols": ["pid", "gid", "x", "y", "made", "zone_nba", "is3"], "shots": raw},
-                          f, separators=(",", ":"))
-            print(f"  {len(raw)} lançamentos com coordenadas")
-        except (Exception, SystemExit) as e:  # noqa: BLE001
-            print(f"  Aviso: shot chart indisponível: {e}", file=sys.stderr)
     except Exception as e:  # noqa: BLE001
         print(f"  Aviso: league.json não gravado: {e}", file=sys.stderr)
     with open(OUT, "w") as f:

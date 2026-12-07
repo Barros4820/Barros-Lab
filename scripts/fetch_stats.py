@@ -333,7 +333,13 @@ def main():
                     if c is None or c >= n:
                         break
             if pick:
-                pzone_n.setdefault(pid, {})[str(n)] = byw[pick][pid]
+                c = played(pid, pick)
+                if c is not None and c < n and pid in pzone:
+                    # jogou menos de n jogos nas janelas pedidas (lesão, regresso): os últimos n jogos dele
+                    # estão mais atrás, por isso a época toda é a melhor aproximação
+                    pzone_n.setdefault(pid, {})[str(n)] = pzone[pid]
+                else:
+                    pzone_n.setdefault(pid, {})[str(n)] = byw[pick][pid]
     tfreq, tfg, tfgm = {}, {}, {}
     for r in tz:
         a = abbr_by_id.get(r["TEAM_ID"])

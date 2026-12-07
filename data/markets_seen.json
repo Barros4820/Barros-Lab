@@ -1,19 +1,19 @@
 {
- "at": "2026-12-07T22:30+00:00",
+ "at": "2026-12-07T23:01+00:00",
  "types": {
-  "player_assists | -": 86,
-  "player_blocks | -": 23,
-  "player_double_double | -": 52,
-  "player_made_threes | -": 95,
-  "player_points | -": 130,
-  "player_points_+_assists | -": 95,
-  "player_points_+_rebounds | -": 120,
-  "player_points_+_rebounds_+_assists | -": 96,
-  "player_rebounds | -": 127,
-  "player_rebounds_+_assists | -": 85,
-  "player_steals | -": 37,
-  "player_triple_double | -": 12,
+  "player_assists | -": 99,
+  "player_blocks | -": 25,
+  "player_double_double | -": 66,
+  "player_made_threes | -": 121,
+  "player_points | -": 159,
+  "player_points_+_assists | -": 118,
+  "player_points_+_rebounds | -": 138,
+  "player_points_+_rebounds_+_assists | -": 120,
+  "player_rebounds | -": 152,
+  "player_rebounds_+_assists | -": 102,
+  "player_steals | -": 45,
+  "player_triple_double | -": 14,
   "point_spread | -": 10,
-  "total_points | -": 10
+  "total_points | -": 12
  }
 }

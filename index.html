@@ -838,6 +838,25 @@ function renderCtx(){
     const bb=[b2b(p.team)&&`${esc(p.team)} em B2B`,b2b(o)&&`${esc(o)} em B2B`].filter(Boolean);
     if(bb.length)r1.push(`<span class="hl">${bb.join(' · ')}</span>`);
     card('Jogo',r1)}
+  // casa / fora
+  {const hm=cur.filter(G=>G.home),aw=cur.filter(G=>!G.home),isH=g&&g.h===p.team,hl=(on,t)=>on?`<span class="hl">${t}</span>`:t;
+   if(hm.length&&aw.length)card(`Casa / fora · ${m[1].toLowerCase()}`,[`${hl(isH,`Casa <b>${f1(av(hm,f))}</b> (${hm.length} j)`)} · ${hl(!isH,`Fora <b>${f1(av(aw,f))}</b> (${aw.length} j)`)}`])}
+  // descanso
+  if(g){const tg=[...LOG[p.team]].sort((x,y)=>x.date-y.date),dd=(a,b)=>Math.round((b-a)/864e5);
+    const rest=new Map();tg.forEach((G,i)=>rest.set(G,i?dd(tg[i-1].date,G.date)-1:9));
+    const us=new Date(new Date(g.utc).getTime()-6*36e5),gd=new Date(us.toISOString().slice(0,10)+'T12:00:00'),last=tg.length?tg[tg.length-1].date:null;
+    const today=last?dd(last,gd)-1:null,b0=cur.filter(G=>rest.get(G)===0),b1=cur.filter(G=>rest.get(G)===1),b2=cur.filter(G=>rest.get(G)>=2);
+    const lab=today==null?'—':today<=0?'<span class="hl">B2B</span>':today===1?'1 dia':`${today} dias`;
+    const rs=[`Hoje: <b>${lab}</b>`];const parts=[b0.length&&`B2B <b>${f1(av(b0,f))}</b> (${b0.length})`,b1.length&&`1 dia <b>${f1(av(b1,f))}</b> (${b1.length})`,b2.length&&`2+ <b>${f1(av(b2,f))}</b> (${b2.length})`].filter(Boolean);
+    if(parts.length)rs.push(parts.join(' · '));card('Descanso',rs)}
+  // H2H
+  {const hc=cur.filter(G=>G.opp===o),hp=(p.prevG||[]).filter(G=>G.opp===o),rs=[];
+   if(hc.length)rs.push(`Esta época <b>${f1(av(hc,f))}</b> (${hc.length} j): ${hc.map(G=>f(G.rows[p.id])).join(', ')}`);
+   if(hp.length)rs.push(`Época passada <b>${f1(av(hp,f))}</b> (${hp.length} j)`);
+   card(`H2H vs ${esc(o)}`,rs.length?rs:['Sem jogos contra eles'])}
+  // ritmo
+  {const pr=t=>((DEF&&DEF[t]&&DEF[t].opp)||{})['0']?.pace;const a1=pr(p.team),a2=pr(o);
+   if(a1||a2)card('Ritmo (pace)',[`${esc(p.team)} <b>#${a1??'—'}</b> · ${esc(o)} <b>#${a2??'—'}</b>`,`<span style="font-size:10.5px">#30 = mais posses por jogo</span>`])}
   // 6. parecidos contra este adversário
   const ss=S.simSum;if(ss&&ss.n){const c=ss.ad>0.05?'good':ss.ad<-0.05?'bad':'';card(`Parecidos vs ${esc(o)}`,[`${ss.n} jogos · <b class="${c}">${ss.ad>=0?'+':''}${ss.ad.toFixed(1)}</b> vs ${ss.nl===ss.n?'linha de fecho':ss.nl?'linha/média':'média'}`,`${ss.nl} com linha · ${ss.n-ss.nl} com média · over ${ss.hits}/${ss.n}`])}
   el.innerHTML=C.join('');

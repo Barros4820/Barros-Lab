@@ -553,7 +553,7 @@ const OPGRP=()=>({def:['op:mk',...Object.keys(OPN).map(k=>'op:'+k),'op:sh0','op:
 const tfHas=(t,p,k)=>{const OT=((DEF||{})[t]?.opp||{})[String(S.ftf)];return !!OT&&(OT[k]!=null||(k==='mk'&&S.mk==='pts'&&OT[p.pos]!=null))};
 let SHR=null;
 // ranking dos tipos de lançamento concedidos (shx: cestos por jogo 'm', FG% 'fg'); #30 = concede mais
-function shRank(t,i,tf=0,met='m'){if(!DEF)return null;SHR=SHR||{};const k=tf+'|'+met;if(!SHR[k]){const R={};for(let j=0;j<3;j++){const v=[];for(const a in DEF){const x=(((DEF[a].shx||{})[String(tf)])||[])[j];if(x&&x[met]!=null)v.push([a,x[met]])}v.sort((x,y)=>x[1]-y[1]);v.forEach(([a],n)=>{(R[a]||(R[a]=[]))[j]=n+1})}SHR[k]=R}return ((SHR[k][t])||[])[i]??null}
+function shRank(t,i,tf=0,met='m'){if(!DEF)return null;SHR=SHR||{};const k=tf+'|'+met;if(!SHR[k]){const R={};for(let j=0;j<3;j++){const v=[];for(const a in DEF){const x=(((DEF[a].shx||{})[String(tf)])||[])[j];if(x&&x[met]!=null)v.push([a,x[met]])}v.sort((x,y)=>x[1]-y[1]||String(x[0]).localeCompare(String(y[0])));v.forEach(([a],n)=>{(R[a]||(R[a]=[]))[j]=n+1})}SHR[k]=R}return ((SHR[k][t])||[])[i]??null}
 function oppRank(t,p,k,tf=0){
   if(!DEF)return null;
   if(k.startsWith('sh')){const r=shRank(t,+k.slice(2),tf,'m');if(r!=null)return r}
@@ -751,7 +751,7 @@ const zFreq=f=>f>=25?ZC.g:f>=12?ZC.y:f>=6?ZC.o:ZC.r;
 const pZ=(p,tf)=>tf&&p.zl&&p.zl[tf]?p.zl[tf]:p.zone;
 let MKR=null;
 // ranking de cestos concedidos por zona (frequência × FG%, como o PropsMadness); #30 = concede mais
-function mkRank(tf){MKR=MKR||{};const k=String(tf);if(MKR[k])return MKR[k];const R={};for(let i=0;i<6;i++){const v=[];for(const t in DEF||{}){const D=DEF[t],z=tf?(((D.zl||{})[k]||[])[i]):(D.zone||[])[i];if(z&&(z.m!=null||(z.f!=null&&z.fg!=null)))v.push([t,z.m??z.f*z.fg])}v.sort((a,b)=>a[1]-b[1]);v.forEach(([t],j)=>{(R[t]||(R[t]=[]))[i]=j+1})}return MKR[k]=R}
+function mkRank(tf){MKR=MKR||{};const k=String(tf);if(MKR[k])return MKR[k];const R={};for(let i=0;i<6;i++){const v=[];for(const t in DEF||{}){const D=DEF[t],z=tf?(((D.zl||{})[k]||[])[i]):(D.zone||[])[i];if(z&&(z.m!=null||(z.f!=null&&z.fg!=null)))v.push([t,z.m??z.f*z.fg])}v.sort((a,b)=>a[1]-b[1]||String(a[0]).localeCompare(String(b[0])));v.forEach(([t],j)=>{(R[t]||(R[t]=[]))[i]=j+1})}return MKR[k]=R}
 function dZ0(D,tf,i){const s=D.zone[i],base={fr:s.fr??s.r,fg:s.fg,f:s.f,r:s.r};if(!tf)return base;const fr=((D.opp||{})[String(tf)]||{})['z'+i];if(fr==null)return {...base,fb:1};const L=((D.zl||{})[String(tf)]||[])[i]||{};return {fr,fg:L.fg??null,f:L.f??null,r:null}}
 function dZ(D,tf,i,met,t){const d=dZ0(D,tf,i);if(met==='mk'&&t&&DEF){const r=((mkRank(d.fb?0:tf)[t])||[])[i];if(r!=null)return {...d,fr:r}}return d}
 // ---- zonas de assistência: para onde vão as assistências dele e quantos cestos assistidos a defesa sofre em cada zona ----
@@ -760,7 +760,7 @@ const AZ=[['ra','Restricted area',[0]],['mid','Meia-distância e garrafão',[1,2
 let AZR=null;
 function azDef(tf){AZR=AZR||{};const k=String(tf);if(AZR[k])return AZR[k];const R={};
   for(let j=0;j<AZ.length;j++){const v=[];for(const t in DEF||{}){const a=((DEF[t].az||{})[k]);if(!a)continue;v.push([t,AZ[j][2].reduce((s,i)=>s+((a[i]||{}).m||0),0)])}
-    v.sort((x,y)=>x[1]-y[1]);v.forEach(([t,m],n)=>{(R[t]||(R[t]=[]))[j]={m,r:n+1}})}
+    v.sort((x,y)=>x[1]-y[1]||String(x[0]).localeCompare(String(y[0])));v.forEach(([t,m],n)=>{(R[t]||(R[t]=[]))[j]={m,r:n+1}})}
   return AZR[k]=R}
 function renderAZones(){
   const p=player(),o=opp(p),ptf=S.zp,dtf=S.zd,P=p.az[String(ptf)]||p.az['0'],pfb=ptf&&!p.az[String(ptf)];

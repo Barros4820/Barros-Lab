@@ -58,6 +58,9 @@ def _secs(clock):
     return int(m.group(1)) * 60 + float(m.group(2)) if m else None
 
 
+DIAG = []
+
+
 def stints_from_actions(acts, gid, roster, mins, idname=None):
     """Reconstrói quem estava em campo e devolve, por equipa, os períodos ('stints') com a mesma
     formação: [segundos, [5 ids], {id: [pts, reb, ast, fgm, fga, 3pm, 3pa, ftm, fta, tov]}, [fga, fta, tov da equipa]]."""
@@ -104,7 +107,11 @@ def stints_from_actions(acts, gid, roster, mins, idname=None):
                     o_ = pid
                 elif i_ is None and o_ != pid:
                     i_ = pid
+            if (i_ is None or o_ is None) and DIAG is not None and len(DIAG) < 300:
+                DIAG.append([gid, t, a.get("description"), a.get("personId"), sorted(on_) if oncourt is not None else None])
             return [(i_, o_)]
+        if DIAG is not None and len(DIAG) < 300:
+            DIAG.append([gid, t, a.get("description"), a.get("personId"), "sem SUB:"])
         return []
     for per in periods:
         pa = [a for a in acts if a.get("period") == per]
@@ -230,7 +237,7 @@ def assists_by_zone(season, plog, team_games, max_new=450):
         full = _nm(r["PLAYER_NAME"])
         roster[(r["GAME_ID"], r["TEAM_ABBREVIATION"])].setdefault(full, set()).add(r["PLAYER_ID"])
     gids = sorted({g for tg in team_games.values() for g in tg})
-    todo = [g for g in gids if g not in G or (incomplete(SG.get(g)) and not (SG.get(g) or {}).get("_v2"))][:max_new]
+    todo = [g for g in gids if g not in G or (incomplete(SG.get(g)) and not (SG.get(g) or {}).get("_v3"))][:max_new]
     if todo:
         print(f"Play-by-play (assistências e on/off): {len(todo)} jogos novos…")
     for n, gid in enumerate(todo):
@@ -266,7 +273,7 @@ def assists_by_zone(season, plog, team_games, max_new=450):
                 stn = stints_from_actions(acts, gid, roster, mins, idname)
                 if stn:
                     SG[gid] = {t: [[s[0], s[1], {str(k): v for k, v in s[2].items()}, s[3]] for s in v] for t, v in stn.items()}
-                    SG[gid]["_v2"] = 1
+                    SG[gid]["_v3"] = 1
             except Exception as e:  # noqa: BLE001
                 print(f"  Aviso: on/off {gid}: {e}", file=sys.stderr)
         except Exception as e:  # noqa: BLE001
@@ -276,6 +283,10 @@ def assists_by_zone(season, plog, team_games, max_new=450):
             json.dump(scache, open(spath, "w"), separators=(",", ":"))
     json.dump(cache, open(path, "w"), separators=(",", ":"))
     json.dump(scache, open(spath, "w"), separators=(",", ":"))
+    try:  # diagnóstico: substituições que não foi possível ler (para corrigir nomes)
+        json.dump({"n": len(DIAG), "items": DIAG}, open(os.path.join(os.path.dirname(OUT), "pbp_diag.json"), "w"), ensure_ascii=False, indent=0)
+    except OSError:
+        pass
     return G
 
 def q1_logs(season):

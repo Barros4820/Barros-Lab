@@ -117,7 +117,7 @@ def run():
     for line in r.stderr.splitlines():
         if "Aviso" in line:
             log(line.strip()[:300])
-    git("add", *[f for f in ("data/stats.json", "data/league.json", "data/pbp_assists.json", "data/zones_all.json", "data/shots_raw.json", "data/pbp_stints.json", "data/onoff", "data/potast.json", "data/injuries.json", "data/lines.json", "data/history.json")
+    git("add", *[f for f in ("data/stats.json", "data/league.json", "data/pbp_assists.json", "data/zones_all.json", "data/shots_raw.json", "data/pbp_stints.json", "data/onoff", "data/pbp_diag.json", "data/potast.json", "data/injuries.json", "data/lines.json", "data/history.json")
                  if os.path.exists(os.path.join(ROOT, f))])
     if git("diff", "--cached", "--quiet").returncode == 0:
         log("Sem alterações.")

@@ -58,13 +58,26 @@ def _secs(clock):
     return int(m.group(1)) * 60 + float(m.group(2)) if m else None
 
 
-def stints_from_actions(acts, gid, roster, mins):
+def stints_from_actions(acts, gid, roster, mins, idname=None):
     """Reconstrói quem estava em campo e devolve, por equipa, os períodos ('stints') com a mesma
     formação: [segundos, [5 ids], {id: [pts, reb, ast, fgm, fga, 3pm, 3pa, ftm, fta, tov]}, [fga, fta, tov da equipa]]."""
-    def pid_of(t, name):
+    idname = idname or {}
+
+    def pid_of(t, name, pool=None):
+        """Nome do play-by-play -> id. Com apelidos repetidos (dois Williams…) usa a inicial do nome
+        e quem está (ou não) em campo nesse momento."""
         cand = roster.get((gid, t), {})
-        ids = cand.get(_nm(name)) or cand.get(_nm(name.split(" ")[-1]))
-        return next(iter(ids)) if ids and len(ids) == 1 else None
+        name = (name or "").strip()
+        ini = None
+        mm = re.match(r"^([A-Za-z]{1,3})\.\s*(.+)$", name)
+        if mm:
+            ini, name = mm.group(1).lower(), mm.group(2)
+        ids = set(cand.get(_nm(name)) or cand.get(_nm(name.split(" ")[-1])) or set())
+        if len(ids) > 1 and ini:
+            ids = {i for i in ids if _nm(idname.get(i, ""))[:len(ini)] == ini} or ids
+        if len(ids) > 1 and pool is not None:
+            ids = (ids & set(pool)) or ids
+        return next(iter(ids)) if len(ids) == 1 else None
     teams = sorted({a.get("teamTricode") for a in acts if a.get("teamTricode")})
     if len(teams) != 2:
         return None
@@ -72,7 +85,9 @@ def stints_from_actions(acts, gid, roster, mins):
     out = {t: [] for t in teams}
     prev_end = {t: [] for t in teams}
 
-    def subs(a):
+    allids = lambda t: {x for v in roster.get((gid, t), {}).values() for x in v}
+
+    def subs(a, oncourt=None):
         """[(id_que_entra, id_que_sai)] de uma substituição."""
         t = a.get("teamTricode")
         st = (a.get("subType") or "").lower()
@@ -80,7 +95,16 @@ def stints_from_actions(acts, gid, roster, mins):
             return [(a["personId"], None)] if st == "in" else [(None, a["personId"])]
         m = SUB_RE.search(a.get("description") or "")
         if m:
-            return [(pid_of(t, m.group(1)), pid_of(t, m.group(2)))]
+            on_ = set(oncourt or [])
+            bench = (allids(t) - on_) if oncourt is not None else None
+            i_, o_ = pid_of(t, m.group(1), bench), pid_of(t, m.group(2), on_ if oncourt is not None else None)
+            pid = a.get("personId")
+            if pid in allids(t):  # o id da ação é um dos dois: completa o que faltar
+                if o_ is None and i_ != pid:
+                    o_ = pid
+                elif i_ is None and o_ != pid:
+                    i_ = pid
+            return [(i_, o_)]
         return []
     for per in periods:
         pa = [a for a in acts if a.get("period") == per]
@@ -131,7 +155,7 @@ def stints_from_actions(acts, gid, roster, mins):
             at = (a.get("actionType") or "").lower()
             desc = a.get("description") or ""
             if at == "substitution" and t in on:
-                sw = subs(a)
+                sw = subs(a, on[t])
                 if sw:
                     close(t)
                     for i, o in sw:
@@ -195,6 +219,10 @@ def assists_by_zone(season, plog, team_games, max_new=450):
         scache = {"season": season, "games": {}}
     SG = scache["games"]
     mins = {(r["GAME_ID"], r["PLAYER_ID"]): float(r["MIN"] or 0) for r in plog}
+    idname = {r["PLAYER_ID"]: r["PLAYER_NAME"] for r in plog}
+
+    def incomplete(x):  # algum lado com menos de 47 min reconstruídos -> voltar a ler
+        return not x or any(sum(s[0] for s in v) < 47 * 60 for k, v in x.items() if not k.startswith("_"))
     roster = {}  # (gid, equipa) -> {apelido normalizado: [ids]}
     for r in plog:
         last = _nm(r["PLAYER_NAME"].split(" ", 1)[-1])
@@ -202,7 +230,7 @@ def assists_by_zone(season, plog, team_games, max_new=450):
         full = _nm(r["PLAYER_NAME"])
         roster[(r["GAME_ID"], r["TEAM_ABBREVIATION"])].setdefault(full, set()).add(r["PLAYER_ID"])
     gids = sorted({g for tg in team_games.values() for g in tg})
-    todo = [g for g in gids if g not in G or g not in SG][:max_new]
+    todo = [g for g in gids if g not in G or (incomplete(SG.get(g)) and not (SG.get(g) or {}).get("_v2"))][:max_new]
     if todo:
         print(f"Play-by-play (assistências e on/off): {len(todo)} jogos novos…")
     for n, gid in enumerate(todo):
@@ -235,9 +263,10 @@ def assists_by_zone(season, plog, team_games, max_new=450):
                 out.append([t, next(iter(ids)), assist_zone(a), a.get("xLegacy") or 0])
             G[gid] = out
             try:
-                stn = stints_from_actions(acts, gid, roster, mins)
+                stn = stints_from_actions(acts, gid, roster, mins, idname)
                 if stn:
                     SG[gid] = {t: [[s[0], s[1], {str(k): v for k, v in s[2].items()}, s[3]] for s in v] for t, v in stn.items()}
+                    SG[gid]["_v2"] = 1
             except Exception as e:  # noqa: BLE001
                 print(f"  Aviso: on/off {gid}: {e}", file=sys.stderr)
         except Exception as e:  # noqa: BLE001

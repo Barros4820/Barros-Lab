@@ -76,6 +76,9 @@ def stints_from_actions(acts, gid, roster, mins, idname=None):
         if mm:
             ini, name = mm.group(1).lower(), mm.group(2)
         ids = set(cand.get(_nm(name)) or cand.get(_nm(name.split(" ")[-1])) or set())
+        if len(ids) > 1:  # "Carter" vs "Carter Jr.": o sufixo distingue
+            jr = lambda s: bool(re.search(r"\b(jr|sr|ii|iii|iv)\b", (s or "").lower()))
+            ids = {i for i in ids if jr(idname.get(i, "")) == jr(name)} or ids
         if len(ids) > 1 and ini:
             ids = {i for i in ids if _nm(idname.get(i, ""))[:len(ini)] == ini} or ids
         if len(ids) > 1 and pool is not None:
@@ -236,8 +239,11 @@ def assists_by_zone(season, plog, team_games, max_new=450):
         roster.setdefault((r["GAME_ID"], r["TEAM_ABBREVIATION"]), {}).setdefault(last, set()).add(r["PLAYER_ID"])
         full = _nm(r["PLAYER_NAME"])
         roster[(r["GAME_ID"], r["TEAM_ABBREVIATION"])].setdefault(full, set()).add(r["PLAYER_ID"])
+        words = [w for w in r["PLAYER_NAME"].split() if _nm(w)]  # também só a última palavra (Konan Niederhauser -> Niederhauser)
+        if len(words) > 2:
+            roster[(r["GAME_ID"], r["TEAM_ABBREVIATION"])].setdefault(_nm(words[-1]), set()).add(r["PLAYER_ID"])
     gids = sorted({g for tg in team_games.values() for g in tg})
-    todo = [g for g in gids if g not in G or (incomplete(SG.get(g)) and not (SG.get(g) or {}).get("_v3"))][:max_new]
+    todo = [g for g in gids if g not in G or (incomplete(SG.get(g)) and not (SG.get(g) or {}).get("_v4"))][:max_new]
     if todo:
         print(f"Play-by-play (assistências e on/off): {len(todo)} jogos novos…")
     for n, gid in enumerate(todo):
@@ -273,7 +279,7 @@ def assists_by_zone(season, plog, team_games, max_new=450):
                 stn = stints_from_actions(acts, gid, roster, mins, idname)
                 if stn:
                     SG[gid] = {t: [[s[0], s[1], {str(k): v for k, v in s[2].items()}, s[3]] for s in v] for t, v in stn.items()}
-                    SG[gid]["_v3"] = 1
+                    SG[gid]["_v4"] = 1
             except Exception as e:  # noqa: BLE001
                 print(f"  Aviso: on/off {gid}: {e}", file=sys.stderr)
         except Exception as e:  # noqa: BLE001

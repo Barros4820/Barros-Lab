@@ -49,6 +49,132 @@ def assist_zone(a):
     return 2
 
 
+SUB_RE = re.compile(r"SUB:\s*(.+?)\s+FOR\s+(.+)$", re.I)
+
+
+def _secs(clock):
+    """'PT11M45.00S' -> segundos que faltam no período."""
+    m = re.match(r"PT(\d+)M([\d.]+)S", clock or "")
+    return int(m.group(1)) * 60 + float(m.group(2)) if m else None
+
+
+def stints_from_actions(acts, gid, roster, mins):
+    """Reconstrói quem estava em campo e devolve, por equipa, os períodos ('stints') com a mesma
+    formação: [segundos, [5 ids], {id: [pts, reb, ast, fgm, fga, 3pm, 3pa, ftm, fta, tov]}, [fga, fta, tov da equipa]]."""
+    def pid_of(t, name):
+        cand = roster.get((gid, t), {})
+        ids = cand.get(_nm(name)) or cand.get(_nm(name.split(" ")[-1]))
+        return next(iter(ids)) if ids and len(ids) == 1 else None
+    teams = sorted({a.get("teamTricode") for a in acts if a.get("teamTricode")})
+    if len(teams) != 2:
+        return None
+    periods = sorted({a.get("period") for a in acts if a.get("period")})
+    out = {t: [] for t in teams}
+    prev_end = {t: [] for t in teams}
+
+    def subs(a):
+        """[(id_que_entra, id_que_sai)] de uma substituição."""
+        t = a.get("teamTricode")
+        st = (a.get("subType") or "").lower()
+        if st in ("in", "out") and a.get("personId"):
+            return [(a["personId"], None)] if st == "in" else [(None, a["personId"])]
+        m = SUB_RE.search(a.get("description") or "")
+        if m:
+            return [(pid_of(t, m.group(1)), pid_of(t, m.group(2)))]
+        return []
+    for per in periods:
+        pa = [a for a in acts if a.get("period") == per]
+        plen = 720 if per <= 4 else 300
+        first = {t: {} for t in teams}  # id -> 'in' se a 1.ª ação é entrar
+        for a in pa:
+            t = a.get("teamTricode")
+            if t not in first:
+                continue
+            if (a.get("actionType") or "").lower() == "substitution":
+                for i, o in subs(a):
+                    if i and i not in first[t]:
+                        first[t][i] = "in"
+                    if o and o not in first[t]:
+                        first[t][o] = "on"
+            elif a.get("personId") and a["personId"] not in first[t] and a["personId"] in {x for s in roster.get((gid, t), {}).values() for x in s}:
+                first[t][a["personId"]] = "on"
+        on = {}
+        for t in teams:
+            s = [i for i, v in first[t].items() if v == "on"]
+            if len(s) < 5:
+                for i in prev_end[t] + sorted({x for v in roster.get((gid, t), {}).values() for x in v},
+                                              key=lambda x: -mins.get((gid, x), 0)):
+                    if len(s) >= 5:
+                        break
+                    if i not in s and first[t].get(i) != "in":
+                        s.append(i)
+            on[t] = s[:5] if len(s) > 5 else s
+        cur = {t: {"secs": 0.0, "st": {}, "tm": [0, 0, 0]} for t in teams}
+        last = plen
+
+        def close(t):
+            c = cur[t]
+            if c["secs"] > 0 and len(on[t]) == 5:
+                out[t].append([round(c["secs"], 1), list(on[t]), c["st"], c["tm"]])
+            cur[t] = {"secs": 0.0, "st": {}, "tm": [0, 0, 0]}
+
+        def add(t, pid, k, v=1):
+            if t in cur and pid:
+                cur[t]["st"].setdefault(pid, [0] * 10)[k] += v
+        for a in pa:
+            s = _secs(a.get("clock"))
+            if s is not None and s <= last:
+                for t in teams:
+                    cur[t]["secs"] += last - s
+                last = s
+            t, pid = a.get("teamTricode"), a.get("personId")
+            at = (a.get("actionType") or "").lower()
+            desc = a.get("description") or ""
+            if at == "substitution" and t in on:
+                sw = subs(a)
+                if sw:
+                    close(t)
+                    for i, o in sw:
+                        if o in on[t]:
+                            on[t].remove(o)
+                        if i and i not in on[t]:
+                            on[t].append(i)
+                continue
+            if t not in cur or not pid:
+                continue
+            if a.get("isFieldGoal"):
+                three = "3PT" in desc
+                made = a.get("shotResult") == "Made"
+                add(t, pid, 4)
+                cur[t]["tm"][0] += 1
+                if three:
+                    add(t, pid, 6)
+                if made:
+                    add(t, pid, 3)
+                    add(t, pid, 0, 3 if three else 2)
+                    if three:
+                        add(t, pid, 5)
+                    m = AST_RE.search(desc)
+                    if m:
+                        add(t, pid_of(t, m.group(1)), 2)
+            elif at == "free throw":
+                add(t, pid, 8)
+                cur[t]["tm"][1] += 1
+                if "MISS" not in desc.upper():
+                    add(t, pid, 7)
+                    add(t, pid, 0, 1)
+            elif at == "rebound":
+                add(t, pid, 1)
+            elif at == "turnover":
+                add(t, pid, 9)
+                cur[t]["tm"][2] += 1
+        for t in teams:
+            cur[t]["secs"] += max(0, last)
+            close(t)
+            prev_end[t] = list(on[t])
+    return out
+
+
 def assists_by_zone(season, plog, team_games, max_new=450):
     """Lê o play-by-play de cada jogo (com cache em data/pbp_assists.json) e devolve
     {gid: [[equipa, assistente, zona], ...]} para todos os cestos assistidos."""
@@ -60,6 +186,15 @@ def assists_by_zone(season, plog, team_games, max_new=450):
     except (OSError, ValueError):
         cache = {"season": season, "games": {}}
     G = cache["games"]
+    spath = os.path.join(os.path.dirname(OUT), "pbp_stints.json")
+    try:
+        scache = json.load(open(spath))
+        if scache.get("season") != season:
+            scache = {"season": season, "games": {}}
+    except (OSError, ValueError):
+        scache = {"season": season, "games": {}}
+    SG = scache["games"]
+    mins = {(r["GAME_ID"], r["PLAYER_ID"]): float(r["MIN"] or 0) for r in plog}
     roster = {}  # (gid, equipa) -> {apelido normalizado: [ids]}
     for r in plog:
         last = _nm(r["PLAYER_NAME"].split(" ", 1)[-1])
@@ -67,9 +202,9 @@ def assists_by_zone(season, plog, team_games, max_new=450):
         full = _nm(r["PLAYER_NAME"])
         roster[(r["GAME_ID"], r["TEAM_ABBREVIATION"])].setdefault(full, set()).add(r["PLAYER_ID"])
     gids = sorted({g for tg in team_games.values() for g in tg})
-    todo = [g for g in gids if g not in G][:max_new]
+    todo = [g for g in gids if g not in G or g not in SG][:max_new]
     if todo:
-        print(f"Play-by-play para zonas de assistência: {len(todo)} jogos novos (faltam {len([g for g in gids if g not in G]) - len(todo)})…")
+        print(f"Play-by-play (assistências e on/off): {len(todo)} jogos novos…")
     for n, gid in enumerate(todo):
         try:
             ep = playbyplayv3.PlayByPlayV3(game_id=gid, get_request=False)
@@ -99,11 +234,19 @@ def assists_by_zone(season, plog, team_games, max_new=450):
                     continue
                 out.append([t, next(iter(ids)), assist_zone(a), a.get("xLegacy") or 0])
             G[gid] = out
+            try:
+                stn = stints_from_actions(acts, gid, roster, mins)
+                if stn:
+                    SG[gid] = {t: [[s[0], s[1], {str(k): v for k, v in s[2].items()}, s[3]] for s in v] for t, v in stn.items()}
+            except Exception as e:  # noqa: BLE001
+                print(f"  Aviso: on/off {gid}: {e}", file=sys.stderr)
         except Exception as e:  # noqa: BLE001
             print(f"  Aviso: play-by-play {gid}: {e}", file=sys.stderr)
         if n % 25 == 24:
             json.dump(cache, open(path, "w"), separators=(",", ":"))
+            json.dump(scache, open(spath, "w"), separators=(",", ":"))
     json.dump(cache, open(path, "w"), separators=(",", ":"))
+    json.dump(scache, open(spath, "w"), separators=(",", ":"))
     return G
 
 def q1_logs(season):
@@ -747,6 +890,30 @@ def main():
                 for pid, zs in pzone.items()}
         with open(os.path.join(os.path.dirname(OUT), "zones_all.json"), "w") as f:
             json.dump(zall, f, separators=(",", ":"))
+        # on/off das equipas de hoje (formações em campo reconstruídas do play-by-play)
+        try:
+            SG = json.load(open(os.path.join(os.path.dirname(OUT), "pbp_stints.json"))).get("games", {})
+            onoff = {}
+            for a in sorted(playing):
+                ids, games_ = {}, []
+                for gid, g in sorted(team_games.get(a, {}).items(), key=lambda kv: kv[1]["date"]):
+                    st = (SG.get(gid) or {}).get(a)
+                    if not st:
+                        continue
+                    for s in st:
+                        for i in s[1]:
+                            ids.setdefault(i, len(ids))
+                        for i in s[2]:
+                            ids.setdefault(int(i), len(ids))
+                    games_.append([gid, g["date"], g["opp"], [[s[0], sum(1 << ids[i] for i in s[1]),
+                                                               {str(ids[int(k)]): v for k, v in s[2].items()}, s[3]] for s in st]])
+                inv = sorted(ids, key=lambda i: ids[i])
+                onoff[a] = {"ids": [str(i) for i in inv], "names": [pnames.get(i, "") for i in inv], "games": games_,
+                            "mins": {str(i): round(sum(float(r["MIN"] or 0) for r in plog if r["PLAYER_ID"] == i and r["TEAM_ABBREVIATION"] == a), 1) for i in inv}}
+            with open(os.path.join(os.path.dirname(OUT), "onoff.json"), "w") as f:
+                json.dump(onoff, f, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  Aviso: onoff.json não gravado: {e}", file=sys.stderr)
     except Exception as e:  # noqa: BLE001
         print(f"  Aviso: league.json não gravado: {e}", file=sys.stderr)
     with open(OUT, "w") as f:

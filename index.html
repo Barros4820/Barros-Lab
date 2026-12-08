@@ -78,14 +78,32 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .nol{border:0;background:none;color:var(--mut);font:600 14px Barlow,sans-serif;cursor:pointer;padding:6px 4px;text-align:left}
 .sopen{display:none;align-items:center;gap:6px;margin-bottom:12px;border:1px solid var(--bd);background:var(--pn);border-radius:10px;min-height:42px;padding:0 14px;font-weight:700;cursor:pointer}
 .app.noside{grid-template-columns:minmax(0,1fr)}.app.noside .side{display:none}.app.noside .sopen{display:inline-flex}
+
+/* barra lateral: controlos mais limpos */
+.side select,.side input,.sbar select{appearance:none;-webkit-appearance:none;min-height:40px;border-radius:10px;border:1px solid #25272e;background-color:#121317;color:var(--ink);font:600 14px Inter,sans-serif;padding:0 34px 0 12px;transition:border-color .15s}
+.side select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8d94' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
+.side input#sq{padding-left:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%238b8d94' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center;font-weight:500}
+.side select:hover,.side input:hover{border-color:#34363e}.side select:focus,.side input:focus{outline:none;border-color:var(--ora)}
+.side input#sq::placeholder{color:#6b6d74}
+.sbar #sclose{min-width:40px;min-height:40px;border-radius:10px;border:1px solid #25272e;background:#121317;color:var(--mut);font-size:15px}
+.sbar #sclose:hover{color:var(--ink);border-color:#34363e}
+.side .ctlrow{margin-top:8px}.side input{margin-top:8px}
+.navb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.navb .hojeb{flex-direction:column;align-items:center;gap:2px;margin:0;padding:8px 6px;font-size:14px}
+.glist{margin-top:12px}.glist::before{content:"Jogos de hoje";display:block;font:800 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b6d74;margin:0 2px 8px}
+.gc{background:#121317;border:1px solid #25272e;border-radius:12px;padding:12px 8px;gap:6px;transition:border-color .15s,background .15s}
+.gc:hover{border-color:#34363e}
+.gc[aria-expanded=true]{border-color:rgba(245,166,35,.7);background:rgba(245,166,35,.05)}
+.gc .lg,.gc .lg img{width:34px;height:34px}
+.gc b{font:700 13px Inter,sans-serif}
+.gc .tt{font:600 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#6b6d74}
+.gc .tt b{margin-top:4px;background:#1d1f25;border-radius:6px;padding:3px 8px;font:800 13.5px Inter,sans-serif;letter-spacing:0;color:var(--ink)}
 </style>
 <div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
-  <button class="hojeb" id="hojeb">🔥 Hoje <small>spots do dia</small></button>
-  <button class="hojeb oob" id="oob">🔄 On/Off <small>colegas em campo</small></button>
-  <div class="sbar"><select id="sgame" aria-label="Jogo"></select><button class="icon" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">⟨</button></div>
+  <div class="navb"><button class="hojeb" id="hojeb">🔥 Hoje <small>spots do dia</small></button><button class="hojeb oob" id="oob">🔄 On/Off <small>colegas em campo</small></button></div>
+  <div class="sbar"><select id="sgame" aria-label="Jogo"></select><button class="icon" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
   <div class="ctlrow" style="grid-template-columns:minmax(0,1fr)"><select id="smk" aria-label="Mercado"></select></div>
-  <input id="sq" type="search" placeholder="Procurar jogadores ou equipas…" aria-label="Procurar">
+  <input id="sq" type="search" placeholder="Procurar jogador ou equipa" aria-label="Procurar">
   <div class="glist" id="glist"></div>
 </aside>
 

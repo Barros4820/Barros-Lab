@@ -119,6 +119,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .hoje{display:none}#app.hoje-on main>.hoje{display:block}#app.hoje-on main>*:not(.hoje):not(.sopen){display:none!important}
 .hoje h2{margin:0 0 10px;font-size:20px}.hoje .tabs{display:flex;gap:6px;margin:12px 0}
 .hoje .tabs button{border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 14px;font:700 13px Inter,sans-serif;cursor:pointer}.hoje .tabs button[aria-pressed=true]{background:var(--hit);color:#000;border-color:var(--hit)}.hoje .tabs button.u[aria-pressed=true]{background:#4f7cff;color:#fff;border-color:#4f7cff}
+.hbtn{display:inline-block;background:rgba(16,211,95,.08);border:1px solid color-mix(in srgb,var(--hit) 55%,transparent);color:var(--hit);font:700 13.5px Inter,sans-serif;border-radius:8px;padding:10px 16px;margin:0 0 12px;cursor:pointer}.hbtn.u{background:rgba(79,124,255,.08);border-color:rgba(79,124,255,.55);color:#6f95ff}
+.hbox{border:1px solid color-mix(in srgb,var(--hit) 45%,transparent);border-radius:10px;padding:6px 10px;margin-bottom:12px;background:var(--bg)}.hbox.u{border-color:rgba(79,124,255,.5)}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
 .hc{border:1px solid color-mix(in srgb,var(--hit) 45%,transparent);border-radius:10px;overflow:hidden;background:var(--bg)}.hc.u{border-color:color-mix(in srgb,#4f7cff 50%,transparent)}
 .hc h3{margin:0;padding:8px 12px;font:800 12px Inter,sans-serif;letter-spacing:.03em;text-transform:uppercase;background:rgba(255,255,255,.04)}
@@ -680,7 +682,9 @@ function renderHoje(){loadLeague();
     body=GAMES.map((g,gi)=>{const f=cs=>cs.map(c=>({...c,hits:c.hits.filter(x=>x.gi===gi)})).filter(c=>c.hits.length);const a=f(co),b=f(cu);
       return `<h2 style="margin-top:14px">${esc(TEAMS[g.a].name)} @ ${esc(TEAMS[g.h].name)}</h2><div class="hgrid">${a.map(c=>cardHtml(c,false)).join('')}${b.map(c=>cardHtml(c,true)).join('')||''}</div>${!a.length&&!b.length?'<p class="hint">Nenhuma equipa deste jogo no top 5.</p>':''}`}).join('')}
   else{const u=S.htab==='u',cs=hojeCards(u);
-    body=`<div style="margin:6px 0 14px">${bestMatchups(u)}</div><p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p><div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}
+    body=`<p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p>
+    <button class="hbtn${u?' u':''}" data-hbest="1">${S.hbest?'Esconder':'Ver'} a lista dos ${u?'piores':'melhores'} matchups de hoje ${u?'❄️':'🔥'}</button>
+    ${S.hbest?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:''}<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}
   $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
 function renderSide(){
   $('#smk').innerHTML=MK.map(([k,n])=>`<option value="${k}"${k===S.mk?' selected':''}>${esc(n)}</option>`).join('');
@@ -1086,6 +1090,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-n]');if(!b)return;
   if(b.id==='hojeb'){const on=$('#app').classList.toggle('hoje-on');if(on)renderHoje();else requestAnimationFrame(draw);return}
   if(b.dataset.ht){S.htab=b.dataset.ht;renderHoje();return}
+  if(b.dataset.hbest){S.hbest=!S.hbest;renderHoje();return}
   if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;renderMarkets()}
   if(b.dataset.p&&$('#app').classList.contains('hoje-on')){$('#app').classList.remove('hoje-on');requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}

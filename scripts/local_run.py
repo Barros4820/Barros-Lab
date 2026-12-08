@@ -105,7 +105,12 @@ def run():
                 git("pull", "--rebase", "-q")
         return
     log("A recolher estatísticas…")
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_stats.py")], capture_output=True, text=True)
+    try:  # limite de 45 min: se o computador adormecer a meio, a recolha não fica presa para sempre
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_stats.py")], capture_output=True, text=True,
+                           timeout=45 * 60)
+    except subprocess.TimeoutExpired:
+        log("Recolha interrompida (passou de 45 min, provavelmente o computador adormeceu). Repete na próxima hora.")
+        return
     if r.returncode:
         log("Recolha falhou: " + (r.stderr or r.stdout).strip()[-400:])
         return

@@ -81,6 +81,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
+  <button class="hojeb" id="hojeb">🔥 Hoje <small>spots do dia</small></button>
   <div class="sbar"><select id="sgame" aria-label="Jogo"></select><button class="icon" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">⟨</button></div>
   <div class="ctlrow" style="grid-template-columns:minmax(0,1fr)"><select id="smk" aria-label="Mercado"></select></div>
   <input id="sq" type="search" placeholder="Procurar jogadores ou equipas…" aria-label="Procurar">
@@ -89,6 +90,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 
 <main>
 <button class="sopen" id="sopen">☰ Jogos e jogadores</button>
+<section class="card hoje" id="hoje"></section>
 <style>
 .card{background:var(--pn);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
@@ -112,6 +114,20 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .tag{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
 .tag b{margin-left:4px}
 .zsl{font:600 11px Inter,sans-serif;color:var(--mut);padding:0 4px 0 6px;align-self:center}.zt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.zt h2{font-size:17px}.seg.zp button{min-height:26px;padding:0 9px;font-size:12px}.mtag.m10{font-weight:600;opacity:.85;border-style:dashed}
+.hojeb{width:100%;display:flex;align-items:baseline;gap:8px;justify-content:center;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.45);color:var(--ora);font:800 15px Inter,sans-serif;border-radius:10px;padding:9px;margin-bottom:8px;cursor:pointer}.hojeb small{font-weight:500;font-size:11px;color:var(--mut)}
+#app.hoje-on .hojeb{background:var(--ora);color:#000}#app.hoje-on .hojeb small{color:#000}
+.hoje{display:none}#app.hoje-on main>.hoje{display:block}#app.hoje-on main>*:not(.hoje):not(.sopen){display:none!important}
+.hoje h2{margin:0 0 10px;font-size:20px}.hoje .tabs{display:flex;gap:6px;margin:12px 0}
+.hoje .tabs button{border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 14px;font:700 13px Inter,sans-serif;cursor:pointer}.hoje .tabs button[aria-pressed=true]{background:var(--hit);color:#000;border-color:var(--hit)}.hoje .tabs button.u[aria-pressed=true]{background:#4f7cff;color:#fff;border-color:#4f7cff}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.hc{border:1px solid color-mix(in srgb,var(--hit) 45%,transparent);border-radius:10px;overflow:hidden;background:var(--bg)}.hc.u{border-color:color-mix(in srgb,#4f7cff 50%,transparent)}
+.hc h3{margin:0;padding:8px 12px;font:800 12px Inter,sans-serif;letter-spacing:.03em;text-transform:uppercase;background:rgba(255,255,255,.04)}
+.hc .bd{padding:8px 12px 10px;font:500 12.5px Inter,sans-serif}.hc .tm{margin:6px 0 4px}.hc .tm b.r{color:var(--hit)}.hc.u .tm b.r{color:#6f95ff}.hc .tm .o{color:var(--hit);font-weight:700}.hc.u .tm .o{color:#6f95ff}.hc .tm small{color:var(--mut);margin-left:6px}
+.hc .pls{border-left:2px solid var(--bd);padding-left:10px;margin:4px 0 8px}.hc .pls .lb{color:var(--mut);font-size:11.5px;margin-bottom:3px}
+.hc .pl{display:flex;justify-content:space-between;width:100%;background:rgba(255,255,255,.03);border:0;color:var(--ink);font:500 12.5px Inter,sans-serif;padding:5px 8px;border-radius:6px;margin-bottom:3px;cursor:pointer;text-align:left}.hc .pl:hover{background:rgba(255,255,255,.08)}.hc .pl span{color:var(--hit);font-weight:700}.hc.u .pl span{color:#6f95ff}
+.hc .med{color:var(--mut);font-size:11px;text-align:right}
+.hbest{width:100%;border-collapse:collapse;font:500 12.5px Inter,sans-serif}.hbest td,.hbest th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left}.hbest th{color:var(--mut);font-weight:600;font-size:11.5px}.hbest .n{text-align:right}
+.hbest button{background:none;border:0;color:var(--ink);font:700 12.5px Inter,sans-serif;cursor:pointer;padding:0}.hbest button:hover{text-decoration:underline}
 .ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px}.ctx:empty{display:none}
 .ctx .cc{background:var(--bg);border-radius:8px;padding:6px 9px;font:500 11.5px/1.45 Inter,sans-serif;color:var(--mut);min-width:0}
 .ctx .cc h4{margin:0 0 2px;font:700 10px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
@@ -608,6 +624,64 @@ const prow=p=>{const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>
   if(l){const d=l.cur-l.open;ln=`<span class="ln num">${fmt(l.cur)}<small>abriu ${fmt(l.open)} ${d>0?'<span class="up">▲</span>':d<0?'<span class="dn">▼</span>':'='}</small></span>`}
   const iq=injOf(p),out=iq&&/out/i.test(iq.status),unc=iq&&!out?`<i class="unc${/doubt/i.test(iq.status)?' d':''}" title="Não é certo que jogue — ${esc(iq.status)}${iq.detail?': '+esc(iq.detail):''}">!</i>`:'';
   return `<button class="pi${out?' isout':''}" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span><b><span class="nm">${esc(p.name)}</span>${unc}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}${injB(p)}</span></span>${ln}</button>`};
+// ---- página "Hoje": radar de spots do dia (Overs / Unders / Jogos) e melhores matchups ----
+S.htab='o';let LG=null,LGP=null;
+const shxv=(t,i,m)=>{const x=(((DEF[t]||{}).shx||{})['10']||[])[i];return x&&x[m]!=null?x[m]:null};
+const zlv=(t,i)=>{const z=(((DEF[t]||{}).zl||{})['10']||[])[i];return z&&z.m!=null?z.m:null};
+const zfga=(t,i)=>{const z=(((DEF[t]||{}).zl||{})['10']||[])[i];return z&&z.m!=null&&z.fg?z.m/(z.fg/100):null};
+const ptxv=(t,k)=>{const x=((DEF[t]||{}).ptx||{})[k];return x&&x.pts!=null?x.pts:null};
+const ptSh=(p,k)=>{const v=p.pt||{},s=Object.entries(v).reduce((a,[,x])=>a+(x||0),0);return s?100*(v[k]||0)/s:null};
+const madeSh=(p,i)=>{const z=p.zone||[];if(!z.length||z[0].fa==null)return null;const m=z.map(x=>(x.fa||0)*(x.fg||0)),s=m.reduce((a,b)=>a+b,0);return s?100*m[i]/s:null};
+const shotF=(p,i)=>p.shot&&p.shot[i]?p.shot[i].f:null;
+const HM=[
+ {t:'Catch & shoot: cestos concedidos L10',v:t=>shxv(t,0,'m'),pl:['% dos lançamentos em C&S',p=>shotF(p,0)],mk:'tpm'},
+ {t:'Catch & shoot: frequência concedida L10',v:t=>shxv(t,0,'f'),u:'%',pl:['% dos lançamentos em C&S',p=>shotF(p,0)],mk:'tpm'},
+ {t:'Pull-up: cestos concedidos L10',v:t=>shxv(t,2,'m'),pl:['% dos lançamentos em pull-up',p=>shotF(p,2)],mk:'pts'},
+ {t:'Pull-up: frequência concedida L10',v:t=>shxv(t,2,'f'),u:'%',pl:['% dos lançamentos em pull-up',p=>shotF(p,2)],mk:'pts'},
+ {t:'Menos de 10 pés: cestos concedidos L10',v:t=>shxv(t,1,'m'),pl:['% dos lançamentos a menos de 10 pés',p=>shotF(p,1)],mk:'pts'},
+ {t:'Menos de 10 pés: frequência concedida L10',v:t=>shxv(t,1,'f'),u:'%',pl:['% dos lançamentos a menos de 10 pés',p=>shotF(p,1)],mk:'pts'},
+ {t:'Restricted area: cestos concedidos L10',v:t=>zlv(t,0),pl:['% dos cestos dele na restricted area',p=>madeSh(p,0)],mk:'pts'},
+ {t:'Triplos acima do arco: tentativas concedidas L10',v:t=>zfga(t,5),pl:['% dos lançamentos acima do arco',p=>(p.zone[5]||{}).fa],mk:'tpm'},
+ {t:'Meia-distância: tentativas concedidas L10',v:t=>zfga(t,2),pl:['% dos lançamentos de meia-distância',p=>(p.zone[2]||{}).fa],mk:'pts'},
+ {t:'P&R ball-handler: pontos sofridos por jogo',v:t=>ptxv(t,'PRBallHandler'),pl:['% dos pontos dele em P&R ball-handler',p=>ptSh(p,'PRBallHandler')],mk:'pts'},
+ {t:'P&R roll man: pontos sofridos por jogo',v:t=>ptxv(t,'PRRollman'),pl:['% dos pontos dele em P&R roll man',p=>ptSh(p,'PRRollman')],mk:'pts'},
+ {t:'Transição: pontos sofridos por jogo',v:t=>ptxv(t,'Transition'),pl:['% dos pontos dele em transição',p=>ptSh(p,'Transition')],mk:'pts'},
+ {t:'Assistências concedidas L10',v:t=>LGP&&LGP[t]?LGP[t].ast:null,mk:'ast'},
+ {t:'Pontos concedidos L10',v:t=>LGP&&LGP[t]?LGP[t].pts:null,mk:'pts'},
+];
+function loadLeague(){if(LG)return;LG='a';fetch('data/league.json').then(r=>r.json()).then(L=>{LG=L;const C=L.cols_p,iT=C.indexOf('team'),iG=C.indexOf('gid'),iA=C.indexOf('ast'),T=L.cols_t,tT=T.indexOf('team'),tG=T.indexOf('gid'),tD=T.indexOf('date'),tO=T.indexOf('opp'),tP=T.indexOf('pts');
+  const ast={};for(const r of L.cur.p){const k=r[iG]+'|'+r[iT];ast[k]=(ast[k]||0)+(r[iA]||0)}
+  const by={};for(const r of L.cur.t)(by[r[tT]]||(by[r[tT]]=[])).push(r);const pts={};for(const r of L.cur.t)pts[r[tG]+'|'+r[tT]]=r[tP];
+  LGP={};for(const t in by){const g=by[t].sort((a,b)=>a[tD]<b[tD]?-1:1).slice(-10);const o=g.map(r=>[pts[r[tG]+'|'+r[tO]],ast[r[tG]+'|'+r[tO]]]).filter(x=>x[0]!=null);if(o.length)LGP[t]={pts:o.reduce((s,x)=>s+x[0],0)/o.length,ast:o.reduce((s,x)=>s+(x[1]||0),0)/o.length}}
+  if($('#app').classList.contains('hoje-on'))renderHoje()}).catch(()=>{LG=null})}
+function hojeCards(under){
+  const today=GAMES.flatMap((g,i)=>[[g.h,g.a,i],[g.a,g.h,i]]),out=[];
+  for(const m of HM){const vals=Object.keys(DEF||{}).map(t=>[t,m.v(t)]).filter(x=>x[1]!=null);if(vals.length<20)continue;
+    const srt=[...vals].sort((a,b)=>under?a[1]-b[1]:b[1]-a[1]),med=[...vals.map(x=>x[1])].sort((a,b)=>a-b)[Math.floor(vals.length/2)];
+    const rank=t=>{const v=vals.find(x=>x[0]===t)[1];return 1+srt.filter(x=>under?x[1]<v:x[1]>v).length};
+    const hits=today.filter(([d])=>vals.some(x=>x[0]===d)).map(([d,o,gi])=>({d,o,gi,r:rank(d),v:vals.find(x=>x[0]===d)[1]})).filter(x=>x.r<=5).sort((a,b)=>a.r-b.r);
+    if(hits.length)out.push({m,hits,med})}
+  return out}
+function hojePlayers(m,t){if(!m.pl||!TEAMS[t])return [];return TEAMS[t].p.filter(p=>!(injOf(p)&&/out/i.test(injOf(p).status))&&avgAll(p,r=>r.min)>=15).map(p=>({p,v:m.pl[1](p)})).filter(x=>x.v!=null&&x.v>=10).sort((a,b)=>b.v-a.v).slice(0,4)}
+function cardHtml(c,under){const f=v=>c.m.u?v.toFixed(1)+'%':v.toFixed(1);
+  return `<div class="hc${under?' u':''}"><h3>${under?'❄️':'🔥'} ${esc(c.m.t)}</h3><div class="bd">${c.hits.map(x=>{const pl=hojePlayers(c.m,x.o),d=(x.v/c.med-1)*100;
+    return `<div class="tm"><b class="r">#${x.r}</b> <b>${esc(TEAMS[x.d]?TEAMS[x.d].name:x.d)}</b> <span style="color:var(--mut)">(${f(x.v)})</span> vs <span class="o">${esc(TEAMS[x.o]?TEAMS[x.o].name:x.o)}</span><small>${d>=0?'+':''}${Math.round(d)}% vs mediana</small></div>`+
+    (pl.length?`<div class="pls"><div class="lb">${esc(c.m.pl[0])}:</div>${pl.map(y=>`<button class="pl" data-p="${y.p.id}" data-hmk="${c.m.mk}">${esc(y.p.name)}<span>${y.v.toFixed(1)}%</span></button>`).join('')}</div>`:'')}).join('')}
+    <div class="med">Mediana da liga: ${f(c.med)}</div></div></div>`}
+function bestMatchups(worst){const keep=S.g,rows=[];
+  GAMES.forEach((g,gi)=>{S.g=gi;for(const t of [g.a,g.h])for(const p of (TEAMS[t]||{p:[]}).p){if(avgAll(p,r=>r.min)<20||(injOf(p)&&/out/i.test(injOf(p).status)))continue;const M=overallMatch(p);if(!M)continue;
+    const l=(p.lines||{}).pts,g10=LOG[p.team].filter(G=>G.rows[p.id]).slice(-10),hit=l?g10.filter(G=>G.rows[p.id].pts>l.cur).length:null;rows.push({p,o:t===g.a?g.h:g.a,M,l,hit,n:g10.length})}});
+  S.g=keep;rows.sort((a,b)=>worst?a.M.v-b.M.v:b.M.v-a.M.v);
+  return `<table class="hbest"><thead><tr><th>${worst?'Piores':'Melhores'} matchups de hoje · pontos</th><th>Jogo</th><th class="n">Matchup geral</th><th class="n">Linha FD</th><th class="n">L10 acima</th></tr></thead><tbody>${rows.slice(0,10).map(x=>`<tr><td><button data-p="${x.p.id}" data-hmk="pts">${esc(x.p.name)}</button> <span style="color:var(--mut)">${esc(x.p.pos)}</span></td><td>${esc(x.p.team)} vs ${esc(x.o)}</td><td class="n"><b class="${x.M.t}">${x.M.v.toFixed(1)}</b></td><td class="n">${x.l?fmt(x.l.cur):'—'}</td><td class="n">${x.hit!=null?`${x.hit}/${x.n}`:'—'}</td></tr>`).join('')}</tbody></table>`}
+function renderHoje(){loadLeague();
+  const tabs=`<div class="tabs"><button data-ht="o" aria-pressed="${S.htab==='o'}">🔥 Overs</button><button class="u" data-ht="u" aria-pressed="${S.htab==='u'}">❄️ Unders</button><button data-ht="g" aria-pressed="${S.htab==='g'}">🏀 Jogos</button></div>`;
+  let body='';
+  if(S.htab==='g'){const co=hojeCards(false),cu=hojeCards(true);
+    body=GAMES.map((g,gi)=>{const f=cs=>cs.map(c=>({...c,hits:c.hits.filter(x=>x.gi===gi)})).filter(c=>c.hits.length);const a=f(co),b=f(cu);
+      return `<h2 style="margin-top:14px">${esc(TEAMS[g.a].name)} @ ${esc(TEAMS[g.h].name)}</h2><div class="hgrid">${a.map(c=>cardHtml(c,false)).join('')}${b.map(c=>cardHtml(c,true)).join('')||''}</div>${!a.length&&!b.length?'<p class="hint">Nenhuma equipa deste jogo no top 5.</p>':''}`}).join('')}
+  else{const u=S.htab==='u',cs=hojeCards(u);
+    body=`<div style="margin:6px 0 14px">${bestMatchups(u)}</div><p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p><div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}
+  $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
 function renderSide(){
   $('#smk').innerHTML=MK.map(([k,n])=>`<option value="${k}"${k===S.mk?' selected':''}>${esc(n)}</option>`).join('');
   $('#sgame').innerHTML=`<option value="-1">Todos os jogos (${GAMES.length})</option>`+GAMES.map((g,i)=>`<option value="${i}"${i===S.gf?' selected':''}>${esc(g.a)} @ ${esc(g.h)} · ${esc(g.t)}</option>`).join('');
@@ -1010,6 +1084,10 @@ function upd(){renderLineSl();renderFilt();renderPlayers();renderHead();renderMa
 /* ---- eventos ---- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-n]');if(!b)return;
+  if(b.id==='hojeb'){const on=$('#app').classList.toggle('hoje-on');if(on)renderHoje();else requestAnimationFrame(draw);return}
+  if(b.dataset.ht){S.htab=b.dataset.ht;renderHoje();return}
+  if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;renderMarkets()}
+  if(b.dataset.p&&$('#app').classList.contains('hoje-on')){$('#app').classList.remove('hoje-on');requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}

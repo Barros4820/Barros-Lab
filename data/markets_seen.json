@@ -1,9 +1,9 @@
 {
- "at": "2026-12-08T22:01+00:00",
+ "at": "2026-12-08T22:30+00:00",
  "types": {
   "player_assists | -": 37,
   "player_blocks | -": 13,
-  "player_double_double | -": 25,
+  "player_double_double | -": 24,
   "player_made_threes | -": 43,
   "player_points | -": 60,
   "player_points_+_assists | -": 38,
@@ -15,5 +15,83 @@
   "player_triple_double | -": 7,
   "point_spread | -": 4,
   "total_points | -": 4
+ },
+ "sample": {
+  "id": "100107406217892",
+  "sportsbook": "fanduel",
+  "event_id": "nba_celtics_hawks_2026-12-08_b3",
+  "event_uuid": "94f8e34411721df9",
+  "sport": "basketball",
+  "league": "nba",
+  "home_team": "Atlanta Hawks",
+  "away_team": "Boston Celtics",
+  "market_type": "player_assists",
+  "selection": "Over",
+  "selection_type": "over",
+  "odds_american": -118,
+  "odds_decimal": 1.847,
+  "odds_probability": 0.5413,
+  "line": 5.5,
+  "event_start_time": "2026-12-09T00:00Z",
+  "is_live": false,
+  "is_active": true,
+  "season_type": "Regular Season",
+  "timestamp": "2026-12-08T22:30:43.139947005Z",
+  "price_updated_at": "2026-12-08T22:26:21.374264Z",
+  "player_name": "Dyson Daniels",
+  "player_id": "basketball_nba_dyson_daniels",
+  "stat_category": "assists",
+  "deep_link": "https://api.sharpapi.io/api/v1/deeplink/100107406217892",
+  "market_id": "720.201575017",
+  "selection_id": "50734843",
+  "external_market_id": "42.632075820",
+  "is_alternate_line": false,
+  "is_main_line": true,
+  "is_stale_pregame_price": false,
+  "is_player_prop": true,
+  "is_impossible_scoreline": false,
+  "home": {
+   "id": "atlanta_hawks",
+   "numerical_id": 49,
+   "name": "Atlanta Hawks",
+   "abbreviation": "ATL",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/49.png",
+   "city": "Atlanta",
+   "mascot": "Hawks",
+   "conference": "Eastern",
+   "division": "Southeast Division"
+  },
+  "away": {
+   "id": "boston_celtics",
+   "numerical_id": 59,
+   "name": "Boston Celtics",
+   "abbreviation": "BOS",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/59.png",
+   "city": "Boston",
+   "mascot": "Celtics",
+   "conference": "Eastern",
+   "division": "Atlantic Division"
+  },
+  "sport_ref": {
+   "id": "basketball",
+   "name": "Basketball",
+   "numerical_id": 4
+  },
+  "league_ref": {
+   "id": "nba",
+   "label": "NBA",
+   "numerical_id": 364
+  },
+  "market_ref": {
+   "id": "player_assists",
+   "label": "Player Assists",
+   "numerical_id": 906
+  },
+  "sportsbook_ref": {
+   "id": "fanduel",
+   "label": "FanDuel",
+   "numerical_id": 19
+  },
+  "external_event_id": "36406536"
  }
 }

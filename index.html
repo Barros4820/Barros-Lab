@@ -121,6 +121,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .hoje .tabs button{border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 14px;font:700 13px Inter,sans-serif;cursor:pointer}.hoje .tabs button[aria-pressed=true]{background:var(--hit);color:#000;border-color:var(--hit)}.hoje .tabs button.u[aria-pressed=true]{background:#4f7cff;color:#fff;border-color:#4f7cff}
 .hbtn{display:inline-block;background:rgba(16,211,95,.08);border:1px solid color-mix(in srgb,var(--hit) 55%,transparent);color:var(--hit);font:700 13.5px Inter,sans-serif;border-radius:8px;padding:10px 16px;margin:0 0 12px;cursor:pointer}.hbtn.u{background:rgba(79,124,255,.08);border-color:rgba(79,124,255,.55);color:#6f95ff}
 .hbox{border:1px solid color-mix(in srgb,var(--hit) 45%,transparent);border-radius:10px;padding:6px 10px;margin-bottom:12px;background:var(--bg)}.hbox.u{border-color:rgba(79,124,255,.5)}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.hbtns .hbtn{margin:0}.hbtn[aria-pressed=true]{background:var(--hit);color:#000}.hbtn.u[aria-pressed=true]{background:#4f7cff;color:#fff}
+.hh{margin:4px 0 6px;font:800 17px Barlow,Inter,sans-serif;text-transform:uppercase}
+.ht{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--bd);font:500 13.5px Inter,sans-serif}.ht:last-child{border-bottom:0}
+.hn{background:none;border:0;color:var(--ink);font:800 15px Inter,sans-serif;cursor:pointer;padding:0 4px}.hn:hover{text-decoration:underline}
+.hf{font:700 11.5px Inter,sans-serif;background:rgba(255,255,255,.07);border-radius:5px;padding:3px 7px;margin-left:4px}.hf.big{background:rgba(16,211,95,.15);color:var(--hit)}
+.hs{color:var(--mut);font-size:12.5px;margin-top:3px}.htg{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.htg span{background:rgba(255,255,255,.06);color:var(--mut);border-radius:4px;padding:3px 8px;font-size:12px}
+.hd{font-weight:700;background:rgba(16,211,95,.1);border-radius:4px;padding:3px 8px}.hbox.u .hd{background:rgba(79,124,255,.12)}
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 .hc{border:1px solid color-mix(in srgb,var(--hit) 35%,transparent);border-radius:4px;overflow:hidden;background:#15161a}.hc.u{border-color:color-mix(in srgb,#4f7cff 50%,transparent)}
 .hc h3{margin:0;padding:12px 16px;font:800 14px Barlow,Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;background:#2b2e36;color:#fff}
@@ -636,20 +643,20 @@ const ptSh=(p,k)=>{const v=p.pt||{},s=Object.entries(v).reduce((a,[,x])=>a+(x||0
 const madeSh=(p,i)=>{const z=p.zone||[];if(!z.length||z[0].fa==null)return null;const m=z.map(x=>(x.fa||0)*(x.fg||0)),s=m.reduce((a,b)=>a+b,0);return s?100*m[i]/s:null};
 const shotF=(p,i)=>p.shot&&p.shot[i]?p.shot[i].f:null;
 const HM=[
- {t:'Catch & shoot: cestos concedidos L10',v:t=>shxv(t,0,'m'),pl:['% dos lançamentos em C&S',p=>shotF(p,0)],mk:'tpm'},
- {t:'Catch & shoot: frequência concedida L10',v:t=>shxv(t,0,'f'),u:'%',pl:['% dos lançamentos em C&S',p=>shotF(p,0)],mk:'tpm'},
- {t:'Pull-up: cestos concedidos L10',v:t=>shxv(t,2,'m'),pl:['% dos lançamentos em pull-up',p=>shotF(p,2)],mk:'pts'},
- {t:'Pull-up: frequência concedida L10',v:t=>shxv(t,2,'f'),u:'%',pl:['% dos lançamentos em pull-up',p=>shotF(p,2)],mk:'pts'},
- {t:'Menos de 10 pés: cestos concedidos L10',v:t=>shxv(t,1,'m'),pl:['% dos lançamentos a menos de 10 pés',p=>shotF(p,1)],mk:'pts'},
- {t:'Menos de 10 pés: frequência concedida L10',v:t=>shxv(t,1,'f'),u:'%',pl:['% dos lançamentos a menos de 10 pés',p=>shotF(p,1)],mk:'pts'},
- {t:'Restricted area: cestos concedidos L10',v:t=>zlv(t,0),pl:['% dos cestos dele na restricted area',p=>madeSh(p,0)],mk:'pts'},
- {t:'Triplos acima do arco: tentativas concedidas L10',v:t=>zfga(t,5),pl:['% dos lançamentos acima do arco',p=>(p.zone[5]||{}).fa],mk:'tpm'},
- {t:'Meia-distância: tentativas concedidas L10',v:t=>zfga(t,2),pl:['% dos lançamentos de meia-distância',p=>(p.zone[2]||{}).fa],mk:'pts'},
- {t:'P&R ball-handler: pontos sofridos por jogo',v:t=>ptxv(t,'PRBallHandler'),pl:['% dos pontos dele em P&R ball-handler',p=>ptSh(p,'PRBallHandler')],mk:'pts'},
- {t:'P&R roll man: pontos sofridos por jogo',v:t=>ptxv(t,'PRRollman'),pl:['% dos pontos dele em P&R roll man',p=>ptSh(p,'PRRollman')],mk:'pts'},
- {t:'Transição: pontos sofridos por jogo',v:t=>ptxv(t,'Transition'),pl:['% dos pontos dele em transição',p=>ptSh(p,'Transition')],mk:'pts'},
- {t:'Assistências concedidas L10',v:t=>LGP&&LGP[t]?LGP[t].ast:null,mk:'ast'},
- {t:'Pontos concedidos L10',v:t=>LGP&&LGP[t]?LGP[t].pts:null,mk:'pts'},
+ {s:'C&S cestos',c:'lanc',t:'Catch & shoot: cestos concedidos L10',v:t=>shxv(t,0,'m'),pl:['% dos lançamentos em C&S',p=>shotF(p,0)],mk:'tpm'},
+ {s:'C&S freq.',c:'lanc',t:'Catch & shoot: frequência concedida L10',v:t=>shxv(t,0,'f'),u:'%',pl:['% dos lançamentos em C&S',p=>shotF(p,0)],mk:'tpm'},
+ {s:'Pull-up cestos',c:'lanc',t:'Pull-up: cestos concedidos L10',v:t=>shxv(t,2,'m'),pl:['% dos lançamentos em pull-up',p=>shotF(p,2)],mk:'pts'},
+ {s:'Pull-up freq.',c:'lanc',t:'Pull-up: frequência concedida L10',v:t=>shxv(t,2,'f'),u:'%',pl:['% dos lançamentos em pull-up',p=>shotF(p,2)],mk:'pts'},
+ {s:'<10 pés cestos',c:'lanc',t:'Menos de 10 pés: cestos concedidos L10',v:t=>shxv(t,1,'m'),pl:['% dos lançamentos a menos de 10 pés',p=>shotF(p,1)],mk:'pts'},
+ {s:'<10 pés freq.',c:'lanc',t:'Menos de 10 pés: frequência concedida L10',v:t=>shxv(t,1,'f'),u:'%',pl:['% dos lançamentos a menos de 10 pés',p=>shotF(p,1)],mk:'pts'},
+ {s:'Restricted area',c:'zona',t:'Restricted area: cestos concedidos L10',v:t=>zlv(t,0),pl:['% dos cestos dele na restricted area',p=>madeSh(p,0)],mk:'pts'},
+ {s:'Triplos acima do arco',c:'zona',t:'Triplos acima do arco: tentativas concedidas L10',v:t=>zfga(t,5),pl:['% dos lançamentos acima do arco',p=>(p.zone[5]||{}).fa],mk:'tpm'},
+ {s:'Meia-distância',c:'zona',t:'Meia-distância: tentativas concedidas L10',v:t=>zfga(t,2),pl:['% dos lançamentos de meia-distância',p=>(p.zone[2]||{}).fa],mk:'pts'},
+ {s:'P&R ball-handler',c:'jog',t:'P&R ball-handler: pontos sofridos por jogo',v:t=>ptxv(t,'PRBallHandler'),pl:['% dos pontos dele em P&R ball-handler',p=>ptSh(p,'PRBallHandler')],mk:'pts'},
+ {s:'P&R roll man',c:'jog',t:'P&R roll man: pontos sofridos por jogo',v:t=>ptxv(t,'PRRollman'),pl:['% dos pontos dele em P&R roll man',p=>ptSh(p,'PRRollman')],mk:'pts'},
+ {s:'Transição',c:'jog',t:'Transição: pontos sofridos por jogo',v:t=>ptxv(t,'Transition'),pl:['% dos pontos dele em transição',p=>ptSh(p,'Transition')],mk:'pts'},
+ {s:'Assistências',c:'eq',t:'Assistências concedidas L10',v:t=>LGP&&LGP[t]?LGP[t].ast:null,mk:'ast'},
+ {s:'Pontos',c:'eq',t:'Pontos concedidos L10',v:t=>LGP&&LGP[t]?LGP[t].pts:null,mk:'pts'},
 ];
 function loadLeague(){if(LG)return;LG='a';fetch('data/league.json').then(r=>r.json()).then(L=>{LG=L;const C=L.cols_p,iT=C.indexOf('team'),iG=C.indexOf('gid'),iA=C.indexOf('ast'),T=L.cols_t,tT=T.indexOf('team'),tG=T.indexOf('gid'),tD=T.indexOf('date'),tO=T.indexOf('opp'),tP=T.indexOf('pts');
   const ast={};for(const r of L.cur.p){const k=r[iG]+'|'+r[iT];ast[k]=(ast[k]||0)+(r[iA]||0)}
@@ -675,6 +682,17 @@ function bestMatchups(worst){const keep=S.g,rows=[];
     const l=(p.lines||{}).pts,g10=LOG[p.team].filter(G=>G.rows[p.id]).slice(-10),hit=l?g10.filter(G=>G.rows[p.id].pts>l.cur).length:null;rows.push({p,o:t===g.a?g.h:g.a,M,l,hit,n:g10.length})}});
   S.g=keep;rows.sort((a,b)=>worst?a.M.v-b.M.v:b.M.v-a.M.v);
   return `<table class="hbest"><thead><tr><th>${worst?'Piores':'Melhores'} matchups de hoje · pontos</th><th>Jogo</th><th class="n">Matchup geral</th><th class="n">Linha FD</th><th class="n">L10 acima</th></tr></thead><tbody>${rows.slice(0,10).map(x=>`<tr><td><button data-p="${x.p.id}" data-hmk="pts">${esc(x.p.name)}</button> <span style="color:var(--mut)">${esc(x.p.pos)}</span></td><td>${esc(x.p.team)} vs ${esc(x.o)}</td><td class="n"><b class="${x.M.t}">${x.M.v.toFixed(1)}</b></td><td class="n">${x.l?fmt(x.l.cur):'—'}</td><td class="n">${x.hit!=null?`${x.hit}/${x.n}`:'—'}</td></tr>`).join('')}</tbody></table>`}
+function hotTargets(cs,u){const P={};
+  for(const c of cs)for(const x of c.hits)for(const y of hojePlayers(c.m,x.o)){const k=y.p.id;(P[k]||(P[k]={p:y.p,o:x.d,tags:[],s:0})).tags.push(c.m.s.replace(/ (cestos|freq\.)$/,''));P[k].s+=y.v}
+  let L=Object.values(P).map(x=>({...x,tags:[...new Set(x.tags)]})).sort((a,b)=>b.tags.length-a.tags.length||b.s-a.s);const two=L.filter(x=>x.tags.length>=2);L=(two.length?two:L).slice(0,10);
+  const col=u?'#6f95ff':'var(--hit)';
+  return `<div class="hbox${u?' u':''}"><h3 class="hh" style="color:${col}">${u?'❄️ Cold targets':'🎯 Hot targets'}</h3><p class="hint" style="margin:0 0 8px">Ordenados pelo número de funnels em que o jogador aparece — mais funnels = mais maneiras de ${u?'a defesa o travar':'explorar o matchup'}. A linha pode já ter isto em conta: confirma sempre.</p>
+  ${L.map((x,i)=>`<div class="ht"><div><b style="color:${col}">#${i+1}</b> <button class="hn" data-p="${x.p.id}" data-hmk="pts">${esc(x.p.name)}</button> <span class="hf${x.tags.length>=3?' big':''}">${u?'❄️':'🔥'.repeat(Math.min(2,x.tags.length-0))} ${x.tags.length} funnel${x.tags.length>1?'s':''}</span><div class="hs">${esc(TEAMS[x.p.team].name)} · contra ${esc(TEAMS[x.o].name)}</div></div><div class="htg">${x.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`).join('')||'<p class="hint">Sem jogadores hoje.</p>'}</div>`}
+function bigFunnels(cs,u){const all=[];for(const c of cs)for(const x of c.hits)all.push({m:c.m,x,d:(x.v/c.med-1)*100});
+  const cat=S.hcat||'all',L=all.filter(z=>cat==='all'||z.m.c===cat).sort((a,b)=>u?a.d-b.d:b.d-a.d),col=u?'#6f95ff':'var(--hit)';
+  return `<div class="hbox${u?' u':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 class="hh" style="color:${col}">📊 Maiores funnels ${u?'(unders)':''}</h3><select id="hcat">${[['all','Todas as categorias'],['lanc','Tipos de lançamento'],['zona','Zonas'],['jog','Tipos de jogada'],['eq','Equipa']].map(([k,l])=>`<option value="${k}"${k===cat?' selected':''}>${l}</option>`).join('')}</select></div>
+  <p class="hint" style="margin:0 0 8px">Defesas ${u?'que concedem MENOS':'que concedem MAIS'} face à mediana da liga, ordenadas pela diferença em %.</p>
+  ${L.map((z,i)=>`<div class="ht"><div><b style="color:${col}">#${i+1}</b> <b>${esc(TEAMS[z.x.d].name)}</b> <span class="hs" style="display:inline">${esc(z.m.s)}</span></div><div><span class="hd" style="color:${col}">${z.d>=0?'+':''}${Math.round(z.d)}% vs mediana</span> → contra <b style="color:${col}">${esc(TEAMS[z.x.o].name)}</b></div></div>`).join('')||'<p class="hint">Nada nesta categoria hoje.</p>'}</div>`}
 function renderHoje(){loadLeague();
   const tabs=`<div class="tabs"><button data-ht="o" aria-pressed="${S.htab==='o'}">🔥 Overs</button><button class="u" data-ht="u" aria-pressed="${S.htab==='u'}">❄️ Unders</button><button data-ht="g" aria-pressed="${S.htab==='g'}">🏀 Jogos</button></div>`;
   let body='';
@@ -683,8 +701,8 @@ function renderHoje(){loadLeague();
       return `<h2 style="margin-top:14px">${esc(TEAMS[g.a].name)} @ ${esc(TEAMS[g.h].name)}</h2><div class="hgrid">${a.map(c=>cardHtml(c,false)).join('')}${b.map(c=>cardHtml(c,true)).join('')||''}</div>${!a.length&&!b.length?'<p class="hint">Nenhuma equipa deste jogo no top 5.</p>':''}`}).join('')}
   else{const u=S.htab==='u',cs=hojeCards(u);
     body=`<p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p>
-    <button class="hbtn${u?' u':''}" data-hbest="1">${S.hbest?'Esconder':'Ver'} a lista dos ${u?'piores':'melhores'} matchups de hoje ${u?'❄️':'🔥'}</button>
-    ${S.hbest?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:''}<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}
+    <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
+    ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):''}<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}
   $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
 function renderSide(){
   $('#smk').innerHTML=MK.map(([k,n])=>`<option value="${k}"${k===S.mk?' selected':''}>${esc(n)}</option>`).join('');
@@ -1090,7 +1108,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-n]');if(!b)return;
   if(b.id==='hojeb'){const on=$('#app').classList.toggle('hoje-on');if(on)renderHoje();else requestAnimationFrame(draw);return}
   if(b.dataset.ht){S.htab=b.dataset.ht;renderHoje();return}
-  if(b.dataset.hbest){S.hbest=!S.hbest;renderHoje();return}
+  if(b.dataset.hp){S.hp=S.hp===b.dataset.hp?null:b.dataset.hp;renderHoje();return}
   if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;renderMarkets()}
   if(b.dataset.p&&$('#app').classList.contains('hoje-on')){$('#app').classList.remove('hoje-on');requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
@@ -1129,6 +1147,7 @@ $('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
  s.addEventListener('wheel',e=>{if(!e.target.closest('.lnh'))return;e.preventDefault();setLine(line()+(e.deltaY<0?1:-1))},{passive:false});}
 $('#fsq').addEventListener('input',e=>{S.fq=e.target.value;renderFilt()});
 try{if(localStorage.getItem('bl-nof')||matchMedia('(max-width:1100px)').matches)$('#cw').classList.add('nof')}catch(e){}
+document.addEventListener('change',e=>{if(e.target.id==='hcat'){S.hcat=e.target.value;renderHoje()}});
 $('#smk').addEventListener('change',e=>{S.mk=e.target.value;renderMarkets();upd();renderZones()});
 $('#sgame').addEventListener('change',e=>{S.gf=+e.target.value;if(S.gf>=0)S.open.add(S.gf);renderSide()});
 $('#sq').addEventListener('input',e=>{S.q=e.target.value;renderSide()});

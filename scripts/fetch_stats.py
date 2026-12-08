@@ -894,7 +894,7 @@ def main():
         try:
             SG = json.load(open(os.path.join(os.path.dirname(OUT), "pbp_stints.json"))).get("games", {})
             onoff = {}
-            for a in sorted(playing):
+            for a in sorted(team_games):
                 ids, games_ = {}, []
                 for gid, g in sorted(team_games.get(a, {}).items(), key=lambda kv: kv[1]["date"]):
                     st = (SG.get(gid) or {}).get(a)
@@ -910,8 +910,13 @@ def main():
                 inv = sorted(ids, key=lambda i: ids[i])
                 onoff[a] = {"ids": [str(i) for i in inv], "names": [pnames.get(i, "") for i in inv], "games": games_,
                             "mins": {str(i): round(sum(float(r["MIN"] or 0) for r in plog if r["PLAYER_ID"] == i and r["TEAM_ABBREVIATION"] == a), 1) for i in inv}}
-            with open(os.path.join(os.path.dirname(OUT), "onoff.json"), "w") as f:
-                json.dump(onoff, f, separators=(",", ":"))
+            od = os.path.join(os.path.dirname(OUT), "onoff")
+            os.makedirs(od, exist_ok=True)
+            for a, v in onoff.items():  # um ficheiro por equipa (as 30), carregado só quando é escolhida
+                with open(os.path.join(od, f"{a}.json"), "w") as f:
+                    json.dump(v, f, separators=(",", ":"))
+            with open(os.path.join(od, "index.json"), "w") as f:
+                json.dump(sorted(onoff), f)
         except Exception as e:  # noqa: BLE001
             print(f"  Aviso: onoff.json não gravado: {e}", file=sys.stderr)
     except Exception as e:  # noqa: BLE001

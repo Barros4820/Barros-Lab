@@ -728,7 +728,13 @@ function bigFunnels(cs,u){const all=[];for(const c of cs)for(const x of c.hits)a
 // ---- página On/Off: estatísticas com colegas dentro/fora de campo (formações do play-by-play) ----
 let OO=null;S.oo={t:null,sel:{},n:0,per:'g',sort:'min',dir:-1,pid:null,pmin:null};
 const OOK=[['min','MIN'],['usg','USG%'],['pts','PTS'],['reb','REB'],['ast','AST'],['tpm','3PM'],['tpa','3PA'],['tp','3P%'],['fgm','FGM'],['fga','FGA'],['fg','FG%'],['ftm','FTM'],['fta','FTA'],['pra','PRA'],['pr','PR'],['pa','PA'],['ra','RA']];
-function loadOO(){if(OO)return;OO='a';fetch('data/onoff.json').then(r=>r.json()).then(d=>{OO=d;if($('#app').classList.contains('oo-on'))renderOO()}).catch(()=>{OO=null;$('#oo').innerHTML='<h2>On/Off</h2><p class="hint">Ainda sem dados — aparecem depois da próxima recolha.</p>'})}
+function loadOO(){if(OO)return;OO='a';
+  const done=d=>{OO=d;if($('#app').classList.contains('oo-on'))renderOO()};
+  fetch('data/onoff/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(ix=>done({ix,data:{}}))
+   .catch(()=>fetch('data/onoff.json').then(r=>r.json()).then(d=>done({ix:Object.keys(d),data:d}))
+   .catch(()=>{OO=null;$('#oo').innerHTML='<h2>On/Off</h2><p class="hint">Ainda sem dados — aparecem depois da próxima recolha.</p>'}))}
+function ooTeam(t){if(OO.data[t]!==undefined)return OO.data[t];OO.data[t]=null;fetch(`data/onoff/${t}.json`).then(r=>r.json()).then(d=>{OO.data[t]=d;if(S.oo.t===t){ooDefaults();renderOO()}}).catch(()=>{OO.data[t]=false;renderOO()});return null}
+const tName=t=>(TEAMS[t]&&TEAMS[t].name)||(FULL[t]||t);
 const bit=(m,i)=>Math.floor(m/2**i)%2===1;
 function ooAgg(T){const g=S.oo.n?T.games.slice(-S.oo.n):T.games,on=[],off=[];for(const[k,v] of Object.entries(S.oo.sel))(v==='on'?on:off).push(+k);
   const A={};let tot=0;
@@ -738,17 +744,18 @@ function ooAgg(T){const g=S.oo.n?T.games.slice(-S.oo.n):T.games,on=[],off=[];for
 function ooRow(a){const[pts,reb,ast,fgm,fga,tpm,tpa,ftm,fta,tov]=a.s,f=S.oo.per==='36'?2160/a.secs:1/a.g;
   return {min:S.oo.per==='36'?a.secs/60:a.secs/60/a.g,usg:a.tp?100*(fga+0.44*fta+tov)/a.tp:0,pts:pts*f,reb:reb*f,ast:ast*f,tpm:tpm*f,tpa:tpa*f,tp:tpa?100*tpm/tpa:0,fgm:fgm*f,fga:fga*f,fg:fga?100*fgm/fga:0,ftm:ftm*f,fta:fta*f,pra:(pts+reb+ast)*f,pr:(pts+reb)*f,pa:(pts+ast)*f,ra:(reb+ast)*f,_t:a.secs/60}}
 function renderOO(){loadOO();if(!OO||OO==='a'){$('#oo').innerHTML='<h2>On/Off</h2><p class="hint">A carregar…</p>';return}
-  const teams=Object.keys(OO);if(!teams.length){$('#oo').innerHTML='<h2>On/Off</h2><p class="hint">Sem dados de hoje.</p>';return}
-  if(!S.oo.t||!OO[S.oo.t]){S.oo.t=teams.includes(player().team)?player().team:teams[0];ooDefaults()}
-  const T=OO[S.oo.t],P=(TEAMS[S.oo.t]||{p:[]}).p,byId=Object.fromEntries(P.map(p=>[p.id,p]));
+  const today=new Set(GAMES.flatMap(g=>[g.a,g.h])),teams=[...OO.ix].sort((a,b)=>(today.has(b)-today.has(a))||tName(a).localeCompare(tName(b)));if(!teams.length){$('#oo').innerHTML='<h2>On/Off</h2><p class="hint">Sem dados.</p>';return}
+  if(!S.oo.t||!teams.includes(S.oo.t)){S.oo.t=teams.includes(player().team)?player().team:teams[0];S.oo.sel={}}
+  const T=ooTeam(S.oo.t);if(!T){$('#oo').innerHTML=`<h2>🔄 On/Off · ${esc(tName(S.oo.t))}</h2><p class="hint">${T===false?'Sem dados para esta equipa.':'A carregar…'}</p>`;return}
+  const P=(TEAMS[S.oo.t]||{p:[]}).p,byId=Object.fromEntries(P.map(p=>[p.id,p]));
   const order=T.ids.map((id,i)=>i).sort((a,b)=>(T.mins[T.ids[b]]||0)-(T.mins[T.ids[a]]||0)).filter(i=>(T.mins[T.ids[i]]||0)>=20);
   const {A,tot,ng}=ooAgg(T);
   const rows=order.filter(i=>A[i]&&A[i].secs>=60).map(i=>({i,id:T.ids[i],nm:T.names[i]||(byId[T.ids[i]]||{}).name||T.ids[i],r:ooRow(A[i])}));
   const k=S.oo.sort;rows.sort((a,b)=>S.oo.dir*((a.r[k==='min'?'_t':k]||0)-(b.r[k==='min'?'_t':k]||0)));
   const outs=Object.entries(S.oo.sel).filter(([,v])=>v==='off').map(([i])=>T.names[i]),ons=Object.entries(S.oo.sel).filter(([,v])=>v==='on').map(([i])=>T.names[i]);
   const f1=v=>v.toFixed(1);
-  let html=`<h2>🔄 On/Off · ${esc((TEAMS[S.oo.t]||{}).name||S.oo.t)}</h2>
-  <div class="row"><select id="ooteam">${teams.map(t=>`<option value="${t}"${t===S.oo.t?' selected':''}>${esc((TEAMS[t]||{}).name||t)}</option>`).join('')}</select>
+  let html=`<h2>🔄 On/Off · ${esc(tName(S.oo.t))}</h2>
+  <div class="row"><select id="ooteam">${teams.map((t,i)=>`${i===0&&today.has(t)?'<optgroup label="Jogam hoje">':''}${i>0&&today.has(teams[i-1])&&!today.has(t)?'</optgroup><optgroup label="Todas as equipas">':''}<option value="${t}"${t===S.oo.t?' selected':''}>${esc(tName(t))}</option>`).join('')}</optgroup></select>
   <div class="seg">${[[0,'Época'],[20,'L20'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-oon="${n}" aria-pressed="${S.oo.n===n}">${l}</button>`).join('')}</div>
   <div class="seg">${[['g','Por jogo'],['36','Por 36 min']].map(([v,l])=>`<button data-oop="${v}" aria-pressed="${S.oo.per===v}">${l}</button>`).join('')}</div>
   <span class="hint">${ng} jogos · ${Math.round(tot/60)} min com estes filtros</span><button class="hbtn" data-ooreset="1" style="margin:0 0 0 auto;padding:6px 12px">Repor</button></div>
@@ -759,7 +766,7 @@ function renderOO(){loadOO();if(!OO||OO==='a'){$('#oo').innerHTML='<h2>On/Off</h
   <p class="hint">MIN = minutos totais nestas condições. Estatísticas ${S.oo.per==='36'?'por 36 minutos em campo':'por jogo (só os minutos que cumprem os filtros)'}; USG% = parte das posses da equipa que ele usa enquanto está em campo.</p>`;
   html+=ooProj(T,A,order,byId);
   $('#oo').innerHTML=html}
-function ooDefaults(){S.oo.sel={};const T=OO[S.oo.t];if(!T)return;T.ids.forEach((id,i)=>{const iq=INJ[nkey(T.names[i]||'')];if(iq&&/out/i.test(iq.status)&&(T.mins[id]||0)>=20)S.oo.sel[i]='off'});S.oo.pid=null;S.oo.pmin=null}
+function ooDefaults(){S.oo.sel={};const T=OO&&OO.data?OO.data[S.oo.t]:null;if(!T)return;T.ids.forEach((id,i)=>{const iq=INJ[nkey(T.names[i]||'')];if(iq&&/out/i.test(iq.status)&&(T.mins[id]||0)>=20)S.oo.sel[i]='off'});S.oo.pid=null;S.oo.pmin=null}
 function ooProj(T,A,order,byId){const cand=order.filter(i=>A[i]&&A[i].secs>=300);if(!cand.length)return '';
   if(S.oo.pid==null||!cand.includes(S.oo.pid))S.oo.pid=cand[0];const i=S.oo.pid,a=A[i],id=T.ids[i],p=byId[id];
   const avgMin=p?avgAll(p,r=>r.min):a.secs/60/a.g;

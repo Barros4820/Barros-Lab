@@ -173,6 +173,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .ctx .cc h4{margin:0 0 2px;font:700 10px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
 .ctx .cc b{color:var(--ink);font-weight:700}.ctx .cc .r{display:block}.ctx .cc .hl,.ctx .cc .hl b{color:var(--ora)}
 .ctx .up{color:var(--hit);font-style:normal}.ctx .dn{color:var(--miss);font-style:normal}.ctx .good{color:var(--hit)}.ctx .bad{color:var(--miss)}
+.fdsub .odds b{font-weight:800;color:var(--ink)}.fdsub .odds b.up{color:var(--hit)}.hhr .imp{display:block;font-style:normal;color:var(--mut)}.hhr .imp b{color:var(--ink)}
 .mtag{font-weight:700;border:1px solid currentColor}.mtag.good{color:var(--hit)}.mtag.mid{color:#f0a03c}.mtag.bad{color:var(--miss)}.msub{color:var(--mut)}
 .good{color:var(--hit)}.bad{color:var(--miss)}.mid{color:#d9861a}
 .mk{display:flex;gap:6px;margin-bottom:14px;padding-bottom:2px}
@@ -832,8 +833,8 @@ function renderHead(){
   if(['ast','pa','ra','pra'].includes(S.mk)&&fr.some(r=>r.pa!=null))cols.push(['pa','POT AST',r=>r.pa??0]);
   const short={pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[S.mk];
   $('#head').innerHTML=`<div class="hwho"><span class="hav">${av(p)}<span class="tlg">${esc(p.team)}${TID[p.team]?`<img src="${logoUrl(p.team)}" alt="" onerror="this.remove()">`:''}</span></span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2><div class="sub">${esc(home?'vs':'@')} ${esc(o)} · ${esc(g.d||'Hoje')} ${esc(g.t)}</div>
-   <div class="fdsub">${l?`<span class="fdl">FD</span> ${fmt(L)} ${short} · abriu <b>${fmt(l.open)}</b> → agora <b>${fmt(l.cur)}</b> ${l.cur>l.open?`<span class="up">▲ ${fmt(l.cur-l.open)}</span>`:l.cur<l.open?`<span class="dn">▼ ${fmt(l.open-l.cur)}</span>`:'· sem mexer'}`:'sem linha FanDuel · linha pela média'}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
-  <div class="hhr"><span>HIT RATE</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small><em>média ${avg.toFixed(1)} <span class="${avg>L?'good':'bad'}">(${avg-L>=0?'+':''}${(avg-L).toFixed(1)})</span> · mediana ${fmt(median(vals))}</em></div>
+   <div class="fdsub">${l?`<span class="fdl">FD</span> ${fmt(L)} ${short} · abriu <b>${fmt(l.open)}</b> → agora <b>${fmt(l.cur)}</b> ${l.cur>l.open?`<span class="up">▲ ${fmt(l.cur-l.open)}</span>`:l.cur<l.open?`<span class="dn">▼ ${fmt(l.open-l.cur)}</span>`:'· sem mexer'}${l.o!=null&&l.u!=null?` · <span class="odds">O <b class="${l.o>0?'up':''}">${l.o>0?'+':''}${l.o}</b> U <b class="${l.u>0?'up':''}">${l.u>0?'+':''}${l.u}</b></span>`:''}`:'sem linha FanDuel · linha pela média'}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
+  <div class="hhr"><span>HIT RATE</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small>${l&&l.o!=null&&l.u!=null&&l.cur===L?(()=>{const im=x=>x<0?-x/(-x+100):100/(x+100),f=im(l.o)/(im(l.o)+im(l.u));return `<em class="imp">odds dão <b>${(f*100).toFixed(1)}%</b> ao over</em>`})():''}<em>média ${avg.toFixed(1)} <span class="${avg>L?'good':'bad'}">(${avg-L>=0?'+':''}${(avg-L).toFixed(1)})</span> · mediana ${fmt(median(vals))}</em></div>
   <div class="hst">${cols.map(([k,n,f])=>{const a=avgK(fr,f),s=avgK(seasonRows,f),d=a-s;return `<div class="${k===S.mk?'cur':''}"><span>${n}</span><b class="num">${k==='usg'?a.toFixed(1)+'%':a.toFixed(1)}</b><i class="${Math.abs(d)<0.05?'':d>0?'good':'bad'}">${Math.abs(d)<0.05?'—':(d>0?'+':'')+d.toFixed(1)}</i></div>`}).join('')}</div>
   <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} FG% em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].fr??D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(shRank(o,0)??D.shot[0].r)}</span>${(()=>{const M=overallMatch(p);if(!M)return '';const f=v=>v==null?'—':v.toFixed(1);const M10=overallMatch(p,10);return `<span class="tag mtag ${M.t}">Matchup geral <b class="num">${M.v.toFixed(1)}</b> ${mLab[M.t]}</span>${M10?`<span class="tag mtag ${M10.t} m10" title="Mesma conta com os últimos 10 jogos (posição e zonas); jogadas da época. Em teste — o número principal é o da época.">L10 <b class="num">${M10.v.toFixed(1)}</b></span>`:''}<span class="tag msub">posição ${f(M.pos)} · lançamento ${f(M.z)} · jogadas ${f(M.j)}</span>`})()}</div>`;
 }
@@ -1274,7 +1275,7 @@ function fromReal(st,ln,hi){
   if(!GG.length)return false;
   const props=Object.values((ln&&ln.props)||{}).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
   for(const t in TT)for(const p of TT[t].p){
-    for(const x of props)if(x.key===p.key&&!p.lines[x.mk])p.lines[x.mk]={cur:x.cur,open:x.open};
+    for(const x of props)if(x.key===p.key&&!p.lines[x.mk])p.lines[x.mk]={cur:x.cur,open:x.open,o:x.o??null,u:x.u??null};
     const h=hi&&hi[p.key];
     if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
   }

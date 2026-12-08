@@ -23,6 +23,22 @@ def norm(name):
     return re.sub(r"[^a-z]", "", s)
 
 
+
+def price(o):
+    """Odd americana da seleção (a SharpAPI pode usar nomes de campo diferentes)."""
+    for f in ("odds_american", "american_odds", "price_american", "american", "odds", "price"):
+        v = o.get(f)
+        if isinstance(v, dict):
+            v = v.get("american") or v.get("us")
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            continue
+        if f in ("odds", "price") and 1 < v < 30:  # decimal -> americana
+            v = (v - 1) * 100 if v >= 2 else -100 / (v - 1)
+        return round(v)
+    return None
+
 def market(t, segment):
     """Traduz o market_type da SharpAPI para os mercados da página (jogo inteiro e 1.º período, com prefixo q1)."""
     t = (t or "").lower()
@@ -98,6 +114,7 @@ def main():
 
     seen = 0
     types = {}
+    sample, unders = {}, {}
     for o in fetch(key):
         mt = str(o.get("market_type", ""))
         tk = f'{mt} | {o.get("market_segment") or "-"}'
@@ -126,7 +143,8 @@ def main():
             continue
         if not o.get("is_player_prop") and not str(o.get("market_type", "")).startswith("player"):
             continue
-        if (o.get("selection_type") or str(o.get("selection", "")).lower()) != "over":
+        side = (o.get("selection_type") or str(o.get("selection", "")).lower())
+        if side not in ("over", "under"):
             continue
         if o.get("is_main_line") is False or o.get("line") is None or o.get("is_active") is False:
             continue
@@ -135,6 +153,12 @@ def main():
             continue
         k = f'{o.get("event_id")}|{norm(o["player_name"])}|{mk}'
         line = float(o["line"])
+        if not sample:
+            sample.update({kk: o[kk] for kk in list(o)[:60]})
+        pr = price(o)
+        if side == "under":  # do under só interessa a odd (a linha vem do over)
+            unders[k] = (line, pr)
+            continue
         seen += 1
         p = props.get(k)
         if not p:
@@ -144,10 +168,14 @@ def main():
         elif p["cur"] != line:
             p["cur"], p["cur_at"] = line, stamp
             p["hist"] = (p["hist"] + [[stamp, line]])[-40:]
+        props[k]["o"] = pr
 
+    for k, (ln, pr) in unders.items():
+        if k in props and props[k].get("cur") == ln:
+            props[k]["u"] = pr
     try:  # registo dos tipos de mercado devolvidos (para descobrir os do 1.º período)
         with open(os.path.join(os.path.dirname(LINES), "markets_seen.json"), "w") as f:
-            json.dump({"at": stamp, "types": dict(sorted(types.items()))}, f, indent=1)
+            json.dump({"at": stamp, "types": dict(sorted(types.items())), "sample": sample}, f, indent=1, default=str)
     except OSError:
         pass
 

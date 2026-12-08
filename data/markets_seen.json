@@ -1,11 +1,15 @@
 {
- "at": "2026-12-08T07:30+00:00",
+ "at": "2026-12-08T08:00+00:00",
  "types": {
+  "player_assists | -": 37,
   "player_blocks | -": 15,
-  "player_double_double | -": 24,
+  "player_double_double | -": 23,
+  "player_made_threes | -": 46,
+  "player_points | -": 53,
   "player_points_+_assists | -": 41,
-  "player_points_+_rebounds | -": 56,
+  "player_points_+_rebounds | -": 52,
   "player_points_+_rebounds_+_assists | -": 42,
+  "player_rebounds | -": 58,
   "player_rebounds_+_assists | -": 39,
   "player_steals | -": 18,
   "player_triple_double | -": 5,

@@ -1,9 +1,10 @@
 {
- "at": "2026-12-09 12:59 UTC",
+ "at": "2026-12-09 13:05 UTC",
  "account": {
   "status": 200,
-  "bookmakers_pt": {
-   "betano.ro": {
+  "n_bookmakers": 366,
+  "pt": {
+   "betano.cz": {
     "has_live_odds": false,
     "has_player_props": true
    },
@@ -11,31 +12,15 @@
     "has_live_odds": false,
     "has_player_props": true
    },
+   "betano.pe": {
+    "has_live_odds": false,
+    "has_player_props": true
+   },
    "betano.mx": {
     "has_live_odds": false,
     "has_player_props": true
    },
-   "betano.cz": {
-    "has_live_odds": false,
-    "has_player_props": true
-   },
-   "betano.de": {
-    "has_live_odds": false,
-    "has_player_props": true
-   },
-   "betano.bet.br": {
-    "has_live_odds": false,
-    "has_player_props": true
-   },
-   "betano.ca": {
-    "has_live_odds": false,
-    "has_player_props": true
-   },
-   "bwin.pt": {
-    "has_live_odds": false,
-    "has_player_props": true
-   },
-   "betano.pe": {
+   "pinnacle": {
     "has_live_odds": false,
     "has_player_props": true
    },
@@ -43,11 +28,35 @@
     "has_live_odds": false,
     "has_player_props": true
    },
-   "betano.dk": {
+   "betano.ca": {
+    "has_live_odds": false,
+    "has_player_props": true
+   },
+   "betano.ro": {
+    "has_live_odds": false,
+    "has_player_props": true
+   },
+   "betano.bet.br": {
+    "has_live_odds": false,
+    "has_player_props": true
+   },
+   "betano.de": {
     "has_live_odds": false,
     "has_player_props": true
    },
    "betano": {
+    "has_live_odds": false,
+    "has_player_props": true
+   },
+   "betano.dk": {
+    "has_live_odds": false,
+    "has_player_props": true
+   },
+   "bwin.pt": {
+    "has_live_odds": false,
+    "has_player_props": true
+   },
+   "fanduel": {
     "has_live_odds": false,
     "has_player_props": true
    }
@@ -149,6 +158,84 @@
     "participant2Name": "Minnesota Timberwolves",
     "participant2ShortName": "Minnesota",
     "participant2Abbr": "MIN",
+    "sportName": "Basketball",
+    "tournamentSlug": "nba",
+    "categorySlug": "usa",
+    "categoryName": "USA",
+    "tournamentName": "NBA"
+   }
+  ],
+  "upcoming": [
+   {
+    "fixtureId": "id1100013277265462",
+    "participant1Id": 3430,
+    "participant2Id": 3421,
+    "sportId": 11,
+    "tournamentId": 132,
+    "seasonId": 142074,
+    "statusId": 0,
+    "hasOdds": true,
+    "startTime": "2026-12-11T00:00:00.000Z",
+    "trueStartTime": null,
+    "trueEndTime": null,
+    "updatedAt": "2026-12-09T07:12:16.699Z",
+    "externalProviders": {
+     "betradarId": 77265462,
+     "mollybetId": "2026-12-11,29097,29093",
+     "opticoddsId": "20261211F0AE0AE4",
+     "lsportsId": 21086214,
+     "txoddsId": null,
+     "sofascoreId": 17652323,
+     "betgeniusId": 14746277,
+     "flashscoreId": "noNQ1UEU",
+     "pinnacleId": 1641423816,
+     "oddinId": null
+    },
+    "statusName": "Upcoming",
+    "participant1Name": "Charlotte Hornets",
+    "participant1ShortName": "Charlotte",
+    "participant1Abbr": "CHA",
+    "participant2Name": "New York Knicks",
+    "participant2ShortName": "New York",
+    "participant2Abbr": "NYK",
+    "sportName": "Basketball",
+    "tournamentSlug": "nba",
+    "categorySlug": "usa",
+    "categoryName": "USA",
+    "tournamentName": "NBA"
+   },
+   {
+    "fixtureId": "id1100013277265464",
+    "participant1Id": 3437,
+    "participant2Id": 3409,
+    "sportId": 11,
+    "tournamentId": 132,
+    "seasonId": 142074,
+    "statusId": 0,
+    "hasOdds": true,
+    "startTime": "2026-12-11T00:00:00.000Z",
+    "trueStartTime": null,
+    "trueEndTime": null,
+    "updatedAt": "2026-11-28T09:15:00.140Z",
+    "externalProviders": {
+     "betradarId": 77265464,
+     "mollybetId": "2026-12-11,29099,29101",
+     "opticoddsId": "202612112AD2B864",
+     "lsportsId": 21086175,
+     "txoddsId": null,
+     "sofascoreId": 17652324,
+     "betgeniusId": null,
+     "flashscoreId": "EXOI3jpI",
+     "pinnacleId": 1641415922,
+     "oddinId": null
+    },
+    "statusName": "Upcoming",
+    "participant1Name": "Orlando Magic",
+    "participant1ShortName": "Orlando",
+    "participant1Abbr": "ORL",
+    "participant2Name": "Chicago Bulls",
+    "participant2ShortName": "Chicago",
+    "participant2Abbr": "CHI",
     "sportName": "Basketball",
     "tournamentSlug": "nba",
     "categorySlug": "usa",

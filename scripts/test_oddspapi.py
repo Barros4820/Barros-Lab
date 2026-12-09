@@ -60,8 +60,10 @@ if sid:
         res["fixtures"]["upcoming"] = short(up[:2])
         fid = (up[0] if up else {}).get("fixtureId")
         if fid:
-            st, od = get("odds", fixtureId=fid, bookmakers="betano.pt,betclic.pt,fanduel", oddsFormat="american")
+            st, od = get("odds", fixtureId=fid, bookmakers="betano.pt,fanduel", oddsFormat="american")
             info = {"status": st}
+            if st != 200:
+                info["body"] = od
             if isinstance(od, dict):
                 bo = od.get("bookmakerOdds") or (od.get("data") or {}).get("bookmakerOdds") if isinstance(od.get("data"), dict) else od.get("bookmakerOdds")
                 info["bookmakers"] = list((bo or {}).keys())

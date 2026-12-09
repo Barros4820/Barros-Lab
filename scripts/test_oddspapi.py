@@ -35,7 +35,10 @@ def short(x, n=6):
 if not KEY:
     sys.exit("Falta ODDSPAPI_KEY")
 st, acc = get("account")
-res["account"] = {"status": st, "body": acc}
+sub = ((acc or {}).get("subscriptions") or [{}])[0] if isinstance(acc, dict) else {}
+bk = sub.get("bookmakers") or {}
+res["account"] = {"status": st, "n_bookmakers": len(bk),  # nunca gravar a chave nem o email
+                  "pt": {k: v for k, v in bk.items() if k.endswith(".pt") or "betano" in k or "betclic" in k or k in ("fanduel", "pinnacle")}}
 st, sports = get("sports")
 lst = sports if isinstance(sports, list) else (sports.get("data") if isinstance(sports, dict) else [])
 bb = next((s for s in (lst or []) if "basket" in json.dumps(s).lower()), None)
@@ -52,7 +55,10 @@ if sid:
         st, fx = get("fixtures", sportId=sid, tournamentId=tid)
         fl = fx if isinstance(fx, list) else (fx.get("data") if isinstance(fx, dict) else [])
         res["fixtures"] = {"status": st, "n": len(fl or []), "first": short((fl or [])[:2])}
-        fid = ((fl or [{}])[0] or {}).get("fixtureId") or ((fl or [{}])[0] or {}).get("id")
+        up = [f for f in (fl or []) if f.get("statusId") == 0 or f.get("statusName") in ("Not started", "Scheduled")]
+        up.sort(key=lambda f: f.get("startTime") or "")
+        res["fixtures"]["upcoming"] = short(up[:2])
+        fid = (up[0] if up else {}).get("fixtureId")
         if fid:
             st, od = get("odds", fixtureId=fid, bookmakers="betano.pt,betclic.pt,fanduel", oddsFormat="american")
             info = {"status": st}

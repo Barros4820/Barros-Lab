@@ -898,7 +898,7 @@ function renderMates(){
 }
 function niceStep(t){const raw=t/4,pw=10**Math.floor(Math.log10(raw||1)),n=raw/pw;return Math.max(1,(n<=1?1:n<=2?2:n<=5?5:10)*pw)}
 const oppAllowed=(t,p)=>{const x=DEF&&DEF[t]&&(DEF[t].posv||{})[p.pos];return x?mkd()[2](x):null};
-const logoUrl=t=>TID[t]?`https://cdn.nba.com/logos/nba/${TID[t]}/global/L/logo.svg`:'';
+const logoUrl=t=>TID[t]?`https://cdn.nba.com/logos/nba/${TID[t]}/${t==='HOU'?'primary':'global'}/L/logo.svg`:''; // HOU: o global passou a ser o triângulo (2026), o R é o primary
 function draw(){
   const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   const p=player(),m=mkd(),L=line(),gl=gamesFor(p),o=opp(p);

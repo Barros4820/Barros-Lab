@@ -122,7 +122,7 @@ def run():
     if git("diff", "--cached", "--quiet").returncode == 0:
         log("Sem alterações.")
         return
-    git("commit", "-q", "-m", f"estatisticas {now:%Y-%m-%d %H:%M} ({platform.node()})")
+    git("commit", "-q", "-m", f"estatisticas {now:%Y-%m-%d %H:%M} ({'mac' if sys.platform == 'darwin' else 'pc' if os.name == 'nt' else 'linux'})")
     for _ in range(3):
         if git("push", "-q").returncode == 0:
             log("OK: estatísticas enviadas para o GitHub.")

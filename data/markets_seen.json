@@ -1,20 +1,20 @@
 {
- "at": "2026-12-09T18:01+00:00",
+ "at": "2026-12-09T18:30+00:00",
  "types": {
-  "player_assists | -": 35,
+  "player_assists | -": 37,
   "player_blocks | -": 2,
-  "player_double_double | -": 17,
-  "player_made_threes | -": 34,
-  "player_points | -": 36,
-  "player_points_+_assists | -": 36,
+  "player_double_double | -": 18,
+  "player_made_threes | -": 36,
+  "player_points | -": 38,
+  "player_points_+_assists | -": 38,
   "player_points_+_rebounds | -": 36,
   "player_points_+_rebounds_+_assists | -": 36,
   "player_rebounds | -": 36,
   "player_rebounds_+_assists | -": 36,
   "player_steals | -": 14,
   "player_triple_double | -": 6,
-  "point_spread | -": 12,
-  "total_points | -": 12
+  "point_spread | -": 16,
+  "total_points | -": 16
  },
  "sample": {
   "id": "106411386935505",
@@ -36,7 +36,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-09T18:00:48.714725233Z",
+  "timestamp": "2026-12-09T18:30:46.216481535Z",
   "price_updated_at": "2026-12-09T17:39:50.512444Z",
   "player_name": "Brandon Miller",
   "player_id": "basketball_nba_brandon_miller",

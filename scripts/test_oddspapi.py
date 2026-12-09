@@ -60,7 +60,7 @@ if sid:
         res["fixtures"]["upcoming"] = short(up[:2])
         fid = (up[0] if up else {}).get("fixtureId")
         if fid:
-            st, od = get("odds", fixtureId=fid, bookmakers="betano.pt,fanduel", oddsFormat="american")
+            st, od = get("odds", fixtureId=fid, bookmakers="22bet,betano.pt,fanduel", oddsFormat="american")
             info = {"status": st}
             if st != 200:
                 info["body"] = od
@@ -73,6 +73,9 @@ if sid:
             else:
                 info["body"] = od
             res["odds"] = info
+            # a liga inteira de uma só casa num pedido (é assim que vamos usar)
+            st, ot = get("odds-by-tournaments", bookmaker="22bet", tournamentIds=tid, oddsFormat="american")
+            res["by_tournament_22bet"] = {"status": st, "body": short(ot, 3) if st == 200 else ot}
             st, mks = get("markets", sportId=sid)
             ml = mks if isinstance(mks, list) else (mks.get("data") if isinstance(mks, dict) else [])
             res["markets"] = {"status": st, "n": len(ml or []), "player_props": short([m for m in (ml or []) if "player" in json.dumps(m).lower()], 40)}

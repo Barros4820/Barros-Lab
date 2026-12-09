@@ -1,0 +1,39 @@
+name: Linhas 22bet e Betano
+on:
+  schedule:
+    # horas de Lisboa no inverno (= UTC); começa uns minutos antes porque o GitHub atrasa
+    - cron: "55 13 * * *"   # 14h  -> 22bet + Betano
+    - cron: "55 16 * * *"   # 17h  -> 22bet
+    - cron: "55 19 * * *"   # 20h  -> 22bet
+    - cron: "25 22 * * *"   # 22h30 -> 22bet + Betano
+  workflow_dispatch:
+    inputs:
+      books:
+        description: "Casas (separadas por vírgula)"
+        default: "22bet,betano.pt"
+permissions:
+  contents: write
+concurrency:
+  group: data
+  cancel-in-progress: false
+jobs:
+  books:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python scripts/fetch_books.py
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          BOOKS: ${{ github.event_name == 'workflow_dispatch' && inputs.books || ((github.event.schedule == '55 13 * * *' || github.event.schedule == '25 22 * * *') && '22bet,betano.pt' || '22bet') }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+      - name: Guardar
+        run: |
+          git config user.name "props-bot"
+          git config user.email "props-bot@users.noreply.github.com"
+          for f in data/books.json data/oddspapi_markets.json; do [ -f "$f" ] && git add "$f"; done
+          git diff --cached --quiet || (git commit -m "linhas casas $(date -u +%H:%M)" && git pull --rebase && git push)

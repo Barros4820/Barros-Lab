@@ -471,6 +471,23 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .lpill button{width:30px;height:30px;border:0;border-radius:7px;background:none;color:var(--mut);font-size:18px;font-weight:700;cursor:pointer}
 .lpill button:hover{background:var(--pn);color:var(--ink)}
 .fdsub{font-size:13px;color:var(--mut);margin-top:6px}.fdsub .fdl{font:700 10px Barlow,sans-serif;background:#1b6ef3;color:#fff;border-radius:5px;padding:2px 5px;margin-right:2px}.fdsub b{color:var(--ink)}
+.hero{position:relative}
+.cmpb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:9px;padding:4px 8px;font:600 13px Inter,sans-serif;cursor:pointer;vertical-align:middle}
+.cmpb:hover{border-color:var(--mut)}.cmpb i{font-style:normal;color:var(--mut);font-size:12px}
+.cmpb .ov,.cmp .ov{color:var(--hit)}.cmpb .un,.cmp .un{color:var(--miss)}
+.cmpn{font:700 10px Inter,sans-serif;background:var(--ora);color:#000;border-radius:6px;padding:1px 5px}
+.cmp{position:absolute;z-index:30;width:min(520px,calc(100% - 32px));background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.cmph{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.cmph b{font:700 17px Barlow,sans-serif}.cmph span{color:var(--mut);font-size:12px}
+.cmph button{margin-left:auto;border:0;background:none;color:var(--mut);font-size:15px;cursor:pointer}
+.cmpt{width:100%;border-collapse:collapse;font-size:14px}.cmpt th{font:600 11px Inter,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:6px 4px;border-bottom:1px solid var(--bd)}
+.cmpt th:first-child,.cmpt td:first-child{text-align:left}.cmpt td{padding:9px 4px;text-align:right;border-bottom:1px solid var(--bd)}
+.cmpt tr.def td{background:var(--bg)}.cmpt td em{font-style:normal;font-size:10px;color:var(--mut);margin-left:4px}
+.cmpt .num{font-weight:700}.cmpt small{font-size:11px;font-weight:700;color:var(--ora)}
+.cmpt td.best{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.cmpt .at{color:var(--mut);font-size:12px}
+.bkl{display:inline-block;min-width:22px;text-align:center;font:800 10px Inter,sans-serif;color:#fff;border-radius:5px;padding:3px 4px;margin-right:8px}
+.cmpnote{margin-top:10px;font-size:13px;color:var(--ink);line-height:1.5}.cmpno{margin-top:8px;font-size:12px;color:var(--mut)}
+.cmpft{margin-top:10px;font-size:11px;color:var(--mut)}
 .fdsub .reset{border:0;background:none;color:var(--ora);font:600 12px Barlow,sans-serif;cursor:pointer;padding:0 0 0 6px}
 .hhr{text-align:center;padding:0 22px;border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
 .hhr>span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mut)}
@@ -588,7 +605,7 @@ for(const t in TEAMS){
 }
 
 /* ---- estado ---- */
-let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='',HG={};
+let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='',HG={},BK={},LNU=null;
 const FULL={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GSW:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'Los Angeles Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NOP:'New Orleans Pelicans',NYK:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SAS:'San Antonio Spurs',TOR:'Toronto Raptors',UTA:'Utah Jazz',WAS:'Washington Wizards'};
 const S={zd:0,zmet:'mk',zp:0,ftf:0,season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'v',ln:{}};
 const game=()=>GAMES[S.g];
@@ -815,6 +832,28 @@ function renderMarkets(){
   $('#ov').innerHTML=OV.map(([k,n])=>`<option value="${k}"${k===S.ov?' selected':''}>${esc(n)}</option>`).join('');
   for(const b of document.querySelectorAll('#zmode button'))b.setAttribute('aria-pressed',b.dataset.m===S.zm);
 }
+const BKS=[['22bet','22bet','22','#1a5bd6'],['betano.pt','Betano','BT','#ff5a00']];
+const sgn=x=>x==null?'—':(x>0?'+':'')+x;
+const bkLine=(p,b,mk)=>{const B=BK[b];return B&&B.props?B.props[p.key+'|'+mk]||null:null};
+const hhmm=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})};
+function cmpHtml(p){
+  const l=fdLine(p),mk=S.mk,rows=[];
+  if(l)rows.push({b:'fanduel',n:'FanDuel',c:'FD',col:'#1b6ef3',l:l.cur,o:l.o,u:l.u,at:LNU,def:1});
+  const none=[];
+  for(const [b,n,c,col] of BKS){const x=bkLine(p,b,mk);if(x)rows.push({b,n,c,col,l:x.l,o:x.o,u:x.u,at:BK[b].at});else none.push(n)}
+  const minL=Math.min(...rows.map(r=>r.l)),maxL=Math.max(...rows.map(r=>r.l));
+  const bo=Math.max(...rows.filter(r=>r.l===minL&&r.o!=null).map(r=>r.o)),bu=Math.max(...rows.filter(r=>r.l===maxL&&r.u!=null).map(r=>r.u));
+  const notes=[];
+  if(l)for(const r of rows)if(!r.def){const d=r.l-l.cur;if(d)notes.push(`<b>${esc(r.n)}</b> ${fmt(Math.abs(d))} ${d<0?'abaixo':'acima'} da FD → melhor para o <b>${d<0?'over':'under'}</b>`);else if(r.o!=null&&l.o!=null){const dO=r.o-l.o,dU=r.u-l.u;if(dO>0&&dO>=dU)notes.push(`<b>${esc(r.n)}</b> mesma linha, over a pagar mais (${sgn(r.o)} vs ${sgn(l.o)})`);else if(dU>0)notes.push(`<b>${esc(r.n)}</b> mesma linha, under a pagar mais (${sgn(r.u)} vs ${sgn(l.u)})`)}}
+  const mkn=mkd()[1];
+  return `<div class="cmph"><b>Comparar odds</b><span>${esc(mkn)}</span><button id="cmpx" aria-label="Fechar">✕</button></div>
+  <table class="cmpt"><thead><tr><th>Casa</th><th>Linha</th><th>Over</th><th>Under</th><th>Lida</th></tr></thead><tbody>
+  ${rows.map(r=>{const d=l&&!r.def?r.l-l.cur:0;return `<tr class="${r.def?'def':''}"><td><span class="bkl" style="background:${r.col}">${r.c}</span>${esc(r.n)}${r.def?' <em>principal</em>':''}</td><td class="num">${fmt(r.l)}${d?` <small class="${d<0?'good':'bad'}">${d>0?'+':''}${fmt(d)}</small>`:''}</td><td class="num ov ${rows.length>1&&r.l===minL&&r.o===bo?'best':''}">${sgn(r.o)}</td><td class="num un ${rows.length>1&&r.l===maxL&&r.u===bu?'best':''}">${sgn(r.u)}</td><td class="at">${hhmm(r.at)}</td></tr>`}).join('')}
+  </tbody></table>
+  ${notes.length?`<div class="cmpnote">${notes.join('<br>')}</div>`:rows.length>1?'<div class="cmpnote">Todas iguais à FanDuel.</div>':''}
+  ${none.length?`<div class="cmpno">Sem linha: ${none.map(esc).join(', ')}</div>`:''}
+  <div class="cmpft">Destacado = melhor sítio para cada lado (linha mais baixa para o over, mais alta para o under). 22bet às 14h, 17h, 20h e 22h30; Betano às 14h e 22h30.</div>`;
+}
 function renderHead(){
   const p=player(),m=mkd(),L=line(),l=fdLine(p),o=opp(p),D=TEAMS[o].def;
   const gl=gamesFor(p),vals=gl.map(G=>m[2](G.rows[p.id]));
@@ -833,7 +872,7 @@ function renderHead(){
   if(['ast','pa','ra','pra'].includes(S.mk)&&fr.some(r=>r.pa!=null))cols.push(['pa','POT AST',r=>r.pa??0]);
   const short={pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[S.mk];
   $('#head').innerHTML=`<div class="hwho"><span class="hav">${av(p)}<span class="tlg">${esc(p.team)}${TID[p.team]?`<img src="${logoUrl(p.team)}" alt="" onerror="this.remove()">`:''}</span></span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2><div class="sub">${esc(home?'vs':'@')} ${esc(o)} · ${esc(g.d||'Hoje')} ${esc(g.t)}</div>
-   <div class="fdsub">${l?`<span class="fdl">FD</span> ${fmt(L)} ${short} · abriu <b>${fmt(l.open)}</b> → agora <b>${fmt(l.cur)}</b> ${l.cur>l.open?`<span class="up">▲ ${fmt(l.cur-l.open)}</span>`:l.cur<l.open?`<span class="dn">▼ ${fmt(l.open-l.cur)}</span>`:'· sem mexer'}${l.o!=null&&l.u!=null?` · <span class="odds">O <b class="${l.o>0?'up':''}">${l.o>0?'+':''}${l.o}</b> U <b class="${l.u>0?'up':''}">${l.u>0?'+':''}${l.u}</b></span>`:''}`:'sem linha FanDuel · linha pela média'}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
+   <div class="fdsub">${l?`<button class="cmpb" id="cmpb" title="Comparar casas"><span class="fdl">FD</span> <b>${fmt(l.cur)}</b> ${short}${l.o!=null&&l.u!=null?` <span class="odds">O <b class="ov">${sgn(l.o)}</b> U <b class="un">${sgn(l.u)}</b></span>`:''}${(()=>{const n=BKS.filter(([b])=>bkLine(p,b,S.mk)).length;return n?`<span class="cmpn">+${n}</span>`:''})()}<i>⇅</i></button> · abriu <b>${fmt(l.open)}</b> → agora <b>${fmt(l.cur)}</b> ${l.cur>l.open?`<span class="up">▲ ${fmt(l.cur-l.open)}</span>`:l.cur<l.open?`<span class="dn">▼ ${fmt(l.open-l.cur)}</span>`:'· sem mexer'}`:`sem linha FanDuel · linha pela média${BKS.some(([b])=>bkLine(p,b,S.mk))?' · <button class="cmpb" id="cmpb">ver outras casas <i>⇅</i></button>':''}`}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
   <div class="hhr"><span>HIT RATE</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small>${l&&l.o!=null&&l.u!=null&&l.cur===L?(()=>{const im=x=>x<0?-x/(-x+100):100/(x+100),f=im(l.o)/(im(l.o)+im(l.u));return `<em class="imp">odds dão <b>${(f*100).toFixed(1)}%</b> ao over</em>`})():''}<em>média ${avg.toFixed(1)} <span class="${avg>L?'good':'bad'}">(${avg-L>=0?'+':''}${(avg-L).toFixed(1)})</span> · mediana ${fmt(median(vals))}</em></div>
   <div class="hst">${cols.map(([k,n,f])=>{const a=avgK(fr,f),s=avgK(seasonRows,f),d=a-s;return `<div class="${k===S.mk?'cur':''}"><span>${n}</span><b class="num">${k==='usg'?a.toFixed(1)+'%':a.toFixed(1)}</b><i class="${Math.abs(d)<0.05?'':d>0?'good':'bad'}">${Math.abs(d)<0.05?'—':(d>0?'+':'')+d.toFixed(1)}</i></div>`}).join('')}</div>
   <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} FG% em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].fr??D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(shRank(o,0)??D.shot[0].r)}</span>${(()=>{const M=overallMatch(p);if(!M)return '';const f=v=>v==null?'—':v.toFixed(1);const M10=overallMatch(p,10);return `<span class="tag mtag ${M.t}">Matchup geral <b class="num">${M.v.toFixed(1)}</b> ${mLab[M.t]}</span>${M10?`<span class="tag mtag ${M10.t} m10" title="Mesma conta com os últimos 10 jogos (posição e zonas); jogadas da época. Em teste — o número principal é o da época.">L10 <b class="num">${M10.v.toFixed(1)}</b></span>`:''}<span class="tag msub">posição ${f(M.pos)} · lançamento ${f(M.z)} · jogadas ${f(M.j)}</span>`})()}</div>`;
@@ -1230,6 +1269,8 @@ document.addEventListener('click',e=>{
   if(b.classList.contains('tmc')||b.classList.contains('mate')){const id=b.dataset.m,c=S.mates[id],pp=player(),miss=LOG[pp.team].some(G=>G.rows[pp.id]&&G.out.has(id));S.mates[id]=!c?'with':c==='with'&&miss?'without':'';if(!S.mates[id])delete S.mates[id];upd();return}
   if(b.id==='lm'||b.id==='lp'){const k=player().id+'|'+S.mk;S.ln[k]=Math.max(0.5,Math.floor(line()+(b.id==='lp'?1:-1))+0.5);upd();return}
   if(b.id==='lr'){delete S.ln[player().id+'|'+S.mk];upd();return}
+  if(b.id==='cmpb'){let c=$('#cmp');if(c){c.remove();return}c=document.createElement('div');c.id='cmp';c.className='cmp';c.innerHTML=cmpHtml(player());const H=$('#head'),hr=H.getBoundingClientRect(),br=b.getBoundingClientRect();c.style.top=(br.bottom-hr.top+8)+'px';c.style.left=Math.max(12,Math.min(br.left-hr.left,hr.width-Math.min(520,hr.width-24)-12))+'px';H.appendChild(c);return}
+  if(b.id==='cmpx'){$('#cmp')?.remove();return}
   if(b.dataset.n!==undefined&&b.closest('#chart')){S.sel=+b.dataset.n;draw();renderDetail()}
 });
 $('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
@@ -1243,6 +1284,8 @@ $('#fsq').addEventListener('input',e=>{S.fq=e.target.value;renderFilt()});
 try{if(localStorage.getItem('bl-nof')||matchMedia('(max-width:1100px)').matches)$('#cw').classList.add('nof')}catch(e){}
 document.addEventListener('change',e=>{if(e.target.id==='hcat'){S.hcat=e.target.value;renderHoje()}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='ooteam'){S.oo.t=e.target.value;ooDefaults();renderOO()}else if(id==='oopl'){S.oo.pid=+e.target.value;S.oo.pmin=null;renderOO()}else if(id==='oomin'){S.oo.pmin=+e.target.value;renderOO()}});
+document.addEventListener('click',e=>{const c=$('#cmp');if(c&&!e.target.closest('#cmp,#cmpb'))c.remove()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#cmp')?.remove()});
 document.addEventListener('click',e=>{const th=e.target.closest('th[data-oos]');if(!th)return;const k=th.dataset.oos;if(k==='nm')return;if(S.oo.sort===k)S.oo.dir*=-1;else{S.oo.sort=k;S.oo.dir=-1}renderOO()});
 $('#smk').addEventListener('change',e=>{S.mk=e.target.value;renderMarkets();upd();renderZones()});
 $('#sgame').addEventListener('change',e=>{S.gf=+e.target.value;if(S.gf>=0)S.open.add(S.gf);renderSide()});
@@ -1289,8 +1332,8 @@ function fromReal(st,ln,hi){
   return true;
 }
 async function start(){
-  const [st,ln,hi,ij]=await Promise.all([getJ('data/stats.json'),getJ('data/lines.json'),getJ('data/history.json'),getJ('data/injuries.json')]);
-  INJ=(ij&&ij.players)||{};
+  const [st,ln,hi,ij,bk]=await Promise.all([getJ('data/stats.json'),getJ('data/lines.json'),getJ('data/history.json'),getJ('data/injuries.json'),getJ('data/books.json')]);
+  INJ=(ij&&ij.players)||{};BK=(bk&&bk.books)||{};LNU=ln&&ln.updated||null;
   let real=false;
   try{real=!!(st&&st.teams&&st.games&&fromReal(st,ln,hi))}catch(err){real=false}
   if(real){

@@ -4,7 +4,7 @@ Um pedido por casa (odds-by-tournaments, a NBA inteira). Corre a horas fixas (bo
 Só gasta pedidos se houver jogos nas próximas 20 h (vê data/lines.json da FanDuel).
 Precisa de ODDSPAPI_KEY (Secrets). Nunca grava a chave.
 """
-import json, os, re, sys, unicodedata
+import json, os, re, sys, time, unicodedata
 from collections import Counter
 from datetime import datetime, timezone, timedelta
 
@@ -21,7 +21,11 @@ NOW = datetime.now(timezone.utc)
 
 def get(path, **params):
     params["apiKey"] = KEY
-    r = requests.get(f"{API}/{path}", params=params, timeout=60)
+    for _ in range(4):
+        r = requests.get(f"{API}/{path}", params=params, timeout=60)
+        if r.status_code != 429:
+            break
+        time.sleep(2)  # limite de ritmo da OddsPapi (pede para esperar uma fração de segundo)
     try:
         body = r.json()
     except ValueError:
@@ -54,13 +58,16 @@ def flip(name):
 def mkey(text, period):
     """Nome do mercado da OddsPapi -> mercado da página (pts, reb, ..., q1pts)."""
     t, p = (text or "").lower(), (period or "").lower()
-    if any(x in t for x in ("double", "triple", "first", "milestone", "steal", "block", "turnover", "fantasy", "made field", "free throw", "attempt")):
+    if t.startswith("player first") or "over under" not in t:
+        return None
+    t = t.replace("first quarter", "")
+    if any(x in t for x in ("double", "triple", "milestone", "steal", "block", "turnover", "fantasy", "made field", "free throw", "attempt")):
         return None
     if "half" in p or "half" in t:
         return None
-    q1 = "quarter" in p or "q1" in p or "1st quarter" in t or "1q" in p
-    if q1 and not any(x in p + t for x in ("1st", "q1", "first", "1q")):
+    if p not in ("result", "p1"):
         return None
+    q1 = p == "p1"
     if "three" in t or "3-point" in t or "3 point" in t or "3pt" in t:
         b = "tpm"
     else:
@@ -138,7 +145,9 @@ def parse(body, M, unk):
         if not both:
             continue
         _, l, v = min(both)
-        out[k] = {"l": l, "o": v["o"], "u": v["u"], "name": c["name"], "start": c["start"]}
+        # outras linhas perto da principal, para comparar com a FanDuel na mesma linha
+        alt = {f"{a:g}": [w["o"], w["u"]] for _, a, w in sorted(both, key=lambda z: z[1]) if a != l and abs(a - l) <= 3}
+        out[k] = {"l": l, "o": v["o"], "u": v["u"], "name": c["name"], "start": c["start"], **({"alt": alt} if alt else {})}
     return out
 
 
@@ -163,7 +172,9 @@ def main():
     res = load(OUT, {"books": {}})
     res.setdefault("books", {})
     unk = Counter()
-    for b in BOOKS:
+    for i, b in enumerate(BOOKS):
+        if i:
+            time.sleep(1.5)
         st, body = get("odds-by-tournaments", bookmaker=b, tournamentIds=NBA, oddsFormat="american")
         if st != 200:
             print(b, "erro", st, str(body)[:300])

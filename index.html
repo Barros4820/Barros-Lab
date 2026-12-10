@@ -485,7 +485,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .cmpt tr.def td{background:var(--bg)}.cmpt td em{font-style:normal;font-size:10px;color:var(--mut);margin-left:4px}
 .cmpt .num{font-weight:700}.cmpt small{font-size:11px;font-weight:700;color:var(--ora)}
 .cmpt td.best{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.cmpt .at{color:var(--mut);font-size:12px}
+.cmpt .at{color:var(--mut);font-size:12px}.cmpt tr.sub td{font-size:12px;padding-top:4px}.cmpt tr.sub td:first-child{padding-left:30px;color:var(--mut)}.cmpt tr.sub .bkl{display:none}
 .bkl{display:inline-block;min-width:22px;text-align:center;font:800 10px Inter,sans-serif;color:#fff;border-radius:5px;padding:3px 4px;margin-right:8px}
 .cmpnote{margin-top:10px;font-size:13px;color:var(--ink);line-height:1.5}.cmpno{margin-top:8px;font-size:12px;color:var(--mut)}
 .cmpft{margin-top:10px;font-size:11px;color:var(--mut)}
@@ -841,7 +841,7 @@ function cmpHtml(p){
   const l=fdLine(p),mk=S.mk,rows=[];
   if(l)rows.push({b:'fanduel',n:'FanDuel',c:'FD',col:'#1b6ef3',l:l.cur,o:l.o,u:l.u,at:LNU,def:1});
   const none=[];
-  for(const [b,n,c,col] of BKS){const x=bkLine(p,b,mk);if(x)rows.push({b,n,c,col,l:x.l,o:x.o,u:x.u,at:BK[b].at});else none.push(n)}
+  for(const [b,n,c,col] of BKS){const x=bkLine(p,b,mk);if(x){rows.push({b,n,c,col,l:x.l,o:x.o,u:x.u,at:BK[b].at});const y=l&&x.l!==l.cur&&x.alt&&x.alt[String(l.cur)];if(y)rows.push({b,n:n+' · linha FD',c,col,l:l.cur,o:y[0],u:y[1],at:BK[b].at,sub:1})}else none.push(n)}
   const minL=Math.min(...rows.map(r=>r.l)),maxL=Math.max(...rows.map(r=>r.l));
   const bo=Math.max(...rows.filter(r=>r.l===minL&&r.o!=null).map(r=>r.o)),bu=Math.max(...rows.filter(r=>r.l===maxL&&r.u!=null).map(r=>r.u));
   const notes=[];
@@ -849,7 +849,7 @@ function cmpHtml(p){
   const mkn=mkd()[1];
   return `<div class="cmph"><b>Comparar odds</b><span>${esc(mkn)}</span><button id="cmpx" aria-label="Fechar">✕</button></div>
   <table class="cmpt"><thead><tr><th>Casa</th><th>Linha</th><th>Over</th><th>Under</th><th>Lida</th></tr></thead><tbody>
-  ${rows.map(r=>{const d=l&&!r.def?r.l-l.cur:0;return `<tr class="${r.def?'def':''}"><td><span class="bkl" style="background:${r.col}">${r.c}</span>${esc(r.n)}${r.def?' <em>principal</em>':''}</td><td class="num">${fmt(r.l)}${d?` <small class="${d<0?'good':'bad'}">${d>0?'+':''}${fmt(d)}</small>`:''}</td><td class="num ov ${rows.length>1&&r.l===minL&&r.o===bo?'best':''}">${sgn(r.o)}</td><td class="num un ${rows.length>1&&r.l===maxL&&r.u===bu?'best':''}">${sgn(r.u)}</td><td class="at">${hhmm(r.at)}</td></tr>`}).join('')}
+  ${rows.map(r=>{const d=l&&!r.def?r.l-l.cur:0;return `<tr class="${r.def?'def':''}${r.sub?' sub':''}"><td><span class="bkl" style="background:${r.col}">${r.c}</span>${esc(r.n)}${r.def?' <em>principal</em>':''}</td><td class="num">${fmt(r.l)}${d?` <small class="${d<0?'good':'bad'}">${d>0?'+':''}${fmt(d)}</small>`:''}</td><td class="num ov ${rows.length>1&&r.l===minL&&r.o===bo?'best':''}">${sgn(r.o)}</td><td class="num un ${rows.length>1&&r.l===maxL&&r.u===bu?'best':''}">${sgn(r.u)}</td><td class="at">${hhmm(r.at)}</td></tr>`}).join('')}
   </tbody></table>
   ${notes.length?`<div class="cmpnote">${notes.join('<br>')}</div>`:rows.length>1?'<div class="cmpnote">Todas iguais à FanDuel.</div>':''}
   ${none.length?`<div class="cmpno">Sem linha: ${none.map(esc).join(', ')}</div>`:''}

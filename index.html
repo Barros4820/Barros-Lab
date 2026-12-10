@@ -645,7 +645,7 @@ function oppRank(t,p,k,tf=0){
   if(k==='mk'){const c=S.mk+'|'+p.pos;if(!RKC[c]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[c]={};o.forEach((a,i)=>RKC[c][a]=i+1)}if(!Object.keys(RKC[c]).length&&S.mk==='pts')return DEF[t]?.pos?.[p.pos]??null;return RKC[c][t]??null}
   return ((DEF[t]||{}).opp||{})['0']?.[k]??null;
 }
-const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op'){if(x.startsWith('sh'))return OPX.sh[+x.slice(2)];if(x.startsWith('pt'))return PTS[x.slice(2)]||x;if(/^z\d$/.test(x))return OPX.z[+x.slice(1)];return x==='mk'?`Posição (${p.pos})`:OPS[x]}if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
+const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op'){if(x.startsWith('sh'))return OPX.sh[+x.slice(2)];if(x.startsWith('pt'))return PTS[x.slice(2)]||x;if(/^z\d$/.test(x))return OPX.z[+x.slice(1)];return x==='mk'?`Posição (${esc(p.pos)})`:OPS[x]}if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
 function fBounds(k,p){if(k.startsWith('op:'))return [1,30];if(k.startsWith('gm:')){const v=baseGames(p).map(G=>gameVal(G,p,k.slice(3))).filter(x=>x!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:null}const x=k.slice(3),v=LOG[p.team].map(G=>G.rows[p.id]&&G.rows[p.id][x]).filter(v=>v!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:[0,1]}
 function gameVal(G,p,k){
   if(k==='margin')return G.margin;
@@ -940,7 +940,7 @@ function draw(){
   out+=`<g class="lnh"><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="lnhit"/><rect x="${pl-(nr?39:47)}" y="${y(L)-11}" width="${nr?36:42}" height="22" rx="5" class="lnp"/><text x="${pl-(nr?21:26)}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text><title>Arraste para mudar a linha</title></g>`;
   s.innerHTML=out;s._g={pt,ih,top};
   const ovn=OV.find(x=>x[0]===S.ov);
-  $('#ovleg').innerHTML=hasOv?`<i style="background:#4a7dff"></i>${esc(S.ov==='opp'?`Adv. concede ${m[1].toLowerCase()} a ${p.pos}`:ovn[1])}${ovAvg!=null?` (média ${ovAvg.toFixed(1)})`:''}`:'';
+  $('#ovleg').innerHTML=hasOv?`<i style="background:#4a7dff"></i>${esc(S.ov==='opp'?`Adv. concede ${m[1].toLowerCase()} a ${esc(p.pos)}`:ovn[1])}${ovAvg!=null?` (média ${ovAvg.toFixed(1)})`:''}`:'';
   const oa=oppAllowed(o,p),orr=oppRank(o,p,'mk');
   $('#oppleg').innerHTML=oa!=null?`<b>${esc(TEAMS[o].name)}</b> concedem <b>${oa.toFixed(1)}</b> ${esc(m[1].toLowerCase())} por jogo a ${esc(p.pos)}${orr?` · ${rk(orr)} de 30`:''}`:'';
 }
@@ -1001,7 +1001,7 @@ function renderAZones(){
   AZ.forEach(([k],j)=>{const f=PZ[j],d=Dz[j]||{m:0,r:15};
     const col=S.zm==='p'?zFreq(f):S.zm==='v'?mColor(f,d.r):zRank(d.r);$('#z-'+k).setAttribute('fill',col);if(k==='mid')$('#z-pnt').setAttribute('fill',col);
     const txt=S.zm==='p'?`${f}%`:S.zm==='v'?`${f}% | #${d.r}`:`${d.m.toFixed(1)}/j · #${d.r}`;
-    const tt=`${f}% das assistências dele vão para aqui · ${TEAMS[o].name} sofrem ${d.m.toFixed(1)} cestos assistidos por jogo aqui (#${d.r}, #30 = sofre mais)`;
+    const tt=`${f}% das assistências dele vão para aqui · ${esc(TEAMS[o].name)} sofrem ${d.m.toFixed(1)} cestos assistidos por jogo aqui (#${d.r}, #30 = sofre mais)`;
     const fs=matchMedia('(max-width:600px)').matches?19:13,w=txt.length*fs*0.56+12,ph=fs+9,[x,y]=k==='mid'?[250,200]:ZPOS[k];
     const cls=S.zm==='v'?(f>=15?' strong':f<5?' faint':''):'';
     lab+=`<g class="zl${cls}"><title>${esc(tt)}</title><rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text></g>`});
@@ -1028,7 +1028,7 @@ function renderZones(){
     const pz=PZ[i],d=dZ(D,dtf,i,S.zmet,o);
     $('#z-'+k).setAttribute('fill',S.zm==='p'?zFreq(pz.f):S.zm==='v'?mColor(pz.f,d.fr):zRank(d.fr));
     const txt=S.zm==='p'?`${pz.f}% · ${pz.fg}% FG`:S.zm==='v'?`${pz.f}% | #${d.fr}`:(S.zmet==='mk'?`${d.f!=null?Math.round(d.f)+'% FGA · ':''}#${d.fr}`:`${d.fg!=null?Math.round(d.fg)+'% FG · ':''}#${d.fr}`);
-    const tt=S.zm==='p'?`${pz.f}% dos pontos dele vêm daqui${pz.fa!=null?` · ${pz.fa}% dos lançamentos`:''} · ${pz.fg}% FG`:`${TEAMS[o].name}: deixam ${d.fg!=null?d.fg+'% FG':'—'} aqui (#${dZ(D,dtf,i).fr} em FG%${S.zmet==='mk'?` · #${d.fr} em cestos sofridos`:''})${d.f!=null?` · ${Math.round(d.f)}% dos lançamentos dos adversários são daqui${d.r?` (#${d.r} em frequência)`:''}`:''}`;
+    const tt=S.zm==='p'?`${pz.f}% dos pontos dele vêm daqui${pz.fa!=null?` · ${pz.fa}% dos lançamentos`:''} · ${pz.fg}% FG`:`${esc(TEAMS[o].name)}: deixam ${d.fg!=null?d.fg+'% FG':'—'} aqui (#${dZ(D,dtf,i).fr} em FG%${S.zmet==='mk'?` · #${d.fr} em cestos sofridos`:''})${d.f!=null?` · ${Math.round(d.f)}% dos lançamentos dos adversários são daqui${d.r?` (#${d.r} em frequência)`:''}`:''}`;
     const fs=matchMedia('(max-width:600px)').matches?19:13,w=txt.length*fs*0.56+12,ph=fs+9,[x,y]=ZPOS[k];
     const cls=S.zm==='v'?(pz.f>=15?' strong':pz.f<5?' faint':''):'';
     lab+=`<g class="zl${cls}"><title>${esc(tt)}</title><rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text></g>`;
@@ -1066,11 +1066,11 @@ function renderShots(){
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
 function renderOpp(){
   const p=player(),o=opp(p),D=TEAMS[o].def||{};
-  $('#ort').textContent=`Defesa dos ${TEAMS[o].name}`;
+  $('#ort').textContent=`Defesa dos ${esc(TEAMS[o].name)}`;
   $('#otf').innerHTML=[[0,'Época'],[5,'L5'],[10,'L10'],[15,'L15']].map(([n,l])=>`<button data-tf="${n}" aria-pressed="${n===S.tf}">${l}</button>`).join('');
   const O=(D.opp||{})[String(S.tf)];
   const chip=(n,r)=>`<span class="ochip">${esc(n)}${r?rk(r):'<b>N/A</b>'}</span>`;
-  $('#oteam').innerHTML=O?[[p.pos,`Pontos vs ${p.pos}`],['defrtg','DefRtg'],['ast','Assist. concedidas'],['paint','Pts no garrafão'],['fg3a','3PA concedidos'],['fta','LL tentados concedidos'],['pace','Pace']].map(([k,n])=>chip(n,O[k])).join(''):chip(`Pontos vs ${p.pos}`,D.pos&&D.pos[p.pos])+'<span class="hint" style="align-self:center">Resto disponível com os dados reais.</span>';
+  $('#oteam').innerHTML=O?[[p.pos,`Pontos vs ${esc(p.pos)}`],['defrtg','DefRtg'],['ast','Assist. concedidas'],['paint','Pts no garrafão'],['fg3a','3PA concedidos'],['fta','LL tentados concedidos'],['pace','Pace']].map(([k,n])=>chip(n,O[k])).join(''):chip(`Pontos vs ${esc(p.pos)}`,D.pos&&D.pos[p.pos])+'<span class="hint" style="align-self:center">Resto disponível com os dados reais.</span>';
   const pt=D.pt||{};
   $('#oplay').innerHTML=[chip('C&S',shRank(o,0,S.tf)??(D.shot&&D.shot[0].r)),chip('< 10 pés',shRank(o,1,S.tf)??(D.shot&&D.shot[1].r)),chip('Pull-up',shRank(o,2,S.tf)??(D.shot&&D.shot[2].r))].join('')+PTN.filter(([k])=>pt[k]).map(([k,n])=>chip(n,pt[k])).join('');
 }
@@ -1155,7 +1155,7 @@ function renderSimilar(){S.simSum=null;try{_renderSimilar()}finally{renderCtx()}
 function _renderSimilar(){
   for(const b of document.querySelectorAll('#simmode button'))b.setAttribute('aria-pressed',b.dataset.sm===S.sm);
   const p=player(),o=opp(p),m=mkd();
-  $('#simt').textContent=`Jogadores semelhantes · ${m[1]} vs ${TEAMS[o].name}`;
+  $('#simt').textContent=`Jogadores semelhantes · ${m[1]} vs ${esc(TEAMS[o].name)}`;
   if(!VS){$('#sim').innerHTML='<p class="hint">Disponível com os dados reais do NBA.com.</p>';return}
   if(S.mk.startsWith('q1')){$('#sim').innerHTML='<p class="hint">Para o 1.º período ainda não há dados por adversário — escolhe o mercado do jogo inteiro.</p>';return}
   const st=r=>({pts:r[6],reb:r[7],ast:r[8],tpm:r[9]});

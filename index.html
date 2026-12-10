@@ -328,6 +328,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <style>
 .ochips{display:flex;flex-wrap:wrap;gap:6px}
+.grid2.onlysim{grid-template-columns:1fr}.grid2.onlysim>.gcol:first-child,.grid2.onlysim>.gcol>section:not(.sim){display:none}
 .ochip{background:var(--bg);border-radius:8px;padding:7px 10px;font-size:14px;white-space:nowrap}
 .ochip b{margin-left:5px}
 </style>
@@ -340,7 +341,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <p class="note">#30 = a defesa que mais concede (bom para o jogador). Verde #23–30, laranja no meio, vermelho #1–8. DefRtg: pontos concedidos por 100 posses. Pace: posses por jogo.</p>
 </section>
 
-<div class="grid2">
+<div class="grid2" id="lowgrid">
 <div class="gcol">
 <section class="card">
   <div class="ch"><div class="zt"><h2 id="zttl">Zonas de lançamento</h2><div class="seg zp" id="zper" role="group" aria-label="Período do jogador"></div><div class="seg zp" id="zdef" role="group" aria-label="Período da defesa"></div><div class="seg zp" id="zmet" role="group" aria-label="Métrica da defesa"></div></div><div class="seg" id="zmode" role="group" aria-label="Modo"><button data-m="p">Jogador</button><button data-m="v">Matchup</button><button data-m="d">Defesa adv.</button></div></div>
@@ -1019,6 +1020,8 @@ function renderAZones(){
   $('#zins').innerHTML=vs+`A maior parte das assistências do ${esc(lastName(p.name))} vai para <b>${esc(AZ[top][1])}</b> (${PZ[top]}%, ${p.az.n||0} assistências contadas na época). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 nos cestos assistidos que sofrem aí.`;
 }
 function renderZones(){
+  // ressaltos: zonas, tipos de lançamento e de jogada não dizem nada — fica só a secção dos jogadores semelhantes
+  $('#lowgrid').classList.toggle('onlysim',['reb','q1reb'].includes(S.mk));
   const isA=['ast','q1ast'].includes(S.mk)&&player()&&player().az&&player().az['0'];
   $('#zttl').textContent=isA?'Zonas de assistência':'Zonas de lançamento';$('#zmet').style.display=isA?'none':'';
   if(isA)return renderAZones();

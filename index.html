@@ -328,7 +328,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <style>
 .ochips{display:flex;flex-wrap:wrap;gap:6px}
-.grid2.onlysim{grid-template-columns:1fr}.grid2.onlysim>.gcol:first-child,.grid2.onlysim>.gcol>section:not(.sim){display:none}
+.grid2.onlysim{grid-template-columns:1fr}.grid2.astonly .ptt,.grid2.astonly #shots{display:none}.grid2.astonly .gcol>section:has(#shots){display:none}.grid2.onlysim>.gcol:first-child,.grid2.onlysim>.gcol>section:not(.sim){display:none}
 .ochip{background:var(--bg);border-radius:8px;padding:7px 10px;font-size:14px;white-space:nowrap}
 .ochip b{margin-left:5px}
 </style>
@@ -363,7 +363,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   </svg>
   <p class="ins" id="zins"></p>
   <p class="leg" id="zleg"><span id="zgrey" hidden><i style="background:#8b929c"></i>Zona pouco usada (&lt;5%)</span><span><i style="background:#2fae62"></i>Favorável (#23–30)</span><span><i style="background:#f0a03c"></i>Mais ou menos</span><span><i style="background:#e0484e"></i>8 piores (#1–8)</span></p>
-  <p class="note">Jogador: % dos pontos dele feitos em cada zona (como o PropsMadness) e FG%. Defesa: FG% que a defesa deixa fazer em cada zona e ranking (#30 = deixa acertar mais, bom para o jogador); passa o rato para ver também a frequência. Matchup: % dos lançamentos do jogador | ranking do FG% que a defesa concede nessa zona (#30 = deixa acertar mais). O número do matchup é a média desses rankings pesada pela frequência do jogador em cada zona. Eficácia esperada: o FG% do jogador em cada zona ajustado ao FG% que esta defesa concede face à média da liga. Botão FG% / Cestos: FG% = ranking da percentagem que a defesa deixa acertar; Cestos = ranking dos cestos que sofre em cada zona (quantos lançamentos deixa fazer × FG%), a métrica do PropsMadness. O Matchup geral do cabeçalho usa sempre o FG%.</p>
+  <p class="note" id="znoteA" hidden>Jogador: % das assistências dele que acabam em cada zona (cestos dos colegas). Defesa: cestos assistidos que a defesa sofre por jogo em cada zona e ranking (#30 = sofre mais, bom para o jogador). Matchup: as mesmas cores das zonas de lançamento.</p>
+  <p class="note" id="znote">Jogador: % dos pontos dele feitos em cada zona (como o PropsMadness) e FG%. Defesa: FG% que a defesa deixa fazer em cada zona e ranking (#30 = deixa acertar mais, bom para o jogador); passa o rato para ver também a frequência. Matchup: % dos lançamentos do jogador | ranking do FG% que a defesa concede nessa zona (#30 = deixa acertar mais). O número do matchup é a média desses rankings pesada pela frequência do jogador em cada zona. Eficácia esperada: o FG% do jogador em cada zona ajustado ao FG% que esta defesa concede face à média da liga. Botão FG% / Cestos: FG% = ranking da percentagem que a defesa deixa acertar; Cestos = ranking dos cestos que sofre em cada zona (quantos lançamentos deixa fazer × FG%), a métrica do PropsMadness. O Matchup geral do cabeçalho usa sempre o FG%.</p>
 </section>
 <section class="card ptt">
   <div class="ch"><h2>Tipos de jogada</h2></div>
@@ -1022,7 +1023,10 @@ function renderAZones(){
 function renderZones(){
   // ressaltos: zonas, tipos de lançamento e de jogada não dizem nada — fica só a secção dos jogadores semelhantes
   $('#lowgrid').classList.toggle('onlysim',['reb','q1reb'].includes(S.mk));
-  const isA=['ast','q1ast'].includes(S.mk)&&player()&&player().az&&player().az['0'];
+  // assistências e reb+ast: só zonas de assistência + semelhantes (tipos de lançamento/jogada medem pontos, não passes)
+  $('#lowgrid').classList.toggle('astonly',['ast','q1ast','ra'].includes(S.mk));
+  const isA=['ast','q1ast','ra'].includes(S.mk)&&player()&&player().az&&player().az['0'];
+  $('#znote').hidden=!!isA;$('#znoteA').hidden=!isA;
   $('#zttl').textContent=isA?'Zonas de assistência':'Zonas de lançamento';$('#zmet').style.display=isA?'none':'';
   if(isA)return renderAZones();
   const p=player(),o=opp(p),D=TEAMS[o].def,ptf=S.zp,dtf=S.zd,PZ=pZ(p,ptf),pfb=ptf&&PZ===p.zone,dfb=dtf&&dZ(D,dtf,0).fb,per=`jogador ${ptf?'L'+ptf:'época'} · defesa ${dtf?'L'+dtf:'época'}`;

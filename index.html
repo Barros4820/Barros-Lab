@@ -834,7 +834,7 @@ function renderMarkets(){
   for(const b of document.querySelectorAll('#zmode button'))b.setAttribute('aria-pressed',b.dataset.m===S.zm);
 }
 const BKS=[['22bet','22bet','22','#1a5bd6'],['betano.pt','Betano','BT','#ff5a00']];
-const sgn=x=>x==null?'—':(x>0?'+':'')+x;
+const sgn=x=>x==null||!x?'—':(x>0?1+x/100:1+100/-x).toFixed(2); // odds europeias (decimais); os dados continuam em americanas
 const bkLine=(p,b,mk)=>{const B=BK[b];return B&&B.props?B.props[p.key+'|'+mk]||null:null};
 const hhmm=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})};
 function cmpHtml(p){

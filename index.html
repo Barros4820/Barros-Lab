@@ -336,9 +336,10 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <div class="ch"><h2 id="ort">Defesa do adversário</h2><div class="seg" id="otf" role="group" aria-label="Período"></div></div>
   <div class="lbl" style="margin-top:0">Defesa da equipa</div>
   <div class="ochips" id="oteam"></div>
-  <div class="lbl">Lançamentos e tipos de jogada (época)</div>
+  <div class="lbl" id="oplayl">Lançamentos e tipos de jogada (época)</div>
   <div class="ochips" id="oplay"></div>
-  <p class="note">#30 = a defesa que mais concede (bom para o jogador). Verde #23–30, laranja no meio, vermelho #1–8. DefRtg: pontos concedidos por 100 posses. Pace: posses por jogo.</p>
+  <p class="note" id="onoteR" style="display:none">Ressaltos (#30 = melhor para o jogador): ressaltos que sofrem de jogadores da posição dele; lançamentos que falham por jogo (mais falhas = mais ressaltos defensivos para apanhar); ressalto ofensivo deles (OREB% — #30 = vão pouco à tabela ofensiva, sobra mais para o jogador); ressalto defensivo deles (DREB% — #30 = limpam mal a própria tabela, mais ressaltos ofensivos para o jogador). Ainda N/A? Aparece depois da próxima recolha.</p>
+  <p class="note" id="onote">#30 = a defesa que mais concede (bom para o jogador). Verde #23–30, laranja no meio, vermelho #1–8. DefRtg: pontos concedidos por 100 posses. Pace: posses por jogo.</p>
 </section>
 
 <div class="grid2" id="lowgrid">
@@ -1023,6 +1024,7 @@ function renderAZones(){
 function renderZones(){
   // ressaltos: zonas, tipos de lançamento e de jogada não dizem nada — fica só a secção dos jogadores semelhantes
   $('#lowgrid').classList.toggle('onlysim',['reb','q1reb'].includes(S.mk));
+  if(player())renderOpp(); // a defesa adversária muda nos ressaltos
   // assistências e reb+ast: só zonas de assistência + semelhantes (tipos de lançamento/jogada medem pontos, não passes)
   $('#lowgrid').classList.toggle('astonly',['ast','q1ast','ra'].includes(S.mk));
   const isA=['ast','q1ast','ra'].includes(S.mk)&&player()&&player().az&&player().az['0'];
@@ -1078,6 +1080,9 @@ function renderOpp(){
   const O=(D.opp||{})[String(S.tf)];
   const chip=(n,r)=>`<span class="ochip">${esc(n)}${r?rk(r):'<b>N/A</b>'}</span>`;
   $('#oteam').innerHTML=O?[[p.pos,`Pontos vs ${esc(p.pos)}`],['defrtg','DefRtg'],['ast','Assist. concedidas'],['paint','Pts no garrafão'],['fg3a','3PA concedidos'],['fta','LL tentados concedidos'],['pace','Pace']].map(([k,n])=>chip(n,O[k])).join(''):chip(`Pontos vs ${esc(p.pos)}`,D.pos&&D.pos[p.pos])+'<span class="hint" style="align-self:center">Resto disponível com os dados reais.</span>';
+  const isR=['reb','q1reb'].includes(S.mk);
+  for(const id of ['#oplayl','#oplay','#onote'])$(id).style.display=isR?'none':'';$('#onoteR').style.display=isR?'':'none';
+  if(isR){$('#oteam').innerHTML=[['r'+p.pos,`Ressaltos vs ${esc(p.pos)}`],['miss','Lançamentos falhados'],['orebp','Ressalto ofensivo deles'],['drebp','Ressalto defensivo deles'],['pace','Pace']].map(([k,n])=>chip(n,O&&O[k])).join('');return}
   const pt=D.pt||{};
   $('#oplay').innerHTML=[chip('C&S',shRank(o,0,S.tf)??(D.shot&&D.shot[0].r)),chip('< 10 pés',shRank(o,1,S.tf)??(D.shot&&D.shot[1].r)),chip('Pull-up',shRank(o,2,S.tf)??(D.shot&&D.shot[2].r))].join('')+PTN.filter(([k])=>pt[k]).map(([k,n])=>chip(n,pt[k])).join('');
 }

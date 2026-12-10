@@ -428,7 +428,8 @@ def main():
         team_games.setdefault(a, {})[r["GAME_ID"]] = {
             "id": r["GAME_ID"], "date": r["GAME_DATE"][:10], "opp": opp, "home": " vs. " in m,
             "margin": int(r["PLUS_MINUS"] or 0), "min": r["MIN"] or 240, "fga": r["FGA"], "fta": r["FTA"], "tov": r["TOV"], "ftm": r["FTM"],
-            "pts": r["PTS"], "ast": r["AST"], "fg3a": r["FG3A"], "oreb": r["OREB"]}
+            "pts": r["PTS"], "ast": r["AST"], "fg3a": r["FG3A"], "oreb": r["OREB"],
+            "fgm": r.get("FGM"), "dreb": r.get("DREB")}
 
     # ---- linhas de jogadores, usage aproximado e pontos concedidos por posição ----
     players = {}
@@ -463,6 +464,7 @@ def main():
         for i, f in enumerate(("PTS", "REB", "AST", "FG3M")):
             acc[i] += r[f] or 0
     posv = {}  # equipa defensora -> posição -> médias concedidas por jogo
+    reb_pos = {(d, gid, pp): v[1] for (d, gid, pp), v in pos_stats.items()}  # ressaltos sofridos por posição em cada jogo
     for (d, gid, pp), v in pos_stats.items():
         posv.setdefault(d, {}).setdefault(pp, []).append(v)
     posv = {d: {pp: dict(zip(("pts", "reb", "ast", "tpm"), (round(sum(x[i] for x in vs) / len(vs), 2) for i in range(4))))
@@ -659,7 +661,7 @@ def main():
     opp_rank = {}
     dzone_n = {}  # FG% e frequência concedidos por zona nos últimos n jogos
     for n in (0, 5, 10, 15):
-        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint")}
+        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint", "rG", "rF", "rC", "miss", "orebp", "drebp")}
         for a, gs in team_games.items():
             gl = sorted(gs.values(), key=lambda g: g["date"])
             gl = gl[-n:] if n else gl
@@ -674,6 +676,18 @@ def main():
                 vals[f][a] = sum(o[f] or 0 for o in opps) / k
             for pp in "GFC":
                 vals[pp][a] = sum(pos_pts.get((a, g["id"]), {}).get(pp, 0) for g in gl) / len(gl)
+                vals["r" + pp][a] = sum(reb_pos.get((a, g["id"], pp), 0) for g in gl) / len(gl)
+            # ressaltos (#30 = melhor para o jogador que os enfrenta):
+            # miss = lançamentos falhados pela própria equipa (ressaltos defensivos disponíveis);
+            # orebp/drebp = OREB%/DREB% da equipa, negativos para que quem vai menos ao ressalto fique em #30
+            if all(g.get("fgm") is not None and g.get("dreb") is not None for g in gl) and all(o.get("dreb") is not None for o in opps):
+                vals["miss"][a] = sum((g["fga"] or 0) - (g["fgm"] or 0) for g in gl) / len(gl)
+                orb, drb = sum(g["oreb"] or 0 for g in gl), sum(g["dreb"] or 0 for g in gl)
+                o_orb, o_drb = sum(o["oreb"] or 0 for o in opps), sum(o["dreb"] or 0 for o in opps)
+                if orb + o_drb:
+                    vals["orebp"][a] = -orb / (orb + o_drb)
+                if drb + o_orb:
+                    vals["drebp"][a] = -drb / (drb + o_orb)
         try:
             for r in rows(call(leaguedashteamstats.LeagueDashTeamStats, season=season, measure_type_detailed_defense="Misc",
                                last_n_games=n, per_mode_detailed="PerGame")):

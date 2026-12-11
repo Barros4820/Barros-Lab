@@ -88,7 +88,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .sbar #sclose{flex:0 0 auto;min-width:34px;min-height:34px;border-radius:9px;border:1px solid #25272e;background:#121317;color:var(--mut);font-size:14px}
 .sbar #sclose:hover{color:var(--ink);border-color:#34363e}
 .side .ctlrow{margin-top:8px}.side input{margin-top:8px}
-.navb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.navb .hojeb{flex-direction:column;align-items:center;gap:1px;margin:0;padding:6px 6px;font-size:13px}.navb .hojeb small{font-size:10px}
+.navb{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px}.navb .navx{align-self:stretch;min-width:40px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{flex-direction:column;align-items:center;gap:1px;margin:0;padding:6px 6px;font-size:13px}.navb .hojeb small{font-size:10px}
 .glist{margin-top:12px}.glist::before{content:"Jogos de hoje";display:block;font:800 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b6d74;margin:0 2px 8px}
 .gc{background:#000;border:1px solid #1f2024;border-radius:12px;padding:9px 6px;gap:4px;transition:border-color .15s,background .15s}
 .gc:hover{border-color:#34363e}
@@ -101,8 +101,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
-  <div class="navb"><button class="hojeb" id="hojeb">🔥 Hoje <small>spots do dia</small></button><button class="hojeb oob" id="oob">🔄 On/Off <small>colegas em campo</small></button></div>
-  <div class="sbar"><select id="smk" aria-label="Mercado"></select><select id="sgame" aria-label="Jogo"></select><button class="icon" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
+  <div class="navb"><button class="hojeb" id="hojeb">🔥 Spots <small>do dia</small></button><button class="hojeb oob" id="oob">🔄 On/Off <small>colegas em campo</small></button><button class="icon navx" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
+  <div class="sbar"><select id="smk" aria-label="Mercado"></select><select id="sgame" aria-label="Jogo"></select></div>
   <input id="sq" type="search" placeholder="Procurar jogador ou equipa" aria-label="Procurar">
   <div class="glist" id="glist"></div>
 </aside>

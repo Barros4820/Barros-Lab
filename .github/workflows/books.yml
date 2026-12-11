@@ -1,19 +1,8 @@
 name: Linhas 22bet e Betano
 on:
-  schedule:
-    # O cron é sempre UTC. Disparamos nos horários das DUAS estações (inverno e verão) e é o
-    # script (fetch_books.py) que decide pela hora de Lisboa o que recolher — por isso os
-    # horários mudam sozinhos com a hora de verão/inverno. As disparadas da estação errada
-    # saem logo sem gastar pedidos. Horas de Lisboa: 14h, 16h, 17h, 20h, 22h30.
-    - cron: "55 12 * * *"   # verão 14h
-    - cron: "55 13 * * *"   # inverno 14h
-    - cron: "55 14 * * *"   # verão 16h
-    - cron: "55 15 * * *"   # inverno 16h / verão 17h
-    - cron: "55 16 * * *"   # inverno 17h
-    - cron: "55 18 * * *"   # verão 20h
-    - cron: "55 19 * * *"   # inverno 20h
-    - cron: "25 21 * * *"   # verão 22h30
-    - cron: "25 22 * * *"   # inverno 22h30
+  # Disparado só pelo cron-job.org (à hora de Lisboa, 14h/16h/17h/20h/22h30), que é fiável.
+  # O script decide a casa pela hora. Para repor o agendamento do GitHub como reserva, voltar
+  # a pôr aqui um bloco "schedule:" com os crons das duas estações.
   workflow_dispatch:
     inputs:
       books:

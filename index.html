@@ -535,7 +535,7 @@ const GAMES=[{a:'SAS',h:'DAL',t:'02:30'},{a:'LAL',h:'DEN',t:'03:00'}];
 const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast],['q1pts','1Q Pts',r=>r.q1pts],['q1tpm','1Q 3PM',r=>r.q1tpm]];
 // 1Q Reb e 1Q Ast ficam de fora dos separadores por agora (dados continuam a ser recolhidos; para os repor: ['q1reb','1Q Reb',r=>r.q1reb],['q1ast','1Q Ast',r=>r.q1ast])
 const Q1=r=>{if(r&&r.q1){const q=r.q1;r.q1pts=q[0];r.q1reb=q[1];r.q1ast=q[2];r.q1tpm=q[3];r.q1min=q[4];r.q1fga=q[5]}return r};
-const ovDefault=()=>{S.ov=S.mk==='tpm'?'tpa':'min'};  // triplos: linha azul = 3PA; resto = minutos
+const ovDefault=()=>{S.ov=S.mk==='tpm'?'tpa':['ast','q1ast'].includes(S.mk)?'pa':'min'};  // triplos: 3PA; assistências: assist. potenciais; resto: minutos
 const OV=[['none','Nenhuma'],['opp','Adv. concede (posição)'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais'],['q1min','1Q minutos'],['q1fga','1Q FGA']];
 const ZN=[['ra','Restricted area'],['pnt','Garrafão (fora da RA)'],['mid','Meia-distância'],['lc','Canto esquerdo'],['rc','Canto direito'],['atb','Triplo acima do arco']];
 const ZPOS={ra:[250,56],pnt:[250,145],mid:[250,250],lc:[15,66],rc:[485,66],atb:[250,385]};

@@ -59,8 +59,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <header class="top"><h1>Barros <span>Lab</span></h1><p id="src">A carregar…</p></header>
 <style>
-.sbar{display:flex;gap:6px}
-.sbar select,.side select,.side input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);padding:0 10px;font:500 16px Barlow,sans-serif}
+.sbar{display:flex;gap:6px}.sbar select{flex:1 1 0;min-width:0;width:auto}
+.sbar select,.side select,.side input{width:100%;min-height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);padding:0 10px;font:500 14px Barlow,sans-serif}
 .side .ctlrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
 .side input{margin-top:6px}
 .icon{flex:none;width:42px;height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);cursor:pointer;font-size:18px;font-weight:700}
@@ -80,15 +80,15 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .app.noside{grid-template-columns:minmax(0,1fr)}.app.noside .side{display:none}.app.noside .sopen{display:inline-flex}
 
 /* barra lateral: controlos mais limpos */
-.side select,.side input,.sbar select{appearance:none;-webkit-appearance:none;min-height:40px;border-radius:10px;border:1px solid #25272e;background-color:#121317;color:var(--ink);font:600 14px Inter,sans-serif;padding:0 34px 0 12px;transition:border-color .15s}
+.side select,.side input,.sbar select{appearance:none;-webkit-appearance:none;min-height:34px;border-radius:9px;border:1px solid #25272e;background-color:#121317;color:var(--ink);font:600 13px Inter,sans-serif;padding:0 30px 0 11px;transition:border-color .15s}
 .side select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8d94' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
 .side input#sq{padding-left:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%238b8d94' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center;font-weight:500}
 .side select:hover,.side input:hover{border-color:#34363e}.side select:focus,.side input:focus{outline:none;border-color:var(--ora)}
 .side input#sq::placeholder{color:#6b6d74}
-.sbar #sclose{min-width:40px;min-height:40px;border-radius:10px;border:1px solid #25272e;background:#121317;color:var(--mut);font-size:15px}
+.sbar #sclose{flex:0 0 auto;min-width:34px;min-height:34px;border-radius:9px;border:1px solid #25272e;background:#121317;color:var(--mut);font-size:14px}
 .sbar #sclose:hover{color:var(--ink);border-color:#34363e}
 .side .ctlrow{margin-top:8px}.side input{margin-top:8px}
-.navb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.navb .hojeb{flex-direction:column;align-items:center;gap:2px;margin:0;padding:8px 6px;font-size:14px}
+.navb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.navb .hojeb{flex-direction:column;align-items:center;gap:1px;margin:0;padding:6px 6px;font-size:13px}.navb .hojeb small{font-size:10px}
 .glist{margin-top:12px}.glist::before{content:"Jogos de hoje";display:block;font:800 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b6d74;margin:0 2px 8px}
 .gc{background:#000;border:1px solid #1f2024;border-radius:12px;padding:9px 6px;gap:4px;transition:border-color .15s,background .15s}
 .gc:hover{border-color:#34363e}
@@ -102,8 +102,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 <div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
   <div class="navb"><button class="hojeb" id="hojeb">🔥 Hoje <small>spots do dia</small></button><button class="hojeb oob" id="oob">🔄 On/Off <small>colegas em campo</small></button></div>
-  <div class="sbar"><select id="sgame" aria-label="Jogo"></select><button class="icon" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
-  <div class="ctlrow" style="grid-template-columns:minmax(0,1fr)"><select id="smk" aria-label="Mercado"></select></div>
+  <div class="sbar"><select id="smk" aria-label="Mercado"></select><select id="sgame" aria-label="Jogo"></select><button class="icon" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
   <input id="sq" type="search" placeholder="Procurar jogador ou equipa" aria-label="Procurar">
   <div class="glist" id="glist"></div>
 </aside>

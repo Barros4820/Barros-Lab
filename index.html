@@ -152,6 +152,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .ooproj{background:var(--bg);border-radius:10px;padding:12px;margin-top:14px}.ooproj h3{margin:0 0 10px;font:800 15px Barlow,Inter,sans-serif;text-transform:uppercase}.oopg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
 .oopg div{background:#1c1e24;border-radius:8px;padding:8px 10px;font:500 12px Inter,sans-serif;color:var(--mut)}.oopg b{display:block;color:var(--ink);font:800 18px Inter,sans-serif}.oopg em{font-style:normal;font-weight:700}
 .bw{margin-top:10px;font:500 12px Inter,sans-serif;color:var(--mut)}.bw .t{display:inline-block;border-radius:4px;padding:2px 7px;font-weight:700;margin:0 4px}
+.bkd{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.bkr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--bd);background:var(--pn);border-radius:10px;padding:9px 12px;cursor:pointer}.bkr:hover{border-color:var(--mut)}.bkp b{font:700 14px Barlow,sans-serif}.bkp small{color:var(--mut);font-size:12px;margin-left:6px}.bkn{font-size:13px;font-weight:600;text-align:right;white-space:nowrap}.bkn.good{color:var(--hit)}.bkn.bad{color:var(--miss)}
 .hbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.hbtns .hbtn{margin:0}.hbtn[aria-pressed=true]{background:var(--hit);color:#000}.hbtn.u[aria-pressed=true]{background:#4f7cff;color:#fff}
 .hh{margin:4px 0 6px;font:800 17px Barlow,Inter,sans-serif;text-transform:uppercase}
 .ht{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--bd);font:500 13.5px Inter,sans-serif}.ht:last-child{border-bottom:0}
@@ -800,6 +801,26 @@ function ooProj(T,A,order,byId){const cand=order.filter(i=>A[i]&&A[i].secs>=300)
   return `<div class="ooproj"><h3>Projeção · ${S.oo.sel&&Object.keys(S.oo.sel).length?'com os filtros escolhidos':'época'}</h3><div class="row"><select id="oopl">${cand.map(j=>`<option value="${j}"${j===i?' selected':''}>${esc(T.names[j])}</option>`).join('')}</select><label class="hint">Minutos <input id="oomin" type="number" min="0" max="48" step="0.5" value="${mins}" style="width:80px"></label><span class="hint">média da época ${avgMin.toFixed(1)} min${adj?` · ajuste de blowout ${adj>=0?"+":""}${adj.toFixed(1)}`:""} · ritmo calculado em ${Math.round(a.secs/60)} min nestas condições</span></div>
   <div class="oopg">${[['pts','Pontos'],['reb','Ressaltos'],['ast','Assist.'],['tpm','Triplos'],['pra','PRA'],['pr','PR'],['pa','PA'],['ra','RA']].map(([k,l])=>{const ln=L(k),d=ln!=null?vals[k]-ln:null;return `<div>${l}<b>${vals[k].toFixed(1)}</b>${ln!=null?`linha ${fmt(ln)} · <em style="color:${d>=0?'var(--hit)':'var(--miss)'}">${d>=0?'+':''}${d.toFixed(1)}</em>`:'sem linha'}</div>`}).join('')}</div>${bw}
   <p class="hint" style="margin:8px 0 0">Ritmo por minuto dele nestas condições × minutos. Não inclui o matchup — confirma na página do jogador.</p></div>`}
+function bkDiffs(under){
+  const B=BK['22bet'];
+  if(!B||!B.props||!Object.keys(B.props).length)return '<p class="hint">Ainda sem linhas da 22bet para hoje — aparecem nas recolhas da noite (costumam sair perto dos jogos).</p>';
+  const today=new Set(GAMES.flatMap(g=>[g.a,g.h])),imp=x=>x<0?-x/(-x+100):100/(x+100),out=[];let matched=0;
+  for(const t of today)for(const p of ((TEAMS[t]&&TEAMS[t].p)||[]))for(const [mk,mn] of MK){
+    const fd=p.lines&&p.lines[mk],x=B.props[p.key+'|'+mk];
+    if(!fd||fd.cur==null||!x||x.l==null)continue;
+    matched++;
+    const d=+(fd.cur-x.l).toFixed(1);let side,edge,note;
+    if(d>0){side='over';edge=d+1;note=`22bet ${fmt(x.l)} · FD ${fmt(fd.cur)} → linha ${fmt(d)} abaixo`;}
+    else if(d<0){side='under';edge=-d+1;note=`22bet ${fmt(x.l)} · FD ${fmt(fd.cur)} → linha ${fmt(-d)} acima`;}
+    else if(fd.o!=null&&x.o!=null&&imp(x.o)<imp(fd.o)-0.005){side='over';edge=imp(fd.o)-imp(x.o);note=`mesma linha ${fmt(x.l)}, over paga mais: ${sgn(x.o)} vs ${sgn(fd.o)}`;}
+    else if(fd.u!=null&&x.u!=null&&imp(x.u)<imp(fd.u)-0.005){side='under';edge=imp(fd.u)-imp(x.u);note=`mesma linha ${fmt(x.l)}, under paga mais: ${sgn(x.u)} vs ${sgn(fd.u)}`;}
+    else continue;
+    if((under&&side==='under')||(!under&&side==='over'))out.push({p,mk,mn,edge,note,side});
+  }
+  out.sort((a,b)=>b.edge-a.edge);
+  if(!out.length)return matched?`<p class="hint">As linhas da 22bet estão iguais às da FanDuel para o ${under?'under':'over'} nos jogos de hoje — sem diferença a aproveitar.</p>`:`<p class="hint">A 22bet ainda não tem linhas dos jogadores de hoje no feed. Costumam aparecer perto dos jogos; vê de novo mais tarde.</p>`;
+  return `<div class="bkd"><p class="hint" style="margin:0 0 4px">Onde a 22bet está melhor que a FanDuel para o ${under?'under':'over'} — linha mais ${under?'alta':'baixa'} ou melhor preço. Toca para abrir o jogador.</p>${out.slice(0,40).map(r=>`<button class="bkr" data-p="${r.p.id}" data-hmk="${r.mk}"><span class="bkp"><b>${esc(r.p.name)}</b> <small>${esc(r.mn)}</small></span><span class="bkn ${r.side==='over'?'good':'bad'}">${r.note}</span></button>`).join('')}</div>`;
+}
 function renderHoje(){loadLeague();
   const tabs=`<div class="tabs"><button data-ht="o" aria-pressed="${S.htab==='o'}">🔥 Overs</button><button class="u" data-ht="u" aria-pressed="${S.htab==='u'}">❄️ Unders</button><button data-ht="g" aria-pressed="${S.htab==='g'}">🏀 Jogos</button></div>`;
   let body='';
@@ -808,8 +829,8 @@ function renderHoje(){loadLeague();
       return `<h2 style="margin-top:14px">${esc(TEAMS[g.a].name)} @ ${esc(TEAMS[g.h].name)}</h2><div class="hgrid">${a.map(c=>cardHtml(c,false)).join('')}${b.map(c=>cardHtml(c,true)).join('')||''}</div>${!a.length&&!b.length?'<p class="hint">Nenhuma equipa deste jogo no top 5.</p>':''}`}).join('')}
   else{const u=S.htab==='u',cs=hojeCards(u);
     body=`<p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p>
-    <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
-    ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):''}<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}
+    <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)'],['bk',u?'💰 22bet vs FD (unders)':'💰 22bet vs FD']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
+    ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):S.hp==='bk'?bkDiffs(u):''}<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}
   $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
 function renderSide(){
   $('#smk').innerHTML=MK.map(([k,n])=>`<option value="${k}"${k===S.mk?' selected':''}>${esc(n)}</option>`).join('');

@@ -199,8 +199,21 @@ def main():
             print(b, "erro", st, str(body)[:300])
             continue
         props = parse(body, M, unk)
+        # diagnóstico: quantos jogos vieram, quantos na janela, quantos com odds desta casa
+        n_fx = len(body) if isinstance(body, list) else 0
+        in_win = with_book = 0
+        for fx in body if isinstance(body, list) else []:
+            try:
+                start = datetime.fromisoformat(fx["startTime"].replace("Z", "+00:00"))
+            except (KeyError, ValueError):
+                continue
+            if NOW - timedelta(hours=1) < start < NOW + timedelta(hours=30):
+                in_win += 1
+                if (fx.get("bookmakerOdds") or {}).get(b, {}).get("markets"):
+                    with_book += 1
+        res.setdefault("_diag", {})[b] = {"status": st, "jogos": n_fx, "na_janela": in_win, "com_odds": with_book, "props": len(props)}
         res["books"][b] = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "props": props}
-        print(b, len(props), "props")
+        print(b, len(props), "props", f"(jogos={n_fx} janela={in_win} com_odds={with_book})")
     res["updated"] = NOW.strftime("%Y-%m-%dT%H:%MZ")
     res["_unmapped"] = dict(unk.most_common(40))  # para afinar o mapeamento
     with open(OUT, "w", encoding="utf-8") as f:

@@ -1111,7 +1111,7 @@ function renderCtx(){
     if(!x)return {s:-1,t:`Sem <b>${esc(nm)}</b>${tag}: sem jogos esta época`};
     const wo=cur.filter(G=>G.out.has(x.id)),wi=cur.filter(G=>!G.out.has(x.id));
     return wo.length?{s:wo.length,t:`Sem <b>${esc(nm)}</b>${tag} (${wo.length} j): <b>${f1(av(wo,f))}</b> · com: ${f1(av(wi,f))}`}:{s:0,t:`Sem <b>${esc(nm)}</b>${tag}: nunca faltou`}}).sort((a,b)=>b.s-a.s);
-  if(mo.length)card(`Colegas fora · ${m[1].toLowerCase()}`,mo.slice(0,4).map(x=>x.t));
+  // (cartão "Colegas fora" removido a pedido — a info de colegas fora está nos filtros/On-Off)
   // 4. adversário hoje
   const oo=inj.filter(i=>onTeam(i,o)&&/out|doubt/i.test(i.status)).map(i=>{const x=TEAMS[o].p.find(y=>nkey(y.name)===nkey(i.name)),ps=x?x.pos:'';const same=ps&&ps===p.pos;return {same,t:`${same?'<span class="hl">':''}<b>${esc(lastName(i.name))}</b>${ps?` (${ps})`:''}${same?'</span>':''}${/doubt/i.test(i.status)?' DUV':''}`}}).sort((a,b)=>b.same-a.same);
   if(oo.length)card(`${esc(TEAMS[o].name)} sem`,[oo.slice(0,5).map(x=>x.t).join(', ')]);

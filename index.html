@@ -338,9 +338,6 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <div class="ochips" id="oteam"></div>
   <div class="lbl" id="oplayl">Lançamentos e tipos de jogada (época)</div>
   <div class="ochips" id="oplay"></div>
-  <p class="note" id="onoteA" style="display:none">Assistências (#30 = melhor para o jogador): assistências que sofrem de jogadores da posição dele; total que concedem por jogo; DefRtg (defesa mais fraca = colegas acertam mais, mais assistências); pace (mais posses, mais passes). Ainda N/A? Aparece depois da próxima recolha.</p>
-  <p class="note" id="onoteR" style="display:none">Ressaltos (#30 = melhor para o jogador): ressaltos que sofrem de jogadores da posição dele; lançamentos que falham por jogo (mais falhas = mais ressaltos defensivos para apanhar); ressalto ofensivo deles (OREB% — #30 = vão pouco à tabela ofensiva, sobra mais para o jogador); ressalto defensivo deles (DREB% — #30 = limpam mal a própria tabela, mais ressaltos ofensivos para o jogador). Ainda N/A? Aparece depois da próxima recolha.</p>
-  <p class="note" id="onote">#30 = a defesa que mais concede (bom para o jogador). Verde #23–30, laranja no meio, vermelho #1–8. DefRtg: pontos concedidos por 100 posses. Pace: posses por jogo.</p>
 </section>
 
 <div class="grid2" id="lowgrid">
@@ -363,27 +360,20 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
     </g>
     <g id="zlabels"></g>
   </svg>
-  <p class="ins" id="zins"></p>
-  <p class="leg" id="zleg"><span id="zgrey" hidden><i style="background:#8b929c"></i>Zona pouco usada (&lt;5%)</span><span><i style="background:#2fae62"></i>Favorável (#23–30)</span><span><i style="background:#f0a03c"></i>Mais ou menos</span><span><i style="background:#e0484e"></i>8 piores (#1–8)</span></p>
-  <p class="note" id="znoteA" hidden>Jogador: % das assistências dele que acabam em cada zona (cestos dos colegas). Defesa: cestos assistidos que a defesa sofre por jogo em cada zona e ranking (#30 = sofre mais, bom para o jogador). Matchup: as mesmas cores das zonas de lançamento.</p>
-  <p class="note" id="znote">Jogador: % dos pontos dele feitos em cada zona (como o PropsMadness) e FG%. Defesa: FG% que a defesa deixa fazer em cada zona e ranking (#30 = deixa acertar mais, bom para o jogador); passa o rato para ver também a frequência. Matchup: % dos lançamentos do jogador | ranking do FG% que a defesa concede nessa zona (#30 = deixa acertar mais). O número do matchup é a média desses rankings pesada pela frequência do jogador em cada zona. Eficácia esperada: o FG% do jogador em cada zona ajustado ao FG% que esta defesa concede face à média da liga. Botão FG% / Cestos: FG% = ranking da percentagem que a defesa deixa acertar; Cestos = ranking dos cestos que sofre em cada zona (quantos lançamentos deixa fazer × FG%), a métrica do PropsMadness. O Matchup geral do cabeçalho usa sempre o FG%.</p>
 </section>
 <section class="card ptt">
   <div class="ch"><h2>Tipos de jogada</h2></div>
   <div id="ptt"></div>
-  <p class="note">Pontos por jogo do jogador em cada tipo de jogada (Synergy, NBA.com) e % do total. Ranking da defesa adversária: pontos sofridos por jogo nessa jogada, como o PropsMadness (#30 = sofre mais) — verde favorável, laranja mais ou menos, vermelho nos 8 piores. Matchup de jogadas: média dos rankings pesada pelos pontos que ele faz em cada tipo (20+ favorável, 10 ou menos difícil).</p>
 </section>
 </div>
 <div class="gcol">
 <section class="card">
   <div class="ch"><h2>Tipos de lançamento</h2><span class="hint" style="font-size:12px">jogador % | ranking da defesa</span></div>
   <div class="st" id="shots"></div>
-  <p class="note">C&amp;S = catch and shoot · &lt;10 pés = perto do cesto · Pull-up = lançamento após drible. Largura = parte dos pontos do jogador nestes três tipos (como o PropsMadness); cor = ranking do que a defesa adversária concede (#30 = concede mais), pesado pela importância do tipo para ele — vermelho/laranja = lança muito assim e a defesa é forte, verde = lança muito assim e a defesa é fraca. Por baixo: FG% dele e o que a defesa concede.</p>
 </section>
 <section class="card sim">
   <div class="ch"><h2 id="simt">Jogadores semelhantes</h2></div>
   <div id="sim"></div>
-  <p class="note">Ref. = linha de fecho da FanDuel nesse jogo; quando ainda não há linha gravada, usa a média da época do jogador (<small>méd.</small>). Só entram jogadores com 15+ min de média e 10+ min nesse jogo. Mostra os 8 jogadores da mesma posição mais parecidos em média do mercado, minutos e usage.</p>
 </section>
 </div>
 </div>
@@ -432,7 +422,6 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .fmh{margin:12px 0 4px}.fmh b{font-size:14px}
 .tmc{flex-basis:76px;padding:8px 4px 6px;font-size:12px}.tmc .av{width:38px;height:38px}
 #fnote{font-size:12px}
-.note,#zins,#zleg{display:none!important}
 /* ---- Redesenho: painéis escuros, tipografia compacta, números condensados ---- */
 .top{padding-top:16px;align-items:center;max-width:1480px}
 .app{max-width:1480px}
@@ -1015,15 +1004,9 @@ function renderAZones(){
   $('#zlabels').innerHTML=lab;
   $('#zper').innerHTML='<span class="zsl">Jogador</span>'+[[5,'L5'],[10,'L10'],[0,'All']].map(([n,l])=>`<button data-zp="${n}" aria-pressed="${S.zp===n}">${l}</button>`).join('');
   $('#zdef').innerHTML='<span class="zsl">Defesa</span>'+[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-zd="${n}" aria-pressed="${S.zd===n}">${l}</button>`).join('');
-  const fbn=[pfb&&'assistências do jogador',dfb&&'defesa'].filter(Boolean);
-  $('#zleg').innerHTML=(S.zm==='p'?`<span><i style="background:${ZC.g}"></i>25%+ das assistências</span><span><i style="background:${ZC.y}"></i>12–24%</span><span><i style="background:${ZC.o}"></i>6–11%</span><span><i style="background:${ZC.r}"></i>até 5%</span>`
-    :S.zm==='v'?`<span><i style="background:${ZC.g}"></i>muito favorável</span><span><i style="background:${ZC.lg}"></i>favorável</span><span><i style="background:${ZC.y}"></i>neutro</span><span><i style="background:${ZC.o}"></i>difícil</span><span><i style="background:${ZC.r}"></i>muito difícil</span>`
-    :`<span><i style="background:${ZC.g}"></i>#23–30 sofre muitos</span><span><i style="background:${ZC.y}"></i>#13–22</span><span><i style="background:${ZC.o}"></i>#7–12</span><span><i style="background:${ZC.r}"></i>#1–6 sofre poucos</span>`)
-    +(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda</span>`:'');
   const s=PZ.reduce((a,b)=>a+b,0),wr=s?PZ.reduce((a,f,j)=>a+f*((Dz[j]||{}).r||15),0)/s:null,wt=mTier(wr);
   const top=PZ.map((f,j)=>[f,j]).sort((a,b)=>b[0]-a[0])[0][1],r=(Dz[top]||{}).r||15;
   const vs=S.zm==='v'&&wr!=null?`<span class="mscore"><span>Matchup de assistências <small style="font-weight:500">(jogador ${ptf?'L'+ptf:'época'} · defesa ${dtf?'L'+dtf:'época'})</small></span><b class="num ${wt}">${wr.toFixed(1)}</b><em class="${wt}">${mLab[wt]}</em></span>`:'';
-  $('#zins').innerHTML=vs+`A maior parte das assistências do ${esc(lastName(p.name))} vai para <b>${esc(AZ[top][1])}</b> (${PZ[top]}%, ${p.az.n||0} assistências contadas na época). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 nos cestos assistidos que sofrem aí.`;
 }
 function renderZones(){
   // ressaltos: zonas, tipos de lançamento e de jogada não dizem nada — fica só a secção dos jogadores semelhantes
@@ -1032,7 +1015,6 @@ function renderZones(){
   // assistências e reb+ast: só zonas de assistência + semelhantes (tipos de lançamento/jogada medem pontos, não passes)
   $('#lowgrid').classList.toggle('astonly',['ast','q1ast','ra'].includes(S.mk));
   const isA=['ast','q1ast','ra'].includes(S.mk)&&player()&&player().az&&player().az['0'];
-  $('#znote').hidden=!!isA;$('#znoteA').hidden=!isA;
   $('#zttl').textContent=isA?'Zonas de assistência':'Zonas de lançamento';$('#zmet').style.display=isA?'none':'';
   if(isA)return renderAZones();
   const p=player(),o=opp(p),D=TEAMS[o].def,ptf=S.zp,dtf=S.zd,PZ=pZ(p,ptf),pfb=ptf&&PZ===p.zone,dfb=dtf&&dZ(D,dtf,0).fb,per=`jogador ${ptf?'L'+ptf:'época'} · defesa ${dtf?'L'+dtf:'época'}`;
@@ -1050,11 +1032,6 @@ function renderZones(){
   $('#zmet').innerHTML=[['fg','FG%','Ranking do FG% que a defesa deixa fazer em cada zona'],['mk','Cestos','Ranking dos cestos que a defesa sofre em cada zona (frequência × FG%), como o PropsMadness']].map(([k,l,t])=>`<button data-zmet="${k}" aria-pressed="${S.zmet===k}" title="${t}">${l}</button>`).join('');
   $('#zper').innerHTML='<span class="zsl">Jogador</span>'+[[5,'L5'],[10,'L10'],[0,'All']].map(([n,l])=>`<button data-zp="${n}" aria-pressed="${S.zp===n}" title="Zonas do jogador: ${n?`últimos ${n} jogos`:'época toda'}">${l}</button>`).join('');
   $('#zdef').innerHTML='<span class="zsl">Defesa</span>'+[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-zd="${n}" aria-pressed="${S.zd===n}" title="Defesa adversária: ${n?`últimos ${n} jogos`:'época toda'}">${l}</button>`).join('');
-  const fbn=[pfb&&'zonas do jogador',dfb&&'defesa'].filter(Boolean);
-  $('#zleg').innerHTML=(S.zm==='p'?`<span><i style="background:${ZC.g}"></i>25%+ dos pontos</span><span><i style="background:${ZC.y}"></i>12–24%</span><span><i style="background:${ZC.o}"></i>6–11%</span><span><i style="background:${ZC.r}"></i>até 5%</span>`
-    :`<span><i style="background:${ZC.g}"></i>#23–30 favorável</span><span><i style="background:${ZC.y}"></i>#13–22</span><span><i style="background:${ZC.o}"></i>#7–12</span><span><i style="background:${ZC.r}"></i>#1–6 difícil</span>${S.zm==='v'?'<span><b>cor</b> = ranking pesado pela importância da zona para ele (% × distância à média): vermelho/laranja = zona onde lança muito e a defesa é forte; verde = lança muito e a defesa é fraca · <b>contorno preto</b> = 15%+ dos lançamentos</span>':''}`)
-    +(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda até à próxima recolha</span>`:'');
-  if(S.zm==='v')$('#zleg').innerHTML=`<span><i style="background:${ZC.g}"></i>muito favorável</span><span><i style="background:${ZC.lg}"></i>favorável</span><span><i style="background:${ZC.y}"></i>neutro</span><span><i style="background:${ZC.o}"></i>difícil</span><span><i style="background:${ZC.r}"></i>muito difícil</span><span>cor = ranking pesado pela importância da zona para ele (% dos lançamentos × distância ao #15.5) · <b>contorno preto</b> = 15%+ dos lançamentos</span>`+(fbn.length?`<span style="color:var(--ora)">Período ainda sem dados (${fbn.join(' e ')}): a mostrar a época toda até à próxima recolha</span>`:'');
   const top=PZ.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],r=dZ(D,dtf,top,S.zmet,o).fr;
   const wr=zoneMatch(p,ptf,S.zmet,dtf),wt=mTier(wr);
   // eficácia esperada: FG% do jogador em cada zona ajustado pelo FG% que esta defesa concede face à média da liga
@@ -1063,7 +1040,6 @@ function renderZones(){
     let n0=0,n1=0;PZ.forEach((z,i)=>{const g=dZ(D,dtf,i).fg;if(g==null)return;n0+=z.f*z.fg*V[i];n1+=z.f*Math.max(0,z.fg+(g-L[i]))*V[i]});
     const ch=n0?(n1/n0-1)*100:0;eff=`<span class="msep"></span><span>Eficácia esperada</span><b class="num ${ch>1?'good':ch<-1?'bad':'mid'}">${ch>=0?'+':''}${ch.toFixed(1)}%</b><em>pontos por lançamento vs o normal dele</em>`}
   const vs=S.zm==='v'&&wr!=null?`<span class="mscore"><span>Matchup de lançamento <small style="font-weight:500">(${per})</small></span><b class="num ${wt}">${wr.toFixed(1)}</b><em class="${wt}">${mLab[wt]}</em>${eff}</span>`:'';
-  $('#zins').innerHTML=vs+`Zona preferida do ${esc(lastName(p.name))}${ptf?` (L${ptf})`:''}: <b>${esc(ZN[top][1])}</b> (${PZ[top].f}% dos pontos). Os ${esc(TEAMS[o].name)} estão em ${rk(r)} de 30 ${S.zmet==='mk'?'nos cestos que sofrem':'no FG% que deixam fazer'} aí — ${{good:'matchup favorável.',mid:'matchup mais ou menos.',bad:'matchup difícil (8 piores).'}[tier(r)]}`;
 }
 // cor do matchup (como o PropsMadness): pesa o ranking da defesa pela importância da zona para o jogador
 // impacto = % dos lançamentos × (ranking − 15.5); vermelho ≤ −400, laranja ≤ −200, verde-claro ≥ +300 (ou ≥ +120 com ranking #23+), verde forte ≥ +600, resto neutro
@@ -1085,7 +1061,7 @@ function renderOpp(){
   const chip=(n,r)=>`<span class="ochip">${esc(n)}${r?rk(r):'<b>N/A</b>'}</span>`;
   $('#oteam').innerHTML=O?[[p.pos,`Pontos vs ${esc(p.pos)}`],['defrtg','DefRtg'],['ast','Assist. concedidas'],['paint','Pts no garrafão'],['fg3a','3PA concedidos'],['fta','LL tentados concedidos'],['pace','Pace']].map(([k,n])=>chip(n,O[k])).join(''):chip(`Pontos vs ${esc(p.pos)}`,D.pos&&D.pos[p.pos])+'<span class="hint" style="align-self:center">Resto disponível com os dados reais.</span>';
   const isR=['reb','q1reb'].includes(S.mk),isAs=['ast','q1ast','ra'].includes(S.mk);
-  for(const id of ['#oplayl','#oplay','#onote'])$(id).style.display=(isR||isAs)?'none':'';$('#onoteR').style.display=isR?'':'none';$('#onoteA').style.display=isAs?'':'none';
+  for(const id of ['#oplayl','#oplay'])$(id).style.display=(isR||isAs)?'none':'';
   if(isAs){$('#oteam').innerHTML=[['a'+p.pos,`Assist. vs ${esc(p.pos)}`],['ast','Assist. concedidas'],['defrtg','DefRtg'],['pace','Pace']].map(([k,n])=>chip(n,O&&O[k])).join('');return}
   if(isR){$('#oteam').innerHTML=[['r'+p.pos,`Ressaltos vs ${esc(p.pos)}`],['miss','Lançamentos falhados'],['orebp','Ressalto ofensivo deles'],['drebp','Ressalto defensivo deles'],['pace','Pace']].map(([k,n])=>chip(n,O&&O[k])).join('');return}
   const pt=D.pt||{};

@@ -1196,8 +1196,10 @@ function renderFilt(){
   const topPt=Object.entries(p.pt||{}).filter(([k,v])=>k!=='FT'&&v>=1).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>'op:pt'+k);
   const topZ=(p.zone||[]).map((z,i)=>[z.f,i]).filter(x=>x[0]>=15).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>'op:z'+x[1]);
   const shot=(p.shot||[]).map((s,i)=>[s.f,i]).filter(x=>x[1]!==1&&x[0]>=25).map(x=>'op:sh'+x[1]);
-  const sugMk=['pts','pra','pr','pa','tpm'].includes(mk)?[...topPt,...topZ,...shot]:[];
-  let keys={sug:['st:min','op:mk','sp:h2h',...sugMk,'op:defrtg','op:pace',...sugX],opp:Object.values(OPGRP()).flat(),spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
+  const sugMk=['pts','pra','pr','pa'].includes(mk)?[...topPt,...topZ,...shot]:[];
+  // triplos: lista limpa e específica — 3PA do jogador, 3PA concedidos, zonas de 3, C&S/pull-up, posição, DefRtg, pace
+  const sugList=mk==='tpm'?['st:min','sp:h2h','st:tpa','op:fg3a','op:z5','op:z3','op:z4','op:sh0','op:sh2','op:mk','op:defrtg','op:pace']:['st:min','op:mk','sp:h2h',...sugMk,'op:defrtg','op:pace',...sugX];
+  let keys={sug:sugList,opp:Object.values(OPGRP()).flat(),spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
   keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)));
   if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...[...Object.values(OPGRP()).flat(),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)))}
   const chip=k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';let nm=S.ftab==='sug'&&/^op:(pt|z|sh)/.test(k)?'Def vs '+fName(k,p):fName(k,p);if(S.ftab==='opp'&&S.ftf&&k.startsWith('op:')&&tfHas(o,p,k.slice(3)))nm=`L${S.ftf} `+nm;

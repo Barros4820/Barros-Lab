@@ -854,7 +854,7 @@ function cmpHtml(p){
   </tbody></table>
   ${notes.length?`<div class="cmpnote">${notes.join('<br>')}</div>`:rows.length>1?'<div class="cmpnote">Todas iguais à FanDuel.</div>':''}
   ${none.length?`<div class="cmpno">Sem linha: ${none.map(esc).join(', ')}</div>`:''}
-  <div class="cmpft">Destacado = melhor sítio para cada lado (linha mais baixa para o over, mais alta para o under). 22bet às 14h, 17h, 20h e 22h30; Betano às 14h e 22h30.</div>`;
+  <div class="cmpft">Destacado = melhor sítio para cada lado (linha mais baixa para o over, mais alta para o under). 22bet às 14h, 17h, 20h e 22h30; Betano às 16h, 20h e 22h30.</div>`;
 }
 function renderHead(){
   const p=player(),m=mkd(),L=line(),l=fdLine(p),o=opp(p),D=TEAMS[o].def;

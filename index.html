@@ -830,7 +830,7 @@ function renderHoje(){loadLeague();
   else{const u=S.htab==='u',cs=hojeCards(u);
     body=`<p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p>
     <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)'],['bk',u?'💰 22bet vs FD (unders)':'💰 22bet vs FD']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
-    ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):S.hp==='bk'?bkDiffs(u):''}<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}
+    ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):S.hp==='bk'?bkDiffs(u):''}${S.hp==='bk'?'':`<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}`}
   $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
 function renderSide(){
   $('#smk').innerHTML=MK.map(([k,n])=>`<option value="${k}"${k===S.mk?' selected':''}>${esc(n)}</option>`).join('');

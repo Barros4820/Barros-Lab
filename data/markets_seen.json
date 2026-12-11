@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11T12:01+00:00",
+ "at": "2026-12-11T12:30+00:00",
  "types": {
   "player_assists | -": 19,
   "player_blocks | -": 2,
@@ -36,7 +36,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-11T12:00:55.095900737Z",
+  "timestamp": "2026-12-11T12:30:54.90978354Z",
   "price_updated_at": "2026-12-11T10:34:26.288720Z",
   "player_name": "Payton Pritchard",
   "player_id": "basketball_nba_payton_pritchard",

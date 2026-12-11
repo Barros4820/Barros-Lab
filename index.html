@@ -535,6 +535,7 @@ const GAMES=[{a:'SAS',h:'DAL',t:'02:30'},{a:'LAL',h:'DEN',t:'03:00'}];
 const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast],['q1pts','1Q Pts',r=>r.q1pts],['q1tpm','1Q 3PM',r=>r.q1tpm]];
 // 1Q Reb e 1Q Ast ficam de fora dos separadores por agora (dados continuam a ser recolhidos; para os repor: ['q1reb','1Q Reb',r=>r.q1reb],['q1ast','1Q Ast',r=>r.q1ast])
 const Q1=r=>{if(r&&r.q1){const q=r.q1;r.q1pts=q[0];r.q1reb=q[1];r.q1ast=q[2];r.q1tpm=q[3];r.q1min=q[4];r.q1fga=q[5]}return r};
+const ovDefault=()=>{S.ov=S.mk==='tpm'?'tpa':'min'};  // triplos: linha azul = 3PA; resto = minutos
 const OV=[['none','Nenhuma'],['opp','Adv. concede (posição)'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais'],['q1min','1Q minutos'],['q1fga','1Q FGA']];
 const ZN=[['ra','Restricted area'],['pnt','Garrafão (fora da RA)'],['mid','Meia-distância'],['lc','Canto esquerdo'],['rc','Canto direito'],['atb','Triplo acima do arco']];
 const ZPOS={ra:[250,56],pnt:[250,145],mid:[250,250],lc:[15,66],rc:[485,66],atb:[250,385]};
@@ -1243,7 +1244,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.ooc!==undefined){const i=b.dataset.ooc,v=b.dataset.oov;if(S.oo.sel[i]===v)delete S.oo.sel[i];else S.oo.sel[i]=v;S.oo.pmin=null;renderOO();return}
   if(b.dataset.ht){S.htab=b.dataset.ht;renderHoje();return}
   if(b.dataset.hp){S.hp=S.hp===b.dataset.hp?null:b.dataset.hp;renderHoje();return}
-  if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;renderMarkets()}
+  if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;ovDefault();renderMarkets()}
   if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on'))){$('#app').classList.remove('hoje-on','oo-on');requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
@@ -1261,7 +1262,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.tf!==undefined){S.tf=+b.dataset.tf;renderOpp();return}
   if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
   if(b.id==='simmore'){S.simAll=!S.simAll;renderSimilar();return}
-  if(b.dataset.mk){S.mk=b.dataset.mk;renderMarkets();upd();renderZones();return}
+  if(b.dataset.mk){S.mk=b.dataset.mk;ovDefault();renderMarkets();upd();renderZones();return}
   if(b.closest('#ngames')){S.n=+b.dataset.n;renderMarkets();upd();return}
   if(b.dataset.zp!==undefined){S.zp=+b.dataset.zp;renderZones();return}
   if(b.dataset.zd!==undefined){S.zd=+b.dataset.zd;renderZones();renderShots();return}
@@ -1288,7 +1289,7 @@ document.addEventListener('change',e=>{const id=e.target.id;if(id==='ooteam'){S.
 document.addEventListener('click',e=>{const c=$('#cmp');if(c&&!e.target.closest('#cmp,#cmpb'))c.remove()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#cmp')?.remove()});
 document.addEventListener('click',e=>{const th=e.target.closest('th[data-oos]');if(!th)return;const k=th.dataset.oos;if(k==='nm')return;if(S.oo.sort===k)S.oo.dir*=-1;else{S.oo.sort=k;S.oo.dir=-1}renderOO()});
-$('#smk').addEventListener('change',e=>{S.mk=e.target.value;renderMarkets();upd();renderZones()});
+$('#smk').addEventListener('change',e=>{S.mk=e.target.value;ovDefault();renderMarkets();upd();renderZones()});
 $('#sgame').addEventListener('change',e=>{S.gf=+e.target.value;if(S.gf>=0)S.open.add(S.gf);renderSide()});
 $('#sq').addEventListener('input',e=>{S.q=e.target.value;renderSide()});
 try{if(localStorage.getItem('bl-noside'))$('#app').classList.add('noside')}catch(e){}

@@ -249,6 +249,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .fc.on{background:color-mix(in srgb,var(--ora) 18%,var(--pn))}
 .fc.on::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--ora)}
 .fc b{margin-left:4px}
+.fpre{display:flex;gap:8px;justify-content:center;margin-top:10px}.fpre .fp{border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 16px;font:700 13px Inter,sans-serif;cursor:pointer}.fpre .fp:hover{border-color:var(--mut)}.fpre .fav.on{background:var(--hit);border-color:var(--hit);color:#000}.fpre .dif.on{background:var(--miss);border-color:var(--miss);color:#fff}
 .fsl{margin-top:14px}.fsl .hd{display:flex;justify-content:space-between;font-size:14px;font-weight:600}.fsl .hd span{color:var(--ora)}
 .dr{position:relative;height:34px;margin:4px 6px 0}
 .dr .tr{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:2px;background:var(--bd)}
@@ -1226,7 +1227,7 @@ function renderFilt(){
     const unit=k.startsWith('op:')?'#':'',lab=v=>unit+v;
     $('#fslider').innerHTML=`<div class="fsl"><div class="hd">${esc(fName(k,p))}<span>${lab(lo)} – ${lab(hi)}</span></div>
     <div class="dr"><div class="tr"></div><div class="fi" style="left:${pct(lo)}%;width:${pct(hi)-pct(lo)}%"></div><input type="range" id="flo" min="${s0}" max="${b1}" step="${k.startsWith('gm:cl')?0.5:1}" value="${lo}" aria-label="Mínimo"><input type="range" id="fhi" min="${s0}" max="${b1}" step="${k.startsWith('gm:cl')?0.5:1}" value="${hi}" aria-label="Máximo"></div>
-    <div class="ends"><span>${lab(s0)}</span>${k in f.r?`<button class="clr" data-fclr="${k}">Limpar este filtro</button>`:''}<span>${lab(b1)}</span></div></div>`;
+    <div class="ends"><span>${lab(s0)}</span>${k in f.r?`<button class="clr" data-fclr="${k}">Limpar este filtro</button>`:''}<span>${lab(b1)}</span></div>${k.startsWith('op:')?(()=>{const hi1=[Math.max(s0,b1-9),b1],lo1=[s0,Math.min(b1,s0+9)],eq=(r,a)=>r&&r[0]===a[0]&&r[1]===a[1],cur=f.r[k];return `<div class="fpre"><button class="fp fav${eq(cur,hi1)?' on':''}" data-fpreset="high" data-fpk="${k}">Favorável</button><button class="fp dif${eq(cur,lo1)?' on':''}" data-fpreset="low" data-fpk="${k}">Difícil</button></div>`})():''}</div>`;
     for(const id of ['flo','fhi'])$('#'+id).addEventListener('input',()=>{let a=+$('#flo').value,b=+$('#fhi').value;if(a>b)[a,b]=[b,a];if(a<=b0&&b>=b1)delete f.r[k];else f.r[k]=[a,b];S.sel=null;
       const fi=document.querySelector('.dr .fi');fi.style.left=pct(a)+'%';fi.style.width=(pct(b)-pct(a))+'%';document.querySelector('.fsl .hd span').textContent=`${lab(a)} – ${lab(b)}`;
       const c=document.querySelector(`.fc[data-fk="${k}"]`);if(c)c.classList.toggle('on',k in f.r);
@@ -1265,6 +1266,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.fn!==undefined){S.n=+b.dataset.fn;renderMarkets();upd();return}
   if(b.dataset.fs){const tot=baseGames(player()).length;let n=(S.n||tot)+ +b.dataset.fs;n=Math.max(1,Math.min(tot,n));S.n=n>=tot?0:n;renderMarkets();upd();return}
   if(b.dataset.fclr){delete S.f.r[b.dataset.fclr];upd();return}
+  if(b.dataset.fpreset){const k=b.dataset.fpk,bb=fBounds(k,player());if(bb){const[b0,b1]=bb;S.f.r[k]=b.dataset.fpreset==='high'?[Math.max(b0,b1-9),b1]:[b0,Math.min(b1,b0+9)];S.fsel=k;upd()}return}
   if(b.id==='freset'){S.f={r:{},sp:new Set()};upd();return}
   if(b.id==='fclose'||b.id==='fopen'){const c=$('#cw').classList.toggle('nof');try{localStorage.setItem('bl-nof',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
   if(b.dataset.tf!==undefined){S.tf=+b.dataset.tf;renderOpp();return}

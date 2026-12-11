@@ -309,7 +309,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .stkd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.stkd div{background:var(--bg);border-radius:8px;padding:6px 8px;font:500 11.5px/1.45 Inter,sans-serif;color:var(--mut)}.stkd b{color:var(--ink)}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .ch h2{margin:0;font-size:19px}
-.court{width:calc(100% - 56px);max-width:440px;display:block;margin:0 auto;overflow:visible}
+.court{width:calc(100% - 40px);max-width:330px;display:block;margin:0 auto;overflow:visible}
 .court .z{stroke:#0a0a0a;stroke-width:3;stroke-linejoin:round;transition:fill .25s}
 .court .cl{fill:none;stroke:#0a0a0a;stroke-width:1.5;opacity:.45}
 .court .pill{fill:#fff;stroke:#3b2a14;stroke-opacity:.25}
@@ -1082,8 +1082,9 @@ function ptMatch(p){
 function renderPlayTypes(){
   const p=player(),o=opp(p),D=(TEAMS[o].def||{}).pt||{};
   if(!p.pt){$('#ptt').innerHTML='<p class="hint">Disponível com os dados reais do NBA.com.</p>';return}
-  const items=PTN.map(([k,n])=>({k,n,v:p.pt[k]||0,r:D[k]})).filter(x=>x.v>=0.1).sort((a,b)=>b.v-a.v);if((p.pt.Misc||0)>=0.1)items.push({k:'Misc',n:'Outros',v:p.pt.Misc,r:null});
-  const tot=items.reduce((s,x)=>s+x.v,0)||1,mx=Math.max(...items.map(x=>x.v),1);
+  const all=PTN.map(([k,n])=>({k,n,v:p.pt[k]||0,r:D[k]})).filter(x=>x.v>=0.1).sort((a,b)=>b.v-a.v);
+  const tot=all.reduce((s,x)=>s+x.v,0)+(p.pt.Misc||0)||1;
+  const items=all.slice(0,6),mx=Math.max(...items.map(x=>x.v),1);  // só os 6 com mais pontos, como o PropsMadness
   const pm=ptMatch(p);
   const box=pm?`<span class="mscore"><span>Matchup de jogadas</span><b class="num ${pm.t}">${pm.wr.toFixed(1)}</b><em class="${pm.t}">${mLab[pm.t]}</em></span>`:'';
   $('#ptt').innerHTML=box+(items.length?`<table><thead><tr><th>Tipo de jogada</th><th class="n">Pontos do jogador</th><th class="n">Defesa ${esc(o)}</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.n)}<div class="bar"><i style="width:${x.v/mx*100}%;background:var(--ora)"></i></div></td><td class="n num">${x.v.toFixed(1)}<small>(${Math.round(x.v/tot*100)}%)</small></td><td class="n">${x.r?`<span class="rkp" style="background:${TIERC[tier(x.r)]}">#${x.r}</span>`:'<span class="rkp na">N/A</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Sem dados de tipos de jogada para este jogador.</p>');

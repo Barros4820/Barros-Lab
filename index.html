@@ -88,7 +88,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .sbar #sclose{flex:0 0 auto;min-width:34px;min-height:34px;border-radius:9px;border:1px solid #25272e;background:#121317;color:var(--mut);font-size:14px}
 .sbar #sclose:hover{color:var(--ink);border-color:#34363e}
 .side .ctlrow{margin-top:8px}.side input{margin-top:8px}
-.navb{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px}.navb .navx{align-self:stretch;min-width:40px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{flex-direction:column;align-items:center;gap:1px;margin:0;padding:6px 6px;font-size:13px}.navb .hojeb small{font-size:10px}
+.navb{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px}.navb .navx{align-self:stretch;min-width:40px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{align-items:center;justify-content:center;gap:6px;margin:0;padding:9px 6px;font-size:14px}
 .glist{margin-top:12px}.glist::before{content:"Jogos de hoje";display:block;font:800 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b6d74;margin:0 2px 8px}
 .gc{background:#000;border:1px solid #1f2024;border-radius:12px;padding:9px 6px;gap:4px;transition:border-color .15s,background .15s}
 .gc:hover{border-color:#34363e}
@@ -101,7 +101,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
-  <div class="navb"><button class="hojeb" id="hojeb">📡 Radar <small>do dia</small></button><button class="hojeb oob" id="oob">🔄 On/Off <small>colegas em campo</small></button><button class="icon navx" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
+  <div class="navb"><button class="hojeb" id="hojeb">📡 Radar</button><button class="hojeb oob" id="oob">🔄 On/Off</button><button class="icon navx" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
   <div class="sbar"><select id="smk" aria-label="Mercado"></select><select id="sgame" aria-label="Jogo"></select></div>
   <input id="sq" type="search" placeholder="Procurar jogador ou equipa" aria-label="Procurar">
   <div class="glist" id="glist"></div>
@@ -135,7 +135,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .tag b{margin-left:4px}
 .zsl{font:600 11px Inter,sans-serif;color:var(--mut);padding:0 4px 0 6px;align-self:center}.zt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.zt h2{font-size:17px}.seg.zp button{min-height:26px;padding:0 9px;font-size:12px}.mtag.m10{font-weight:600;opacity:.85;border-style:dashed}
 .hojeb{width:100%;display:flex;align-items:baseline;gap:8px;justify-content:center;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.45);color:var(--ora);font:800 15px Inter,sans-serif;border-radius:10px;padding:9px;margin-bottom:8px;cursor:pointer}.hojeb small{font-weight:500;font-size:11px;color:var(--mut)}
-#app.hoje-on .hojeb{background:var(--ora);color:#000}#app.hoje-on .hojeb small{color:#000}
+#app.hoje-on #hojeb{background:var(--ora);color:#000}
 .hoje{display:none}#app.hoje-on main>.hoje{display:block}#app.hoje-on main>*:not(.hoje):not(.sopen){display:none!important}
 .hoje h2{margin:0 0 10px;font-size:20px}.hoje .tabs{display:flex;gap:6px;margin:12px 0}
 .hoje .tabs button{border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 14px;font:700 13px Inter,sans-serif;cursor:pointer}.hoje .tabs button[aria-pressed=true]{background:var(--hit);color:#000;border-color:var(--hit)}.hoje .tabs button.u[aria-pressed=true]{background:#4f7cff;color:#fff;border-color:#4f7cff}

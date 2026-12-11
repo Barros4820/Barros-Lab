@@ -25,8 +25,13 @@ def log(msg):
         f.write(line + "\n")
 
 
+# no Windows a tarefa corre com pythonw (sem consola), por isso cada git/python filho abria uma janela de cmd.
+# CREATE_NO_WINDOW (0x08000000) faz os subprocessos correrem escondidos.
+NOWIN = {"creationflags": 0x08000000} if os.name == "nt" else {}
+
+
 def git(*args):
-    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True, **NOWIN)
 
 
 def last_update():
@@ -52,7 +57,7 @@ def lines_backup():
     with open(kf, encoding="utf-8") as f:
         key = f.read().strip()
     r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_lines.py")], capture_output=True, text=True,
-                       env={**os.environ, "SHARPAPI_KEY": key})
+                       env={**os.environ, "SHARPAPI_KEY": key}, **NOWIN)
     log("Linhas: " + (r.stdout or r.stderr).strip()[-200:])
 
 
@@ -93,7 +98,7 @@ def run():
     r = git("pull", "--rebase", "--autostash", "-q")
     if r.returncode:
         log("git pull falhou: " + r.stderr.strip()[:300])
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_injuries.py")], capture_output=True, text=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_injuries.py")], capture_output=True, text=True, **NOWIN)
     lines_backup()
     if not force and not needed(now):
         git("add", "data/injuries.json", "data/lines.json", "data/history.json")
@@ -107,7 +112,7 @@ def run():
     log("A recolher estatísticas…")
     try:  # limite de 45 min: se o computador adormecer a meio, a recolha não fica presa para sempre
         r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_stats.py")], capture_output=True, text=True,
-                           timeout=45 * 60)
+                           timeout=45 * 60, **NOWIN)
     except subprocess.TimeoutExpired:
         log("Recolha interrompida (passou de 45 min, provavelmente o computador adormeceu). Repete na próxima hora.")
         return

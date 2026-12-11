@@ -439,6 +439,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .top p{background:var(--pn);border:1px solid var(--bd);border-radius:999px;padding:4px 12px;font-size:13px}
 .card,.side{background:var(--pn);border:1px solid var(--bd);border-radius:16px}
 .card{padding:16px 18px}
+.hero.card{padding:13px 18px}
 .mk{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:0 10px;gap:2px;margin-bottom:14px}
 .mk .chip{border:0;background:none;border-radius:0;min-height:46px;padding:0 10px;color:var(--mut);font-weight:600;font-size:15px;border-bottom:2px solid transparent}
 .mk .chip[aria-pressed=true]{background:none;color:var(--ink);border-bottom-color:var(--ink)}
@@ -460,13 +461,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .gc:hover{border-color:var(--bd)}
 .ghd{text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 /* cabeçalho do jogador */
-.hero{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1.4fr);gap:9px 24px;align-items:center}
-.hwho{display:flex;gap:14px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1.4fr);gap:8px 22px;align-items:center}
+.hwho{display:flex;gap:11px;align-items:center}
 .hav{position:relative;flex:none}
-.hav .av{width:52px;height:52px;font-size:16px;background:var(--bg)}
-.hav .tlg{position:absolute;right:-4px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--pn);border:1px solid var(--bd);display:grid;place-items:center;overflow:hidden;font-size:9px;font-weight:700}
+.hav .av{width:42px;height:42px;font-size:14px;background:var(--bg)}
+.hav .tlg{position:absolute;right:-4px;bottom:-2px;width:19px;height:19px;border-radius:50%;background:var(--pn);border:1px solid var(--bd);display:grid;place-items:center;overflow:hidden;font-size:9px;font-weight:700}
 .hav .tlg img{position:absolute;inset:2px;width:20px;height:20px;object-fit:contain;background:var(--pn)}
-.hwho h2{margin:0;font:700 20px/1.1 Barlow,sans-serif;letter-spacing:-.01em}
+.hwho h2{margin:0;font:700 18px/1.1 Barlow,sans-serif;letter-spacing:-.01em}
 .hwho h2 span{font-size:14px;color:var(--mut);font-weight:600;margin-left:5px}
 .hwho .sub{font-size:13px;color:var(--mut)}
 .lpill{display:inline-flex;align-items:center;gap:2px;margin-top:8px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:3px}
@@ -498,16 +499,16 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .fdsub .reset{border:0;background:none;color:var(--ora);font:600 12px Barlow,sans-serif;cursor:pointer;padding:0 0 0 6px}
 .hhr{text-align:center;padding:0 22px;border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
 .hhr>span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mut)}
-.hhr b{display:block;font-size:23px;line-height:1.05}
+.hhr b{display:block;font-size:20px;line-height:1.05}
 .hhr small{font-size:14px;color:var(--mut);font-weight:600}
 .hhr em{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:1px;white-space:nowrap}
 .hst{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;gap:4px}
 .hst div span{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);padding-bottom:3px}
 .hst div.cur span{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.hst b{display:block;font-size:17px;line-height:1.1}
+.hst b{display:block;font-size:16px;line-height:1.1}
 .hst i{display:block;font:600 12px Inter,sans-serif;font-style:normal}
-.match{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:9px;border-top:1px solid var(--bd)}
-.tag{font-size:12px;padding:4px 9px;border-radius:8px}
+.match{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;padding-top:8px;border-top:1px solid var(--bd)}
+.tag{font-size:11px;padding:3px 8px;border-radius:7px}
 @media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr) auto}.hst{grid-column:1/-1}.hhr{border-right:0;padding-right:0}}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hhr{border:0;padding:0;text-align:left}.hhr b{display:inline;margin-right:6px}.hst b{font-size:17px}}
 /* gráfico */
@@ -848,7 +849,7 @@ const bkLine=(p,b,mk)=>{const B=BK[b];return B&&B.props?B.props[p.key+'|'+mk]||n
 const hhmm=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})};
 function cmpHtml(p){
   const l=fdLine(p),mk=S.mk,rows=[];
-  if(l)rows.push({b:'fanduel',n:'FanDuel',c:'FD',col:'#1b6ef3',l:l.cur,o:l.o,u:l.u,at:LNU,def:1});
+  if(l)rows.push({b:'fanduel',n:'FanDuel',c:'FD',col:'#1b6ef3',l:l.cur,o:l.o,u:l.u,at:LNU,def:1,open:l.open});
   const none=[];
   for(const [b,n,c,col] of BKS){const x=bkLine(p,b,mk);if(x){rows.push({b,n,c,col,l:x.l,o:x.o,u:x.u,at:BK[b].at});const y=l&&x.l!==l.cur&&x.alt&&x.alt[String(l.cur)];if(y)rows.push({b,n:n+' · linha FD',c,col,l:l.cur,o:y[0],u:y[1],at:BK[b].at,sub:1})}else none.push(n)}
   const minL=Math.min(...rows.map(r=>r.l)),maxL=Math.max(...rows.map(r=>r.l));
@@ -858,7 +859,7 @@ function cmpHtml(p){
   const mkn=mkd()[1];
   return `<div class="cmph"><b>Comparar odds</b><span>${esc(mkn)}</span><button id="cmpx" aria-label="Fechar">✕</button></div>
   <table class="cmpt"><thead><tr><th>Casa</th><th>Linha</th><th>Over</th><th>Under</th><th>Lida</th></tr></thead><tbody>
-  ${rows.map(r=>{const d=l&&!r.def?r.l-l.cur:0;return `<tr class="${r.def?'def':''}${r.sub?' sub':''}"><td>${bkIco(r.b,r.c,r.col)}${esc(r.n)}${r.def?' <em>principal</em>':''}</td><td class="num">${fmt(r.l)}${d?` <small class="${d<0?'good':'bad'}">${d>0?'+':''}${fmt(d)}</small>`:''}</td><td class="num ov ${rows.length>1&&r.l===minL&&r.o===bo?'best':''}">${sgn(r.o)}</td><td class="num un ${rows.length>1&&r.l===maxL&&r.u===bu?'best':''}">${sgn(r.u)}</td><td class="at">${hhmm(r.at)}</td></tr>`}).join('')}
+  ${rows.map(r=>{const d=l&&!r.def?r.l-l.cur:0;return `<tr class="${r.def?'def':''}${r.sub?' sub':''}"><td>${bkIco(r.b,r.c,r.col)}${esc(r.n)}${r.def?` <em>principal${r.open!=null&&r.open!==r.l?' · abriu '+fmt(r.open):''}</em>`:''}</td><td class="num">${fmt(r.l)}${d?` <small class="${d<0?'good':'bad'}">${d>0?'+':''}${fmt(d)}</small>`:''}</td><td class="num ov ${rows.length>1&&r.l===minL&&r.o===bo?'best':''}">${sgn(r.o)}</td><td class="num un ${rows.length>1&&r.l===maxL&&r.u===bu?'best':''}">${sgn(r.u)}</td><td class="at">${hhmm(r.at)}</td></tr>`}).join('')}
   </tbody></table>
   ${notes.length?`<div class="cmpnote">${notes.join('<br>')}</div>`:rows.length>1?'<div class="cmpnote">Todas iguais à FanDuel.</div>':''}
   ${none.length?`<div class="cmpno">Sem linha: ${none.map(esc).join(', ')}</div>`:''}
@@ -882,7 +883,7 @@ function renderHead(){
   if(['ast','pa','ra','pra'].includes(S.mk)&&fr.some(r=>r.pa!=null))cols.push(['pa','POT AST',r=>r.pa??0]);
   const short={pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[S.mk];
   $('#head').innerHTML=`<div class="hwho"><span class="hav">${av(p)}<span class="tlg">${esc(p.team)}${TID[p.team]?`<img src="${logoUrl(p.team)}" alt="" onerror="this.remove()">`:''}</span></span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2><div class="sub">${esc(home?'vs':'@')} ${esc(o)} · ${esc(g.d||'Hoje')} ${esc(g.t)}</div>
-   <div class="fdsub">${l?`<button class="cmpb" id="cmpb" title="Comparar casas">${bkIco('fanduel','FD','#1b6ef3','bkl bki')} <b>${fmt(l.cur)}</b> ${short}${l.o!=null&&l.u!=null?` <span class="odds">O <b class="ov">${sgn(l.o)}</b> U <b class="un">${sgn(l.u)}</b></span>`:''}${(()=>{const n=BKS.filter(([b])=>bkLine(p,b,S.mk)).length;return n?`<span class="cmpn">+${n}</span>`:''})()}<i>⇅</i></button> · abriu <b>${fmt(l.open)}</b> → agora <b>${fmt(l.cur)}</b> ${l.cur>l.open?`<span class="up">▲ ${fmt(l.cur-l.open)}</span>`:l.cur<l.open?`<span class="dn">▼ ${fmt(l.open-l.cur)}</span>`:'· sem mexer'}`:`sem linha FanDuel · linha pela média${BKS.some(([b])=>bkLine(p,b,S.mk))?' · <button class="cmpb" id="cmpb">ver outras casas <i>⇅</i></button>':''}`}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
+   <div class="fdsub">${l?`<button class="cmpb" id="cmpb" title="Comparar casas">${bkIco('fanduel','FD','#1b6ef3','bkl bki')} <b>${fmt(l.cur)}</b> ${short}${l.o!=null&&l.u!=null?` <span class="odds">O <b class="ov">${sgn(l.o)}</b> U <b class="un">${sgn(l.u)}</b></span>`:''}${(()=>{const n=BKS.filter(([b])=>bkLine(p,b,S.mk)).length;return n?`<span class="cmpn">+${n}</span>`:''})()}<i>⇅</i></button>${l.cur!==l.open?` <span class="${l.cur>l.open?'up':'dn'}">${l.cur>l.open?'▲':'▼'}${fmt(Math.abs(l.cur-l.open))}</span>`:''}`:`sem linha FanDuel · linha pela média${BKS.some(([b])=>bkLine(p,b,S.mk))?' · <button class="cmpb" id="cmpb">ver outras casas <i>⇅</i></button>':''}`}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
   <div class="hhr"><span>HIT RATE</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small></div>
   <div class="hst">${cols.map(([k,n,f])=>{const a=avgK(fr,f),s=avgK(seasonRows,f),d=a-s;return `<div class="${k===S.mk?'cur':''}"><span>${n}</span><b class="num">${k==='usg'?a.toFixed(1)+'%':a.toFixed(1)}</b><i class="${Math.abs(d)<0.05?'':d>0?'good':'bad'}">${Math.abs(d)<0.05?'—':(d>0?'+':'')+d.toFixed(1)}</i></div>`}).join('')}</div>
   <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} FG% em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].fr??D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(shRank(o,0)??D.shot[0].r)}</span>${(()=>{const M=overallMatch(p);if(!M)return '';const f=v=>v==null?'—':v.toFixed(1);const M10=overallMatch(p,10);return `<span class="tag mtag ${M.t}">Matchup geral <b class="num">${M.v.toFixed(1)}</b> ${mLab[M.t]}</span>${M10?`<span class="tag mtag ${M10.t} m10" title="Mesma conta com os últimos 10 jogos (posição e zonas); jogadas da época. Em teste — o número principal é o da época.">L10 <b class="num">${M10.v.toFixed(1)}</b></span>`:''}<span class="tag msub">posição ${f(M.pos)} · lançamento ${f(M.z)} · jogadas ${f(M.j)}</span>`})()}</div>`;

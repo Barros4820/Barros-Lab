@@ -2,9 +2,10 @@ name: Linhas 22bet e Betano
 on:
   schedule:
     # horas de Lisboa no inverno (= UTC); começa uns minutos antes porque o GitHub atrasa
-    - cron: "55 13 * * *"   # 14h  -> 22bet + Betano
-    - cron: "55 16 * * *"   # 17h  -> 22bet
-    - cron: "55 19 * * *"   # 20h  -> 22bet
+    - cron: "55 13 * * *"   # 14h   -> 22bet
+    - cron: "55 15 * * *"   # 16h   -> Betano
+    - cron: "55 16 * * *"   # 17h   -> 22bet
+    - cron: "55 19 * * *"   # 20h   -> 22bet + Betano
     - cron: "25 22 * * *"   # 22h30 -> 22bet + Betano
   workflow_dispatch:
     inputs:
@@ -29,7 +30,7 @@ jobs:
       - run: python scripts/fetch_books.py
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
-          BOOKS: ${{ github.event_name == 'workflow_dispatch' && inputs.books || ((github.event.schedule == '55 13 * * *' || github.event.schedule == '25 22 * * *') && '22bet,betano.pt' || '22bet') }}
+          BOOKS: ${{ github.event_name == 'workflow_dispatch' && inputs.books || (github.event.schedule == '55 15 * * *' && 'betano.pt') || ((github.event.schedule == '55 19 * * *' || github.event.schedule == '25 22 * * *') && '22bet,betano.pt') || '22bet' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: Guardar
         run: |

@@ -242,6 +242,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .ftabs{display:flex;gap:14px;border-bottom:1px solid var(--bd);margin-bottom:10px;overflow-x:auto}
 .ftabs button{border:0;background:none;padding:6px 0 8px;font-weight:600;font-size:14px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
 .ftabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.fscroll{max-height:210px;overflow-y:auto;margin:0 -4px;padding:2px 4px}.fscroll::-webkit-scrollbar{width:8px}.fscroll::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}.fscroll{scrollbar-width:thin}
 .fchips{display:flex;flex-wrap:wrap;gap:6px}.fgh{flex-basis:100%;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:8px 0 0}.fgh:first-child{margin-top:0}.fper{flex-basis:100%;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-bottom:2px}
 .fc{position:relative;border:1px solid transparent;background:var(--pn);border-radius:8px;padding:6px 10px;font:600 14px Barlow,sans-serif;cursor:pointer;color:var(--ink);min-height:34px}
 .fc[aria-pressed=true]{border-color:#4a7dff;box-shadow:0 0 0 1px #4a7dff}
@@ -1216,7 +1217,7 @@ function renderFilt(){
     if(k.startsWith('gm:')&&!fBounds(k,p))tag='<b style="color:var(--mut)">sem dados</b>';
     return `<button class="fc${on?' on':''}" data-fk="${k}" aria-pressed="${!sp&&S.fsel===k}">${esc(nm)}${tag}</button>`};
   if(S.ftab==='opp'&&!S.fq&&DEF){const G=OPGRP(),ok=k=>keys.includes(k);
-    $('#fchips').innerHTML=`<div class="fper"><span>Período</span><div class="fgs">${[[0,'All'],[5,'L5'],[10,'L10'],[15,'L15']].map(([n,l])=>`<button data-ftf="${n}" aria-pressed="${S.ftf===n}" title="${n?`Rankings dos últimos ${n} jogos do adversário`:'Rankings da época toda'}">${l}</button>`).join('')}</div></div>`+[['Defesa da equipa',G.def],...(S.ftf?[]:[['Tipos de jogada',G.pt]]),['Zonas de lançamento (FG% concedido)',G.z]].map(([n,ks])=>{const c=ks.filter(ok).map(chip).join('');return c?`<div class="fgh">${n}</div>${c}`:''}).join('');}
+    $('#fchips').innerHTML=`<div class="fper"><span>Período</span><div class="fgs">${[[0,'All'],[5,'L5'],[10,'L10'],[15,'L15']].map(([n,l])=>`<button data-ftf="${n}" aria-pressed="${S.ftf===n}" title="${n?`Rankings dos últimos ${n} jogos do adversário`:'Rankings da época toda'}">${l}</button>`).join('')}</div></div>`+(()=>{const grp=([n,ks])=>{const c=ks.filter(ok).map(chip).join('');return c?`<div class="fgh">${n}</div>${c}`:''};const top=grp(['Defesa da equipa',G.def]);const sc=[...(S.ftf?[]:[['Tipos de jogada',G.pt]]),['Zonas de lançamento (FG% concedido)',G.z]].map(grp).join('');return top+(sc?`<div class="fscroll">${sc}</div>`:'')})();}
   else $('#fchips').innerHTML=keys.map(chip).join('')||'<p class="hint">Nenhum filtro com esse nome.</p>';
   const k=S.fsel;
   if(k&&!k.startsWith('sp:')&&(!k.startsWith('op:')||DEF)){

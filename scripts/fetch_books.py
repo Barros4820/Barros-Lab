@@ -13,7 +13,7 @@ import requests
 
 API = "https://api.oddspapi.io/v4"
 KEY = os.environ.get("ODDSPAPI_KEY", "")
-BOOKS = [b.strip() for b in (os.environ.get("BOOKS") or "22bet").split(",") if b.strip()]
+BOOKS = [b.strip() for b in (os.environ.get("BOOKS") or "").split(",") if b.strip()]
 NBA, SPORT = 132, 11
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 OUT, MKF, LINES = (os.path.join(DATA, f) for f in ("books.json", "oddspapi_markets.json", "lines.json"))
@@ -168,8 +168,8 @@ def parse(body, M, unk):
 def main():
     if not KEY:
         sys.exit("falta ODDSPAPI_KEY")
-    force = os.environ.get("FORCE") == "1"
-    books = BOOKS if force else slot_books(LISBON)
+    force = os.environ.get("FORCE") == "1"  # ignora o filtro de jogos (só para testes à mão)
+    books = BOOKS or slot_books(LISBON)  # casas explícitas (cron-job.org) ou pela hora de Lisboa
     if not books:
         print(f"fora de horário de recolha (Lisboa {LISBON:%H:%M}) — nada a fazer")
         return
@@ -192,6 +192,15 @@ def main():
     res.setdefault("books", {})
     unk = Counter()
     for i, b in enumerate(books):
+        prev = (res["books"].get(b) or {}).get("at")
+        if prev and not force:  # já recolhido há pouco? salta (não gasta pedido duas vezes no mesmo horário)
+            try:
+                dt = datetime.strptime(prev, "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+                if (NOW - dt).total_seconds() < 40 * 60:
+                    print(b, "recolhido há <40min — salto")
+                    continue
+            except ValueError:
+                pass
         if i:
             time.sleep(1.5)
         st, body = get("odds-by-tournaments", bookmaker=b, tournamentIds=NBA, oddsFormat="american")

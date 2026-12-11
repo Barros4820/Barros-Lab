@@ -17,8 +17,11 @@ on:
   workflow_dispatch:
     inputs:
       books:
-        description: "Casas (separadas por vírgula)"
-        default: "22bet,betano.pt"
+        description: "Casas (ex.: 22bet ou 22bet,betano.pt). Vazio = decide pela hora de Lisboa."
+        default: ""
+      force:
+        description: "Ignorar o filtro de jogos (só para testes)"
+        default: "false"
 permissions:
   contents: write
 concurrency:
@@ -37,9 +40,10 @@ jobs:
       - run: python scripts/fetch_books.py
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
-          # Nas corridas agendadas o script decide as casas pela hora de Lisboa; BOOKS só conta no manual.
-          BOOKS: ${{ github.event_name == 'workflow_dispatch' && inputs.books || '22bet,betano.pt' }}
-          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          # O cron-job.org (ou o cron do GitHub) passa as casas em BOOKS; vazio = o script decide pela hora de Lisboa.
+          BOOKS: ${{ github.event_name == 'workflow_dispatch' && inputs.books || '' }}
+          # FORCE só ignora o filtro de jogos — apenas quando pedido à mão com force=true.
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == 'true' && '1' || '0' }}
       - name: Guardar
         run: |
           git config user.name "props-bot"

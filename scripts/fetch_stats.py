@@ -414,10 +414,19 @@ def main():
     q1 = q1_logs(season)
 
     print("Posições…")
+    # Correção manual: quando a posição oficial da NBA (muitas vezes dupla, "F-C")
+    # não bate certo com a posição real em que o jogador joga. Chave: nome em minúsculas.
+    POS_FIX = {
+        "victor wembanyama": "C",
+        "bam adebayo": "C",
+        "giannis antetokounmpo": "F",
+    }
     pos = {}
     for r in rows(call(playerindex.PlayerIndex, season=season)):
         p = (r.get("POSITION") or "F").split("-")[0][:1] or "F"
-        pos[r["PERSON_ID"]] = p if p in "GFC" else "F"
+        p = p if p in "GFC" else "F"
+        nm = (r.get("PLAYER_NAME") or f"{r.get('PLAYER_FIRST_NAME', '')} {r.get('PLAYER_LAST_NAME', '')}").strip().lower()
+        pos[r["PERSON_ID"]] = POS_FIX.get(nm, p)
 
     # ---- jogos de cada equipa ----
     team_games = {}

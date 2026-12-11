@@ -210,7 +210,8 @@ def main():
         props = parse(body, M, unk)
         # diagnóstico: quantos jogos vieram, quantos na janela, quantos com odds desta casa
         n_fx = len(body) if isinstance(body, list) else 0
-        in_win = with_book = 0
+        in_win = with_book = total_mk = prop_mk = 0
+        sample_mk = {}
         for fx in body if isinstance(body, list) else []:
             try:
                 start = datetime.fromisoformat(fx["startTime"].replace("Z", "+00:00"))
@@ -218,9 +219,14 @@ def main():
                 continue
             if NOW - timedelta(hours=1) < start < NOW + timedelta(hours=30):
                 in_win += 1
-                if (fx.get("bookmakerOdds") or {}).get(b, {}).get("markets"):
+                mks = (fx.get("bookmakerOdds") or {}).get(b, {}).get("markets") or {}
+                if mks:
                     with_book += 1
-        res.setdefault("_diag", {})[b] = {"status": st, "jogos": n_fx, "na_janela": in_win, "com_odds": with_book, "props": len(props)}
+                    total_mk += len(mks)
+                    prop_mk += sum(1 for mid in mks if mid in M)  # mercados que são props de jogador (na nossa cache)
+                    if not sample_mk:
+                        sample_mk = {mid: {"n": M.get(mid, {}).get("n", "?"), "nout": len((m or {}).get("outcomes") or {})} for mid, m in list(mks.items())[:8]}
+        res.setdefault("_diag", {})[b] = {"status": st, "jogos": n_fx, "na_janela": in_win, "com_odds": with_book, "mercados": total_mk, "mercados_prop": prop_mk, "amostra": sample_mk, "props": len(props)}
         res["books"][b] = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "props": props}
         print(b, len(props), "props", f"(jogos={n_fx} janela={in_win} com_odds={with_book})")
     res["updated"] = NOW.strftime("%Y-%m-%dT%H:%MZ")

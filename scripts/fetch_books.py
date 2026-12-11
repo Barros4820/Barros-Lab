@@ -7,6 +7,7 @@ Precisa de ODDSPAPI_KEY (Secrets). Nunca grava a chave.
 import json, os, re, sys, time, unicodedata
 from collections import Counter
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -17,6 +18,19 @@ NBA, SPORT = 132, 11
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 OUT, MKF, LINES = (os.path.join(DATA, f) for f in ("books.json", "oddspapi_markets.json", "lines.json"))
 NOW = datetime.now(timezone.utc)
+LISBON = NOW.astimezone(ZoneInfo("Europe/Lisbon"))
+# Horário de Lisboa e casas a recolher em cada um. Muda sozinho com a hora de verão/inverno,
+# porque decidimos pela hora LOCAL, não pelo UTC do cron.
+SLOTS = [(14, 0, ["22bet"]), (16, 0, ["betano.pt"]), (17, 0, ["22bet"]),
+         (20, 0, ["22bet", "betano.pt"]), (22, 30, ["22bet", "betano.pt"])]
+
+
+def slot_books(now):
+    m = now.hour * 60 + now.minute
+    for h, mm, books in SLOTS:
+        if -15 <= m - (h * 60 + mm) < 35:  # apanha o atraso do GitHub (dispara às :55, corre depois)
+            return books
+    return None
 
 
 def get(path, **params):
@@ -154,6 +168,11 @@ def parse(body, M, unk):
 def main():
     if not KEY:
         sys.exit("falta ODDSPAPI_KEY")
+    force = os.environ.get("FORCE") == "1"
+    books = BOOKS if force else slot_books(LISBON)
+    if not books:
+        print(f"fora de horário de recolha (Lisboa {LISBON:%H:%M}) — nada a fazer")
+        return
     ln = load(LINES, {})
     soon = [x for x in (ln.get("props") or {}).values() if x.get("start")]
     ok = False
@@ -172,7 +191,7 @@ def main():
     res = load(OUT, {"books": {}})
     res.setdefault("books", {})
     unk = Counter()
-    for i, b in enumerate(BOOKS):
+    for i, b in enumerate(books):
         if i:
             time.sleep(1.5)
         st, body = get("odds-by-tournaments", bookmaker=b, tournamentIds=NBA, oddsFormat="american")

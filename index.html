@@ -802,24 +802,33 @@ function ooProj(T,A,order,byId){const cand=order.filter(i=>A[i]&&A[i].secs>=300)
   <div class="oopg">${[['pts','Pontos'],['reb','Ressaltos'],['ast','Assist.'],['tpm','Triplos'],['pra','PRA'],['pr','PR'],['pa','PA'],['ra','RA']].map(([k,l])=>{const ln=L(k),d=ln!=null?vals[k]-ln:null;return `<div>${l}<b>${vals[k].toFixed(1)}</b>${ln!=null?`linha ${fmt(ln)} · <em style="color:${d>=0?'var(--hit)':'var(--miss)'}">${d>=0?'+':''}${d.toFixed(1)}</em>`:'sem linha'}</div>`}).join('')}</div>${bw}
   <p class="hint" style="margin:8px 0 0">Ritmo por minuto dele nestas condições × minutos. Não inclui o matchup — confirma na página do jogador.</p></div>`}
 function bkDiffs(under){
-  const B=BK['22bet'];
-  if(!B||!B.props||!Object.keys(B.props).length)return '<p class="hint">Ainda sem linhas da 22bet para hoje — aparecem nas recolhas da noite (costumam sair perto dos jogos).</p>';
+  const BOOKS=[['22bet','22bet'],['betano.pt','Betano']];
+  const avail=BOOKS.filter(([k])=>BK[k]&&BK[k].props&&Object.keys(BK[k].props).length);
+  if(!avail.length)return '<p class="hint">Ainda sem linhas da 22bet ou Betano para hoje — aparecem nas recolhas da noite (costumam sair perto dos jogos).</p>';
   const today=new Set(GAMES.flatMap(g=>[g.a,g.h])),imp=x=>x<0?-x/(-x+100):100/(x+100),out=[];let matched=0;
   for(const t of today)for(const p of ((TEAMS[t]&&TEAMS[t].p)||[]))for(const [mk,mn] of MK){
-    const fd=p.lines&&p.lines[mk],x=B.props[p.key+'|'+mk];
-    if(!fd||fd.cur==null||!x||x.l==null)continue;
-    matched++;
-    const d=+(fd.cur-x.l).toFixed(1);let side,edge,note;
-    if(d>0){side='over';edge=d+1;note=`22bet ${fmt(x.l)} · FD ${fmt(fd.cur)} → linha ${fmt(d)} abaixo`;}
-    else if(d<0){side='under';edge=-d+1;note=`22bet ${fmt(x.l)} · FD ${fmt(fd.cur)} → linha ${fmt(-d)} acima`;}
-    else if(fd.o!=null&&x.o!=null&&imp(x.o)<imp(fd.o)-0.005){side='over';edge=imp(fd.o)-imp(x.o);note=`mesma linha ${fmt(x.l)}, over paga mais: ${sgn(x.o)} vs ${sgn(fd.o)}`;}
-    else if(fd.u!=null&&x.u!=null&&imp(x.u)<imp(fd.u)-0.005){side='under';edge=imp(fd.u)-imp(x.u);note=`mesma linha ${fmt(x.l)}, under paga mais: ${sgn(x.u)} vs ${sgn(fd.u)}`;}
-    else continue;
-    if((under&&side==='under')||(!under&&side==='over'))out.push({p,mk,mn,edge,note,side});
+    const fd=p.lines&&p.lines[mk];
+    if(!fd||fd.cur==null)continue;
+    let best=null,any=false;
+    for(const [bk,bn] of avail){ // 22bet primeiro → ganha empates
+      const x=BK[bk].props[p.key+'|'+mk];
+      if(!x||x.l==null)continue;
+      any=true;
+      const d=+(fd.cur-x.l).toFixed(1);let side,edge,note;
+      if(d>0){side='over';edge=d+1;note=`${bn} ${fmt(x.l)} · FD ${fmt(fd.cur)} → linha ${fmt(d)} abaixo`;}
+      else if(d<0){side='under';edge=-d+1;note=`${bn} ${fmt(x.l)} · FD ${fmt(fd.cur)} → linha ${fmt(-d)} acima`;}
+      else if(fd.o!=null&&x.o!=null&&imp(x.o)<imp(fd.o)-0.005){side='over';edge=imp(fd.o)-imp(x.o);note=`mesma linha ${fmt(x.l)}, over paga mais (${bn}): ${sgn(x.o)} vs ${sgn(fd.o)}`;}
+      else if(fd.u!=null&&x.u!=null&&imp(x.u)<imp(fd.u)-0.005){side='under';edge=imp(fd.u)-imp(x.u);note=`mesma linha ${fmt(x.l)}, under paga mais (${bn}): ${sgn(x.u)} vs ${sgn(fd.u)}`;}
+      else continue;
+      if((under&&side!=='under')||(!under&&side!=='over'))continue;
+      if(!best||edge>best.edge+1e-9)best={side,edge,note}; // só troca se for ESTRITAMENTE melhor
+    }
+    if(any)matched++;
+    if(best)out.push({p,mk,mn,...best});
   }
   out.sort((a,b)=>b.edge-a.edge);
-  if(!out.length)return matched?`<p class="hint">As linhas da 22bet estão iguais às da FanDuel para o ${under?'under':'over'} nos jogos de hoje — sem diferença a aproveitar.</p>`:`<p class="hint">A 22bet ainda não tem linhas dos jogadores de hoje no feed. Costumam aparecer perto dos jogos; vê de novo mais tarde.</p>`;
-  return `<div class="bkd"><p class="hint" style="margin:0 0 4px">Onde a 22bet está melhor que a FanDuel para o ${under?'under':'over'} — linha mais ${under?'alta':'baixa'} ou melhor preço. Toca para abrir o jogador.</p>${out.slice(0,40).map(r=>`<button class="bkr" data-p="${r.p.id}" data-hmk="${r.mk}"><span class="bkp"><b>${esc(r.p.name)}</b> <small>${esc(r.mn)}</small></span><span class="bkn ${r.side==='over'?'good':'bad'}">${r.note}</span></button>`).join('')}</div>`;
+  if(!out.length)return matched?`<p class="hint">As linhas da 22bet/Betano estão iguais às da FanDuel para o ${under?'under':'over'} nos jogos de hoje — sem diferença a aproveitar.</p>`:`<p class="hint">A 22bet e a Betano ainda não têm linhas dos jogadores de hoje no feed. Costumam aparecer perto dos jogos; vê de novo mais tarde.</p>`;
+  return `<div class="bkd"><p class="hint" style="margin:0 0 4px">Melhor casa (22bet ou Betano) vs FanDuel para o ${under?'under':'over'} — maior diferença de linha ou melhor preço. Toca para abrir o jogador.</p>${out.slice(0,40).map(r=>`<button class="bkr" data-p="${r.p.id}" data-hmk="${r.mk}"><span class="bkp"><b>${esc(r.p.name)}</b> <small>${esc(r.mn)}</small></span><span class="bkn ${r.side==='over'?'good':'bad'}">${r.note}</span></button>`).join('')}</div>`;
 }
 function renderHoje(){loadLeague();
   const tabs=`<div class="tabs"><button data-ht="o" aria-pressed="${S.htab==='o'}">🔥 Overs</button><button class="u" data-ht="u" aria-pressed="${S.htab==='u'}">❄️ Unders</button><button data-ht="g" aria-pressed="${S.htab==='g'}">🏀 Jogos</button></div>`;
@@ -829,7 +838,7 @@ function renderHoje(){loadLeague();
       return `<h2 style="margin-top:14px">${esc(TEAMS[g.a].name)} @ ${esc(TEAMS[g.h].name)}</h2><div class="hgrid">${a.map(c=>cardHtml(c,false)).join('')}${b.map(c=>cardHtml(c,true)).join('')||''}</div>${!a.length&&!b.length?'<p class="hint">Nenhuma equipa deste jogo no top 5.</p>':''}`}).join('')}
   else{const u=S.htab==='u',cs=hojeCards(u);
     body=`<p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p>
-    <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)'],['bk',u?'💰 22bet vs FD (unders)':'💰 22bet vs FD']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
+    <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)'],['bk',u?'💰 Diferença de linhas (unders)':'💰 Diferença de linhas']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
     ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):S.hp==='bk'?bkDiffs(u):''}${S.hp==='bk'?'':`<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}`}
   $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
 function renderSide(){

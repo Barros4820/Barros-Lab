@@ -422,11 +422,15 @@ def main():
         "giannis antetokounmpo": "F",
     }
     pos = {}
+    cur_team = {}  # equipa atual do plantel (reflete trocas assim que a NBA.com as regista)
     for r in rows(call(playerindex.PlayerIndex, season=season)):
         p = (r.get("POSITION") or "F").split("-")[0][:1] or "F"
         p = p if p in "GFC" else "F"
         nm = (r.get("PLAYER_NAME") or f"{r.get('PLAYER_FIRST_NAME', '')} {r.get('PLAYER_LAST_NAME', '')}").strip().lower()
         pos[r["PERSON_ID"]] = POS_FIX.get(nm, p)
+        ta = r.get("TEAM_ABBREVIATION")
+        if ta:
+            cur_team[r["PERSON_ID"]] = ta
 
     # ---- jogos de cada equipa ----
     team_games = {}
@@ -457,8 +461,10 @@ def main():
         tm = tg
         den = mins * ((tm["fga"] or 1) + 0.44 * (tm["fta"] or 0) + (tm["tov"] or 0))
         usg = 100 * (r["FGA"] + 0.44 * r["FTA"] + r["TOV"]) * (float(tm["min"]) / 5) / den if den else 0
-        pl = players.setdefault(pid, {"id": pid, "name": r["PLAYER_NAME"], "team": a, "last": "", "pos": pos.get(pid, "F"), "rows": {}})
-        if tg["date"] >= pl["last"]:  # equipa do jogo mais recente
+        pl = players.setdefault(pid, {"id": pid, "name": r["PLAYER_NAME"], "team": cur_team.get(pid) or a, "last": "", "pos": pos.get(pid, "F"), "rows": {}})
+        if cur_team.get(pid):  # plantel atual tem prioridade (jogadores trocados mudam logo de equipa)
+            pl["team"] = cur_team[pid]
+        elif tg["date"] >= pl["last"]:  # sem plantel: usa a equipa do jogo mais recente
             pl["team"], pl["last"] = a, tg["date"]
         players[pid]["rows"][gid] = {"min": round(mins), "pts": r["PTS"], "reb": r["REB"], "ast": r["AST"],
             "tpm": r["FG3M"], "tpa": r["FG3A"], "fgm": r["FGM"], "fga": r["FGA"], "ftm": r["FTM"], "fta": r["FTA"],

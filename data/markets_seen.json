@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T08:00+00:00",
+ "at": "2026-12-13T08:30+00:00",
  "types": {
   "player_assists | -": 114,
   "player_blocks | -": 4,
@@ -36,7 +36,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-13T08:00:53.361556771Z",
+  "timestamp": "2026-12-13T08:30:46.351670378Z",
   "price_updated_at": "2026-12-13T07:37:01.672319Z",
   "player_name": "Derrick White",
   "player_id": "basketball_nba_derrick_white",

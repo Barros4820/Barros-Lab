@@ -35,13 +35,10 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .sport:hover:not(.off){border-color:var(--mut)}
 .sport.on{border-color:color-mix(in srgb,var(--ora) 60%,transparent);background:rgba(245,166,35,.12);color:var(--ora)}
 .sport.off{color:var(--mut);opacity:.5;cursor:not-allowed}
-.sport-wrap{position:relative}.sport .chev{font-size:11px;opacity:.8;margin-left:-2px}
-.smenu{display:none;position:absolute;top:100%;left:0;z-index:60;min-width:200px;background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:6px;margin-top:6px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
-.smenu::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
-.sport-wrap:hover .smenu,.sport-wrap.open .smenu{display:block}
+.chev{font-size:11px;opacity:.8}
 .smi{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:600 14px Barlow,sans-serif;padding:9px 12px;border-radius:8px;cursor:pointer}
 .smi:hover{background:var(--bg)}.smi.on{color:var(--ora);background:rgba(245,166,35,.1)}
-@media(max-width:720px){.top{grid-template-columns:1fr;justify-items:center;text-align:center}.top p,.sports{justify-self:center}.smenu{left:50%;transform:translateX(-50%)}}
+@media(max-width:720px){.top{grid-template-columns:1fr;justify-items:center;text-align:center}.top p,.sports{justify-self:center}}
 .app{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:12px max(2vw,12px) 40px}
 .side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;background:var(--pn);border-radius:14px;padding:12px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -71,14 +68,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <header class="top">
   <nav class="sports" aria-label="Desportos">
-    <div class="sport-wrap" id="nbawrap">
-      <button class="sport on" id="nbabtn" type="button" aria-haspopup="true" aria-expanded="false">🏀 NBA <span class="chev">▾</span></button>
-      <div class="smenu" id="nbamenu" role="menu">
-        <button class="smi on" type="button" data-view="players" role="menuitem">👤 Jogadores</button>
-        <button class="smi" type="button" data-view="radar" role="menuitem">📡 Radar</button>
-        <button class="smi" type="button" data-view="onoff" role="menuitem">🔄 On/Off</button>
-      </div>
-    </div>
+    <button class="sport on" type="button" aria-pressed="true">🏀 NBA</button>
     <button class="sport off" type="button" disabled title="Em breve">⚽ Futebol</button>
   </nav>
   <h1>Barros <span>Lab</span></h1>
@@ -121,7 +111,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .sbar #sclose{flex:0 0 auto;min-width:34px;min-height:34px;border-radius:9px;border:1px solid #25272e;background:#121317;color:var(--mut);font-size:14px}
 .sbar #sclose:hover{color:var(--ink);border-color:#34363e}
 .side .ctlrow{margin-top:8px}.side input{margin-top:8px}
-.navb{display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px}.navb .navx{align-self:stretch;min-width:40px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{align-items:center;justify-content:center;gap:6px;margin:0;padding:9px 6px;font-size:14px}
+.navb{display:flex;align-items:stretch;gap:6px;margin-bottom:8px}
+.toolsb{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(245,166,35,.45);background:rgba(245,166,35,.12);color:var(--ora);border-radius:9px;padding:9px 6px;font:800 13.5px Inter,sans-serif;cursor:pointer}.toolsb:hover{background:rgba(245,166,35,.2)}
+.toolsmenu{display:none;margin-bottom:8px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px}.toolsmenu.open{display:block}.navb .navx{align-self:stretch;min-width:40px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{align-items:center;justify-content:center;gap:6px;margin:0;padding:9px 6px;font-size:14px}
 .glist{margin-top:12px}.glist::before{content:"Jogos de hoje";display:block;font:800 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b6d74;margin:0 2px 8px}
 .gc{background:#000;border:1px solid #1f2024;border-radius:12px;padding:9px 6px;gap:4px;transition:border-color .15s,background .15s}
 .gc:hover{border-color:#34363e}
@@ -134,7 +126,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
-  <div class="navb"><button class="icon navx" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
+  <div class="navb"><button class="toolsb" id="toolsb" type="button" aria-haspopup="true" aria-expanded="false">🔎 Ferramentas de pesquisa <span class="chev">▾</span></button><button class="icon navx" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
+  <div class="toolsmenu" id="toolsmenu" role="menu">
+    <button class="smi on" type="button" data-view="players" role="menuitem">👤 Jogadores</button>
+    <button class="smi" type="button" data-view="radar" role="menuitem">📡 Radar</button>
+    <button class="smi" type="button" data-view="onoff" role="menuitem">🔄 On/Off</button>
+  </div>
   <div class="sbar"><select id="smk" aria-label="Mercado"></select><select id="sgame" aria-label="Jogo"></select></div>
   <input id="sq" type="search" placeholder="Procurar jogador ou equipa" aria-label="Procurar">
   <div class="glist" id="glist"></div>
@@ -876,13 +873,13 @@ function renderHoje(){loadLeague();
     ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):S.hp==='bk'?bkDiffs(u):''}${S.hp==='bk'?'':`<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}`}
   $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
 function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':'players';document.querySelectorAll('.smi[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
-function closeSportMenu(){const w=$('#nbawrap');if(!w)return;w.classList.remove('open');const b=$('#nbabtn');if(b)b.setAttribute('aria-expanded','false')}
+function closeToolsMenu(){const m=$('#toolsmenu');if(!m)return;m.classList.remove('open');const b=$('#toolsb');if(b)b.setAttribute('aria-expanded','false')}
 function setView(v){const a=$('#app');a.classList.remove('hoje-on','oo-on');
   if(v==='radar'){a.classList.add('hoje-on');renderHoje();renderGameMenu()}
   else if(v==='onoff'){a.classList.add('oo-on');renderOO()}
   else{requestAnimationFrame(draw);window.scrollTo(0,0)}
-  updSportMenu();closeSportMenu()}
-document.addEventListener('click',e=>{if(!e.target.closest('#nbawrap'))closeSportMenu()},true);
+  updSportMenu();closeToolsMenu()}
+document.addEventListener('click',e=>{if(!e.target.closest('#toolsmenu')&&!e.target.closest('#toolsb'))closeToolsMenu()},true);
 function renderGameMenu(){const el=$('#gmenu');if(!el)return;el.innerHTML=GAMES.map((g,gi)=>`<button class="gm${S.htab==='g'&&S.gsel===gi?' on':''}" data-gm="${gi}">${esc(TEAMS[g.a]?TEAMS[g.a].name:g.a)} @ ${esc(TEAMS[g.h]?TEAMS[g.h].name:g.h)}${g.t?`<small>${esc(g.t)}</small>`:''}</button>`).join('')}
 function renderSide(){
   $('#smk').innerHTML=MK.map(([k,n])=>`<option value="${k}"${k===S.mk?' selected':''}>${esc(n)}</option>`).join('');
@@ -1321,7 +1318,7 @@ document.addEventListener('click',e=>{
   if(b.id==='hojeb'){$('#app').classList.remove('oo-on');const on=$('#app').classList.toggle('hoje-on');if(on){renderHoje();renderGameMenu()}else requestAnimationFrame(draw);return}
   if(b.dataset.gm!==undefined&&$('#app').classList.contains('hoje-on')){const gi=+b.dataset.gm;S.gsel=gi;if(S.htab!=='g'){S.htab='g';renderHoje()}renderGameMenu();const t=$('#g'+gi);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.id==='oob'){$('#app').classList.remove('hoje-on');const on=$('#app').classList.toggle('oo-on');if(on)renderOO();else requestAnimationFrame(draw);return}
-  if(b.id==='nbabtn'){const w=$('#nbawrap'),op=w.classList.toggle('open');b.setAttribute('aria-expanded',op?'true':'false');return}
+  if(b.id==='toolsb'){const m=$('#toolsmenu'),op=m.classList.toggle('open');b.setAttribute('aria-expanded',op?'true':'false');return}
   if(b.dataset.view){setView(b.dataset.view);return}
   if(b.dataset.oon!==undefined){S.oo.n=+b.dataset.oon;S.oo.pmin=null;renderOO();return}
   if(b.dataset.oop){S.oo.per=b.dataset.oop;renderOO();return}

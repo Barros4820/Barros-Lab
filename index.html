@@ -764,7 +764,7 @@ const HM=[
  {s:'Assistências',c:'eq',t:'Assistências concedidas L10',v:t=>LGP&&LGP[t]?LGP[t].ast:null,mk:'ast'},
  {s:'Pontos',c:'eq',t:'Pontos concedidos L10',v:t=>LGP&&LGP[t]?LGP[t].pts:null,mk:'pts'},
 ];
-function loadLeague(){if(LG)return;LG='a';fetch('data/league.json').then(r=>r.json()).then(L=>{LG=L;const C=L.cols_p,iT=C.indexOf('team'),iG=C.indexOf('gid'),iA=C.indexOf('ast'),T=L.cols_t,tT=T.indexOf('team'),tG=T.indexOf('gid'),tD=T.indexOf('date'),tO=T.indexOf('opp'),tP=T.indexOf('pts');
+function loadLeague(){if(LG)return;LG='a';fetch('data/league.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{LG=L;const C=L.cols_p,iT=C.indexOf('team'),iG=C.indexOf('gid'),iA=C.indexOf('ast'),T=L.cols_t,tT=T.indexOf('team'),tG=T.indexOf('gid'),tD=T.indexOf('date'),tO=T.indexOf('opp'),tP=T.indexOf('pts');
   const ast={};for(const r of L.cur.p){const k=r[iG]+'|'+r[iT];ast[k]=(ast[k]||0)+(r[iA]||0)}
   const by={};for(const r of L.cur.t)(by[r[tT]]||(by[r[tT]]=[])).push(r);const pts={};for(const r of L.cur.t)pts[r[tG]+'|'+r[tT]]=r[tP];
   LGP={};for(const t in by){const g=by[t].sort((a,b)=>a[tD]<b[tD]?-1:1).slice(-10);const o=g.map(r=>[pts[r[tG]+'|'+r[tO]],ast[r[tG]+'|'+r[tO]]]).filter(x=>x[0]!=null);if(o.length)LGP[t]={pts:o.reduce((s,x)=>s+x[0],0)/o.length,ast:o.reduce((s,x)=>s+(x[1]||0),0)/o.length}}
@@ -805,10 +805,10 @@ let OO=null;S.oo={t:null,sel:{},n:0,per:'g',sort:'min',dir:-1,pid:null,pmin:null
 const OOK=[['min','MIN'],['usg','USG%'],['pts','PTS'],['reb','REB'],['ast','AST'],['tpm','3PM'],['tpa','3PA'],['tp','3P%'],['fgm','FGM'],['fga','FGA'],['fg','FG%'],['ftm','FTM'],['fta','FTA'],['pra','PRA'],['pr','PR'],['pa','PA'],['ra','RA']];
 function loadOO(){if(OO)return;OO='a';
   const done=d=>{OO=d;if($('#app').classList.contains('oo-on'))renderOO()};
-  fetch('data/onoff/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(ix=>done({ix,data:{}}))
-   .catch(()=>fetch('data/onoff.json').then(r=>r.json()).then(d=>done({ix:Object.keys(d),data:d}))
+  fetch('data/onoff/index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(ix=>done({ix,data:{}}))
+   .catch(()=>fetch('data/onoff.json',{cache:'no-store'}).then(r=>r.json()).then(d=>done({ix:Object.keys(d),data:d}))
    .catch(()=>{OO=null;$('#oo').innerHTML='<h2>On/Off</h2><p class="hint">Ainda sem dados — aparecem depois da próxima recolha.</p>'}))}
-function ooTeam(t){if(OO.data[t]!==undefined)return OO.data[t];OO.data[t]=null;fetch(`data/onoff/${t}.json`).then(r=>r.json()).then(d=>{OO.data[t]=d;if(S.oo.t===t){ooDefaults();renderOO()}}).catch(()=>{OO.data[t]=false;renderOO()});return null}
+function ooTeam(t){if(OO.data[t]!==undefined)return OO.data[t];OO.data[t]=null;fetch(`data/onoff/${t}.json`,{cache:'no-store'}).then(r=>r.json()).then(d=>{OO.data[t]=d;if(S.oo.t===t){ooDefaults();renderOO()}}).catch(()=>{OO.data[t]=false;renderOO()});return null}
 const tName=t=>(TEAMS[t]&&TEAMS[t].name)||(FULL[t]||t);
 const bit=(m,i)=>Math.floor(m/2**i)%2===1;
 function ooAgg(T){const g=S.oo.n?T.games.slice(-S.oo.n):T.games,on=[],off=[];for(const[k,v] of Object.entries(S.oo.sel))(v==='on'?on:off).push(+k);
@@ -909,7 +909,7 @@ function renderGameMenu(){const el=$('#gmenu');if(!el)return;el.innerHTML=GAMES.
 /* ===== Rotations ===== */
 let ROT=null;
 function loadRot(cb){if(ROT&&ROT!=='a'){cb&&cb();return}if(ROT==='a'){setTimeout(()=>loadRot(cb),120);return}ROT='a';
-  fetch('data/rotations.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ROT=d;
+  fetch('data/rotations.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ROT=d;
     if(!S.rotTeam){const ts=Object.keys(d.teams||{});const today=new Set(GAMES.flatMap(g=>[g.a,g.h]));S.rotTeam=ts.find(t=>today.has(t))||ts.sort()[0]||null}
     cb&&cb()}).catch(()=>{ROT=false;cb&&cb()})}
 function rotName(t){return(TEAMS[t]&&TEAMS[t].name)||t}

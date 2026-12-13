@@ -935,7 +935,7 @@ function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'
     ${rows}</div>`}
 function renderRot(){const el=$('#rot');if(!el)return;
   if(ROT===false||!ROT||!Object.keys(ROT.teams||{}).length){el.innerHTML=`<h2>Rotations</h2><p class="hint">Ainda não há dados de rotação. Corre a recolha nos PCs (<code>python scripts\\fetch_rotations.py</code>) e dá refresh.</p>`;return}
-  const gids=ROT.teams[S.rotTeam]||[];
+  const gids=(ROT.teams[S.rotTeam]||[]).filter(gid=>ROT.games[gid]);
   el.innerHTML=`<h2>Rotations · ${esc(rotName(S.rotTeam))}</h2><p class="hint" style="margin:-4px 0 14px">Últimos ${gids.length} jogo${gids.length===1?'':'s'}. Passa o rato por um bloco para ver o que fez nesse período.</p>${gids.map(gid=>rotChart(gid,S.rotTeam)).join('')||'<p class="hint">Sem jogos recentes para esta equipa.</p>'}`}
 function rotTipPos(e){const tip=$('#rottip');if(!tip||tip.style.display==='none')return;const pad=14,w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+pad,y=e.clientY+pad;if(x+w>innerWidth-8)x=e.clientX-w-pad;if(y+h>innerHeight-8)y=e.clientY-h-pad;tip.style.left=x+'px';tip.style.top=y+'px'}
 document.addEventListener('mouseover',e=>{const st=e.target.closest&&e.target.closest('.st'),tip=$('#rottip');if(!tip||!st)return;

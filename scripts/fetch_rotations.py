@@ -68,6 +68,16 @@ def pbp_secs(period, clock):
     return start + (plen - rem)
 
 
+def has_overlap(teams):
+    """True se algum jogador tem stints sobrepostos (feed do gamerotation corrompido)."""
+    for pls in teams.values():
+        for p in pls:
+            ss = p["s"]
+            if any(ss[i + 1][0] < ss[i][1] for i in range(len(ss) - 1)):
+                return True
+    return False
+
+
 def short(first, last):
     first, last = (first or "").strip(), (last or "").strip()
     return (f"{first[:1]}. {last}").strip() if last else first
@@ -164,6 +174,11 @@ def build_game(gid):
             "a": sum(c[1] for c in cnt[pid]), "pm": sum(s[3] for s in arr), "s": ss})
     for ab in teams:
         teams[ab].sort(key=lambda x: -x["mn"])
+    # O feed do gamerotation às vezes corrompe os tempos (sobretudo suplentes em jogos de OT):
+    # se houver stints sobrepostos, os dados não são de confiança -> ignora o jogo todo.
+    if has_overlap(teams):
+        print(f"  rotação inconsistente em {gid} — jogo ignorado (feed do gamerotation)")
+        return None
     if DIAG and teams:
         ab = next(iter(teams))
         pl = teams[ab][0]
@@ -223,6 +238,8 @@ def main():
     games = {}
     for gid in (need[:2] if DIAG else need):
         if gid in cache and cache[gid].get("teams"):
+            if has_overlap(cache[gid]["teams"]):
+                continue  # jogo em cache com tempos corrompidos -> descarta
             games[gid] = cache[gid]
             continue
         print("Jogo", gid, "…")

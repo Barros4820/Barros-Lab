@@ -1,0 +1,223 @@
+"""Recolhe as rotações (stints) dos últimos 3 jogos de cada equipa e grava data/rotations.json.
+
+Por cada jogo usa dois endpoints do NBA.com:
+  - gamerotation : os intervalos em campo de cada jogador (entra/sai), pontos e +/- do intervalo
+  - playbyplayv3 : para contar ressaltos, assistências, triplos e faltas DENTRO de cada intervalo
+
+É incremental: jogos já finais ficam em cache (data/rotations.json); cada corrida só vai buscar jogos novos.
+
+Correr sozinho:
+    pip install -r requirements.txt
+    python scripts/fetch_rotations.py
+Para confirmar os campos/unidades da API na primeira vez:
+    python scripts/fetch_rotations.py --diag
+"""
+import json, os, re, sys, time
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+from nba_api.stats.endpoints import leaguegamelog, gamerotation, playbyplayv3
+from nba_api.stats.library.http import NBAStatsHTTP
+from nba_api.stats.static import teams as static_teams
+
+ET = ZoneInfo("America/New_York")
+OUT = os.path.join(os.path.dirname(__file__), "..", "data", "rotations.json")
+NGAMES = 3
+DIAG = "--diag" in sys.argv
+ABBR = {t["id"]: t["abbreviation"] for t in static_teams.get_teams()}
+
+
+def season_str(d):
+    y = d.year if d.month >= 10 else d.year - 1
+    return f"{y}-{(y + 1) % 100:02d}"
+
+
+def call(cls, tries=4, **kw):
+    ep = cls(get_request=False, **kw)
+    for i in range(tries):
+        try:
+            r = NBAStatsHTTP().send_api_request(endpoint=ep.endpoint, parameters=ep.parameters)
+            d = r.get_dict()
+            time.sleep(1.5)
+            return d
+        except Exception as e:  # noqa: BLE001
+            print(f"  tentativa {i + 1} falhou ({ep.endpoint}): {type(e).__name__} {e}", file=sys.stderr)
+            time.sleep(5 * (i + 1))
+    return None
+
+
+def rows(d, idx=0):
+    rs = (d or {}).get("resultSets", (d or {}).get("resultSet"))
+    if rs is None:
+        return []
+    rs = rs[idx] if isinstance(rs, list) else rs
+    return [dict(zip(rs["headers"], r)) for r in rs["rowSet"]]
+
+
+def pbp_secs(period, clock):
+    """Período + relógio ('PT06M12.00S' = tempo que FALTA no período) -> segundos decorridos no jogo."""
+    if not period:
+        return None
+    m = re.match(r"PT0?(\d+)M([\d.]+)S", clock or "")
+    if not m:
+        return None
+    rem = int(m.group(1)) * 60 + float(m.group(2))
+    plen = 720 if period <= 4 else 300
+    start = (period - 1) * 720 if period <= 4 else 2880 + (period - 5) * 300
+    return start + (plen - rem)
+
+
+def short(first, last):
+    first, last = (first or "").strip(), (last or "").strip()
+    return (f"{first[:1]}. {last}").strip() if last else first
+
+
+def build_game(gid):
+    """Devolve {abbr: [jogadores...]} para um jogo, ou None se não houver rotação."""
+    gr = call(gamerotation.GameRotation, game_id=gid)
+    rsets = (gr or {}).get("resultSets") or []
+    raw = []  # (pid, tid, nome, in_bruto, out_bruto, pts, +/-)
+    for rs in rsets:
+        for r in [dict(zip(rs["headers"], row)) for row in rs["rowSet"]]:
+            pid, tid = r.get("PERSON_ID"), r.get("TEAM_ID")
+            a, b = r.get("IN_TIME_REAL"), r.get("OUT_TIME_REAL")
+            if pid is None or a is None or b is None:
+                continue
+            raw.append((pid, tid, short(r.get("PLAYER_FIRST"), r.get("PLAYER_LAST")),
+                        float(a), float(b), r.get("PLAYER_PTS") or 0, r.get("PT_DIFF") or 0))
+    if not raw:
+        return None
+    # IN/OUT_TIME_REAL costumam vir em décimas de segundo; deteta pela escala (48 min = 2880 s = 28800 déc.)
+    mx = max(max(x[3], x[4]) for x in raw)
+    div = 10.0 if mx > 6000 else 1.0
+    if DIAG:
+        print(f"  [diag] {gid}: max IN/OUT bruto={mx:.0f} -> divisor={div}; amostra rotação:", raw[0])
+
+    stints, pinfo = {}, {}
+    for pid, tid, nm, a, b, pts, pm in raw:
+        i_s, o_s = round(a / div), round(b / div)
+        if o_s <= i_s:
+            continue
+        stints.setdefault(pid, []).append([i_s, o_s, int(pts), int(pm)])
+        pinfo[pid] = (tid, nm)
+    for pid in stints:
+        stints[pid].sort(key=lambda s: s[0])
+
+    # play-by-play: ressaltos / assistências / triplos / faltas por stint
+    pbp = call(playbyplayv3.PlayByPlayV3, game_id=gid, start_period=0, end_period=14)
+    acts = ((pbp or {}).get("game") or {}).get("actions") or []
+    cnt = {pid: [[0, 0, 0, 0] for _ in stints[pid]] for pid in stints}  # [reb, ast, 3pm, faltas]
+
+    def which(pid, t):
+        for k, s in enumerate(stints.get(pid, [])):
+            if s[0] - 1 <= t <= s[1] + 1:
+                return k
+        return None
+
+    if DIAG and acts:
+        print("  [diag] actionTypes:", sorted({(a.get("actionType") or "") for a in acts}))
+        ex3 = next((a for a in acts if (a.get("actionType") or "").lower() == "3pt"), None)
+        print("  [diag] exemplo 3pt:", {k: ex3.get(k) for k in ("actionType", "shotResult", "shotValue", "personId", "assistPersonId")} if ex3 else None)
+
+    for a in acts:
+        t = pbp_secs(a.get("period"), a.get("clock"))
+        if t is None:
+            continue
+        at = (a.get("actionType") or "").lower()
+        pid = a.get("personId")
+        if pid and pid in cnt:
+            if at == "rebound":
+                k = which(pid, t)
+                if k is not None:
+                    cnt[pid][k][0] += 1
+            elif at == "foul":
+                k = which(pid, t)
+                if k is not None:
+                    cnt[pid][k][3] += 1
+            elif (at == "3pt" or a.get("shotValue") == 3) and (a.get("shotResult") or "").lower() == "made":
+                k = which(pid, t)
+                if k is not None:
+                    cnt[pid][k][2] += 1
+        ap = a.get("assistPersonId")
+        if ap and ap in cnt:
+            k = which(ap, t)
+            if k is not None:
+                cnt[ap][k][1] += 1
+
+    teams = {}
+    for pid, arr in stints.items():
+        tid, nm = pinfo[pid]
+        ab = ABBR.get(tid)
+        if not ab:
+            continue
+        ss = [[arr[k][0], arr[k][1], arr[k][2], cnt[pid][k][0], cnt[pid][k][1], cnt[pid][k][2], cnt[pid][k][3], arr[k][3]]
+              for k in range(len(arr))]
+        mn = sum(s[1] - s[0] for s in arr) / 60.0
+        teams.setdefault(ab, []).append({
+            "id": pid, "n": nm, "mn": round(mn, 1),
+            "p": sum(s[2] for s in arr), "r": sum(c[0] for c in cnt[pid]),
+            "a": sum(c[1] for c in cnt[pid]), "pm": sum(s[3] for s in arr), "s": ss})
+    for ab in teams:
+        teams[ab].sort(key=lambda x: -x["mn"])
+    return teams or None
+
+
+def main():
+    season = season_str(datetime.now(timezone.utc).astimezone(ET))
+    print("Época", season)
+    tlog = rows(call(leaguegamelog.LeagueGameLog, season=season, player_or_team_abbreviation="T"))
+    if not tlog:
+        raise SystemExit("Sem game log de equipas.")
+
+    by_team, meta = {}, {}
+    for r in tlog:
+        ab, gid = r.get("TEAM_ABBREVIATION"), r.get("GAME_ID")
+        date = (r.get("GAME_DATE") or "")[:10]
+        mu = r.get("MATCHUP") or ""
+        home = "@" not in mu
+        by_team.setdefault(ab, []).append((date, gid))
+        m = meta.setdefault(gid, {"date": date})
+        if home:
+            m["home"], m["hs"] = ab, r.get("PTS")
+        else:
+            m["away"], m["as"] = ab, r.get("PTS")
+
+    for ab in by_team:
+        by_team[ab].sort(reverse=True)  # data desc (YYYY-MM-DD ordena como texto)
+    target = {ab: [g for _, g in by_team[ab][:NGAMES]] for ab in by_team}
+    need = sorted({g for gs in target.values() for g in gs})
+
+    cache = {}
+    if os.path.exists(OUT):
+        try:
+            cache = json.load(open(OUT, encoding="utf-8")).get("games", {})
+        except Exception:
+            cache = {}
+
+    games = {}
+    for gid in (need[:2] if DIAG else need):
+        if gid in cache and cache[gid].get("teams"):
+            games[gid] = cache[gid]
+            continue
+        print("Jogo", gid, "…")
+        teams = build_game(gid)
+        if not teams:
+            print("  sem rotação (jogo não disputado?):", gid)
+            continue
+        m = meta.get(gid, {})
+        games[gid] = {"date": m.get("date"), "home": m.get("home"), "away": m.get("away"),
+                      "hs": m.get("hs"), "as": m.get("as"), "teams": teams}
+
+    out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+           "teams": {ab: target[ab] for ab in sorted(target)},
+           "games": games}
+    if DIAG:
+        print("[diag] NÃO gravei (modo diag). Jogos processados:", list(games))
+        return
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(out, open(OUT, "w", encoding="utf-8"), separators=(",", ":"))
+    print(f"Gravado {OUT}: {len(games)} jogos, {len(target)} equipas.")
+
+
+if __name__ == "__main__":
+    main()

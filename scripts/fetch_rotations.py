@@ -202,7 +202,8 @@ def main():
     need = sorted({g for gs in target.values() for g in gs})
 
     if "--raw" in sys.argv:  # dump cru do gamerotation de um jogo, para inspeção
-        gid = need[0]
+        ids = [a for a in sys.argv if a.isdigit() and len(a) >= 8]
+        gid = ids[0] if ids else need[0]
         print("Jogo", gid)
         gr = call(gamerotation.GameRotation, game_id=gid)
         for rs in (gr or {}).get("resultSets") or []:

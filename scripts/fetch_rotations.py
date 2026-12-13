@@ -201,6 +201,17 @@ def main():
     target = {ab: [g for _, g in by_team[ab][:NGAMES]] for ab in by_team}
     need = sorted({g for gs in target.values() for g in gs})
 
+    if "--raw" in sys.argv:  # dump cru do gamerotation de um jogo, para inspeção
+        gid = need[0]
+        print("Jogo", gid)
+        gr = call(gamerotation.GameRotation, game_id=gid)
+        for rs in (gr or {}).get("resultSets") or []:
+            print("\nresultSet:", rs.get("name"))
+            print("headers:", rs.get("headers"))
+            for row in (rs.get("rowSet") or [])[:14]:
+                print(row)
+        return
+
     cache = {}
     if os.path.exists(OUT):
         try:

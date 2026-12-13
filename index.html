@@ -925,7 +925,7 @@ function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'
   const rows=pls.map(p=>{
     let cf=0;const bars=(p.s||[]).map(s=>{const[i,o,pt,rb,as,tp,fl,pm]=s;const w=o-i;cf+=fl;
       const tip=`mn=${(w/60).toFixed(1)}|q=${esc(rotClk(i))}→${esc(rotClk(o))}|p=${pt}|r=${rb}|t=${tp}|a=${as}|f=${fl}|cf=${cf}|pm=${pm}`;
-      return`<div class="st" style="left:${pct(i)}%;width:${pct(w)}%" data-tip="${tip}">${fl?'PF'+fl+' ':''}${pm>0?'+':''}${pm}</div>`}).join('');
+      return`<div class="st" style="left:${pct(i)}%;width:${pct(w)}%" data-tip="${tip}">${fl?'FC'+fl+' ':''}${pm>0?'+':''}${pm}</div>`}).join('');
     const dds=qd.map(q=>`<span class="qd" style="left:${pct(q)}%"></span>`).join('');
     const pmc=p.pm>0?'pos':p.pm<0?'neg':'';
     const h1=(p.s||[]).reduce((a,s)=>a+Math.max(0,Math.min(s[1],1440)-s[0]),0)/60;

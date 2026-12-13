@@ -183,6 +183,8 @@ def main():
 
     by_team, meta = {}, {}
     for r in tlog:
+        if not r.get("WL"):  # só jogos já finais (W/L preenchido); um jogo a decorrer é ignorado até acabar
+            continue
         ab, gid = r.get("TEAM_ABBREVIATION"), r.get("GAME_ID")
         date = (r.get("GAME_DATE") or "")[:10]
         mu = r.get("MATCHUP") or ""

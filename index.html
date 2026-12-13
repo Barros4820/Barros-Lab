@@ -27,9 +27,15 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 <body>
 
 <style>
-.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px max(2vw,12px) 0;max-width:1280px;margin:0 auto}
-.top h1{margin:0;font:700 26px/1.05 Barlow,sans-serif}.top h1 span{color:var(--ora)}
-.top p{margin:0;color:var(--mut);font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px 14px;padding:12px max(2vw,12px);max-width:1480px;margin:0 auto}
+.top h1{margin:0;font:700 26px/1.05 Barlow,sans-serif;justify-self:center;white-space:nowrap}.top h1 span{color:var(--ora)}
+.top p{margin:0;color:var(--mut);font-size:14px;justify-self:end}
+.sports{display:flex;gap:8px;align-items:center;justify-self:start;flex-wrap:wrap}
+.sport{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--pn);color:var(--ink);border-radius:999px;padding:6px 14px;font:700 14px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.sport:hover:not(.off){border-color:var(--mut)}
+.sport.on{border-color:color-mix(in srgb,var(--ora) 60%,transparent);background:rgba(245,166,35,.12);color:var(--ora)}
+.sport.off{color:var(--mut);opacity:.5;cursor:not-allowed}
+@media(max-width:720px){.top{grid-template-columns:1fr;justify-items:center;text-align:center}.top p,.sports{justify-self:center}}
 .app{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:12px max(2vw,12px) 40px}
 .side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;background:var(--pn);border-radius:14px;padding:12px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -57,7 +63,14 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .up{color:var(--hit)}.dn{color:var(--miss)}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.plist{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.pi{flex:0 0 235px;scroll-snap-align:start}}
 </style>
-<header class="top"><h1>Barros <span>Lab</span></h1><p id="src">A carregar…</p></header>
+<header class="top">
+  <nav class="sports" aria-label="Desportos">
+    <button class="sport on" type="button" aria-pressed="true">🏀 NBA</button>
+    <button class="sport off" type="button" disabled title="Em breve">⚽ Futebol</button>
+  </nav>
+  <h1>Barros <span>Lab</span></h1>
+  <p id="src">A carregar…</p>
+</header>
 <style>
 .sbar{display:flex;gap:6px}.sbar select{flex:1 1 0;min-width:0;width:auto}
 .sbar select,.side select,.side input{width:100%;min-height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);padding:0 10px;font:500 14px Barlow,sans-serif}

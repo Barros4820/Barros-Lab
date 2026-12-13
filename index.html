@@ -184,7 +184,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .rotmenu .rt:hover{border-color:#34363e}.rotmenu .rt.on{background:rgba(245,166,35,.12);border-color:color-mix(in srgb,var(--ora) 55%,transparent);color:var(--ora)}
 .rg{margin:0 0 24px;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--pn)}
 .rg h3{margin:0;padding:11px 14px;font:700 15px Barlow,sans-serif;background:#15161a;border-bottom:1px solid var(--bd)}.rg h3 .sc{color:var(--mut);font-weight:600;font-size:12.5px;margin-left:4px}
-.rgh,.rgr{display:grid;grid-template-columns:118px 1fr 46px 42px 42px 42px 50px;align-items:center}
+.rgh,.rgr{display:grid;grid-template-columns:112px 1fr 44px 46px 40px 40px 40px 48px;align-items:center}
 .rgh{padding:6px 12px;font:700 10px Inter,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--bd)}
 .rgh .num{text-align:right;padding-right:4px}.qrow{display:flex}.qrow span{flex:1;text-align:center;border-left:1px solid rgba(255,255,255,.07)}.qrow span:first-child{border-left:0}
 .rgr{padding:3px 12px;border-bottom:1px solid rgba(255,255,255,.03)}.rgr:last-child{border-bottom:0}
@@ -928,10 +928,11 @@ function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'
       return`<div class="st" style="left:${pct(i)}%;width:${pct(w)}%" data-tip="${tip}">${fl?'PF'+fl+' ':''}${pm>0?'+':''}${pm}</div>`}).join('');
     const dds=qd.map(q=>`<span class="qd" style="left:${pct(q)}%"></span>`).join('');
     const pmc=p.pm>0?'pos':p.pm<0?'neg':'';
-    return`<div class="rgr"><div class="nm">${esc(p.n)}</div><div class="trk">${dds}${bars}</div><div class="num">${(p.mn||0).toFixed(1)}</div><div class="num b">${p.p||0}</div><div class="num">${p.r||0}</div><div class="num">${p.a||0}</div><div class="num pm ${pmc}">${p.pm>0?'+':''}${p.pm||0}</div></div>`}).join('');
+    const h1=(p.s||[]).reduce((a,s)=>a+Math.max(0,Math.min(s[1],1440)-s[0]),0)/60;
+    return`<div class="rgr"><div class="nm">${esc(p.n)}</div><div class="trk">${dds}${bars}</div><div class="num" title="Minutos na 1ª parte">${h1.toFixed(1)}</div><div class="num">${(p.mn||0).toFixed(1)}</div><div class="num b">${p.p||0}</div><div class="num">${p.r||0}</div><div class="num">${p.a||0}</div><div class="num pm ${pmc}">${p.pm>0?'+':''}${p.pm||0}</div></div>`}).join('');
   const qn=Math.max(4,Math.ceil(gl/720));const qlab=[];for(let q=0;q<qn;q++)qlab.push(`<span>${q<4?'Q'+(q+1):'OT'+(q-3)}</span>`);
   return`<div class="rg"><h3>${esc(rotName(team))} <span class="sc">${us}–${them} vs ${esc(opp)} · ${esc(g.date)}</span></h3>
-    <div class="rgh"><div></div><div class="qrow">${qlab.join('')}</div><div class="num">MIN</div><div class="num">PTS</div><div class="num">REB</div><div class="num">AST</div><div class="num">+/-</div></div>
+    <div class="rgh"><div></div><div class="qrow">${qlab.join('')}</div><div class="num">1H</div><div class="num">MIN</div><div class="num">PTS</div><div class="num">REB</div><div class="num">AST</div><div class="num">+/-</div></div>
     ${rows}</div>`}
 function renderRot(){const el=$('#rot');if(!el)return;
   if(ROT===false||!ROT||!Object.keys(ROT.teams||{}).length){el.innerHTML=`<h2>Rotations</h2><p class="hint">Ainda não há dados de rotação. Corre a recolha nos PCs (<code>python scripts\\fetch_rotations.py</code>) e dá refresh.</p>`;return}

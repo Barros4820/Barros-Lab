@@ -25,6 +25,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "data", "rotations.json")
 NGAMES = 3
 DIAG = "--diag" in sys.argv
 ABBR = {t["id"]: t["abbreviation"] for t in static_teams.get_teams()}
+AST_RE = re.compile(r"\(([^()]+?)\s+\d+\s+AST\)")  # "(Vassell 5 AST)" -> apelido do passador
 
 
 def season_str(d):
@@ -114,17 +115,14 @@ def build_game(gid):
                 return k
         return None
 
-    if DIAG and acts:
-        print("  [diag] actionTypes:", sorted({(a.get("actionType") or "") for a in acts}))
-        ex3 = next((a for a in acts if (a.get("actionType") or "").lower() == "3pt"), None)
-        print("  [diag] exemplo 3pt:", {k: ex3.get(k) for k in ("actionType", "shotResult", "shotValue", "personId", "assistPersonId")} if ex3 else None)
-
+    last_of = {pid: pinfo[pid][1].lower().split()[-1] for pid in pinfo}  # pid -> apelido
     for a in acts:
         t = pbp_secs(a.get("period"), a.get("clock"))
         if t is None:
             continue
         at = (a.get("actionType") or "").lower()
         pid = a.get("personId")
+        desc = a.get("description") or ""
         if pid and pid in cnt:
             if at == "rebound":
                 k = which(pid, t)
@@ -134,15 +132,22 @@ def build_game(gid):
                 k = which(pid, t)
                 if k is not None:
                     cnt[pid][k][3] += 1
-            elif (at == "3pt" or a.get("shotValue") == 3) and (a.get("shotResult") or "").lower() == "made":
+            elif at == "made shot" and "3PT" in desc:
                 k = which(pid, t)
                 if k is not None:
                     cnt[pid][k][2] += 1
-        ap = a.get("assistPersonId")
-        if ap and ap in cnt:
-            k = which(ap, t)
-            if k is not None:
-                cnt[ap][k][1] += 1
+        if at == "made shot":  # assistência: campo direto, senão pela descrição "(Apelido N AST)"
+            ap = a.get("assistPersonId")
+            if not (ap and ap in cnt):
+                m = AST_RE.search(desc)
+                if m:
+                    nm = m.group(1).strip().lower().split()[-1]
+                    tid = a.get("teamId")
+                    ap = next((q for q in cnt if pinfo[q][0] == tid and last_of[q] == nm), None)
+            if ap and ap in cnt:
+                k = which(ap, t)
+                if k is not None:
+                    cnt[ap][k][1] += 1
 
     teams = {}
     for pid, arr in stints.items():
@@ -159,6 +164,13 @@ def build_game(gid):
             "a": sum(c[1] for c in cnt[pid]), "pm": sum(s[3] for s in arr), "s": ss})
     for ab in teams:
         teams[ab].sort(key=lambda x: -x["mn"])
+    if DIAG and teams:
+        ab = next(iter(teams))
+        pl = teams[ab][0]
+        p3 = sum(c[5] for c in pl['s'])
+        print(f"  [diag] {ab} topo: {pl['n']} -> {pl['mn']}min {pl['p']}p {pl['r']}r {pl['a']}a {p3}x3P stints={len(pl['s'])} | "
+              f"equipa: triplos={sum(sum(c[5] for c in p['s']) for p in teams[ab])} assists={sum(p['a'] for p in teams[ab])} ressaltos={sum(p['r'] for p in teams[ab])}")
+        print(f"  [diag] exemplo stint [in,out,p,r,a,3p,faltas,+/-]:", pl['s'][0])
     return teams or None
 
 

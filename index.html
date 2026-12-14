@@ -36,8 +36,6 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .sport.on{border-color:color-mix(in srgb,var(--ora) 60%,transparent);background:rgba(245,166,35,.12);color:var(--ora)}
 .sport.off{color:var(--mut);opacity:.5;cursor:not-allowed}
 .chev{font-size:11px;opacity:.8}
-.smi{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:600 14px Barlow,sans-serif;padding:9px 12px;border-radius:8px;cursor:pointer}
-.smi:hover{background:var(--bg)}.smi.on{color:var(--ora);background:rgba(245,166,35,.1)}
 @media(max-width:720px){.top{grid-template-columns:1fr;justify-items:center;text-align:center}.top p,.sports{justify-self:center}}
 .app{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:12px max(2vw,12px) 40px}
 .side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;background:var(--pn);border-radius:14px;padding:12px}
@@ -74,6 +72,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <h1>Barros <span>Lab</span></h1>
   <p id="src">A carregar…</p>
 </header>
+<nav class="vtabs" aria-label="Páginas"><div class="vtw" role="tablist">
+  <button class="vt on" type="button" data-view="players" role="tab">👤 Jogadores</button>
+  <button class="vt" type="button" data-view="radar" role="tab">📡 Radar</button>
+  <button class="vt" type="button" data-view="onoff" role="tab">🔄 On/Off</button>
+  <button class="vt" type="button" data-view="rotations" role="tab">🔁 Rotations</button>
+  <button class="vt" type="button" data-view="archetypes" role="tab">🧬 Archetypes</button>
+</div></nav>
 <style>
 .sbar{display:flex;gap:6px}.sbar select{flex:1 1 0;min-width:0;width:auto}
 .sbar select,.side select,.side input{width:100%;min-height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);padding:0 10px;font:500 14px Barlow,sans-serif}
@@ -112,9 +117,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .sbar #sclose{flex:0 0 auto;min-width:34px;min-height:34px;border-radius:9px;border:1px solid #25272e;background:#121317;color:var(--mut);font-size:14px}
 .sbar #sclose:hover{color:var(--ink);border-color:#34363e}
 .side .ctlrow{margin-top:8px}.side input{margin-top:8px}
-.navb{display:flex;align-items:stretch;gap:6px;margin-bottom:8px}
-.toolsb{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(245,166,35,.45);background:rgba(245,166,35,.12);color:var(--ora);border-radius:9px;padding:9px 6px;font:800 13.5px Inter,sans-serif;cursor:pointer}.toolsb:hover{background:rgba(245,166,35,.2)}
-.toolsmenu{display:none;margin-bottom:8px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px}.toolsmenu.open{display:block}.navb .navx{align-self:stretch;min-width:40px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{align-items:center;justify-content:center;gap:6px;margin:0;padding:9px 6px;font-size:14px}
+.navb{display:flex;align-items:stretch;justify-content:flex-end;gap:6px;margin-bottom:8px}
+.vtabs{max-width:1480px;margin:0 auto;padding:4px max(2vw,12px) 0}
+.vtw{display:flex;gap:4px;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:5px;overflow-x:auto;scrollbar-width:none}.vtw::-webkit-scrollbar{display:none}
+.vt{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:none;color:var(--mut);font:700 14.5px Barlow,sans-serif;padding:8px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.vt:hover{color:var(--ink);background:rgba(255,255,255,.04)}.vt.on{color:var(--ora);background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.45)}
+.navb .navx{align-self:stretch;min-width:40px;min-height:34px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{align-items:center;justify-content:center;gap:6px;margin:0;padding:9px 6px;font-size:14px}
 .glist{margin-top:12px}.glist::before{content:"Jogos de hoje";display:block;font:800 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b6d74;margin:0 2px 8px}
 .gc{background:#000;border:1px solid #1f2024;border-radius:12px;padding:9px 6px;gap:4px;transition:border-color .15s,background .15s}
 .gc:hover{border-color:#34363e}
@@ -127,14 +135,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
-  <div class="navb"><button class="toolsb" id="toolsb" type="button" aria-haspopup="true" aria-expanded="false">🔎 Ferramentas de pesquisa <span class="chev">▾</span></button><button class="icon navx" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
-  <div class="toolsmenu" id="toolsmenu" role="menu">
-    <button class="smi on" type="button" data-view="players" role="menuitem">👤 Jogadores</button>
-    <button class="smi" type="button" data-view="radar" role="menuitem">📡 Radar</button>
-    <button class="smi" type="button" data-view="onoff" role="menuitem">🔄 On/Off</button>
-    <button class="smi" type="button" data-view="rotations" role="menuitem">🔁 Rotations</button>
-    <button class="smi" type="button" data-view="archetypes" role="menuitem">🧬 Archetypes</button>
-  </div>
+  <div class="navb"><button class="icon navx" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
   <div class="sbar"><select id="smk" aria-label="Mercado"></select><select id="sgame" aria-label="Jogo"></select></div>
   <input id="sq" type="search" placeholder="Procurar jogador ou equipa" aria-label="Procurar">
   <div class="glist" id="glist"></div>
@@ -1012,16 +1013,14 @@ function renderArc(){const el=$('#arc');if(!el)return;
     <p class="fine">Spot-up e PnR são sempre da época toda porque a NBA.com não os dá por últimos jogos. Os valores vão de 0.000 a 1.000; 1.000 = a defesa que mais concede nessa área.</p>
     <div class="atabs"><button data-atab="arch" class="${A.tab==='arch'?'on':''}">Archetypes</button><button data-atab="sc" class="${A.tab==='sc'?'on':''}">Single Coverage</button></div>${body}`;renderArcMenu()}
 document.addEventListener('change',e=>{if(!S.arc)return;const id=e.target.id;if(id==='arcsel'){S.arc.id=e.target.value;S.arc.sk=null;S.arc.sd=-1;renderArc()}else if(id==='arctf'){S.arc.tf=e.target.value;renderArc()}});
-function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':a.classList.contains('arc-on')?'archetypes':'players';document.querySelectorAll('.smi[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
-function closeToolsMenu(){const m=$('#toolsmenu');if(!m)return;m.classList.remove('open');const b=$('#toolsb');if(b)b.setAttribute('aria-expanded','false')}
+function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':a.classList.contains('arc-on')?'archetypes':'players';document.querySelectorAll('.vt[data-view]').forEach(b=>{const o=b.dataset.view===v;b.classList.toggle('on',o);b.setAttribute('aria-selected',o?'true':'false')})}
 function setView(v){const a=$('#app');a.classList.remove('hoje-on','oo-on','rot-on','arc-on');
   if(v==='radar'){a.classList.add('hoje-on');renderHoje();renderGameMenu()}
   else if(v==='onoff'){a.classList.add('oo-on');renderOO()}
   else if(v==='rotations'){a.classList.add('rot-on');loadRot(()=>{renderRotMenu();renderRot()});window.scrollTo(0,0)}
   else if(v==='archetypes'){a.classList.add('arc-on');renderArc();window.scrollTo(0,0)}
   else{requestAnimationFrame(draw);window.scrollTo(0,0)}
-  updSportMenu();closeToolsMenu()}
-document.addEventListener('click',e=>{if(!e.target.closest('#toolsmenu')&&!e.target.closest('#toolsb'))closeToolsMenu()},true);
+  updSportMenu()}
 function renderGameMenu(){const el=$('#gmenu');if(!el)return;el.innerHTML=GAMES.map((g,gi)=>`<button class="gm${S.htab==='g'&&S.gsel===gi?' on':''}" data-gm="${gi}">${esc(TEAMS[g.a]?TEAMS[g.a].name:g.a)} @ ${esc(TEAMS[g.h]?TEAMS[g.h].name:g.h)}${g.t?`<small>${esc(g.t)}</small>`:''}</button>`).join('')}
 /* ===== Rotations ===== */
 let ROT=null;
@@ -1502,7 +1501,6 @@ document.addEventListener('click',e=>{
   if(b.id==='hojeb'){$('#app').classList.remove('oo-on');const on=$('#app').classList.toggle('hoje-on');if(on){renderHoje();renderGameMenu()}else requestAnimationFrame(draw);return}
   if(b.dataset.gm!==undefined&&$('#app').classList.contains('hoje-on')){const gi=+b.dataset.gm;S.gsel=gi;if(S.htab!=='g'){S.htab='g';renderHoje()}renderGameMenu();const t=$('#g'+gi);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.id==='oob'){$('#app').classList.remove('hoje-on');const on=$('#app').classList.toggle('oo-on');if(on)renderOO();else requestAnimationFrame(draw);return}
-  if(b.id==='toolsb'){const m=$('#toolsmenu'),op=m.classList.toggle('open');b.setAttribute('aria-expanded',op?'true':'false');return}
   if(b.dataset.view){setView(b.dataset.view);return}
   if(b.dataset.arcgo){const v=b.dataset.arcgo;if(v==='sc')S.arc.tab='sc';else{S.arc.tab='arch';S.arc.id=v}S.arc.sk=null;S.arc.sd=-1;renderArc();window.scrollTo(0,0);return}
   if(b.dataset.atab){S.arc.tab=b.dataset.atab;S.arc.sk=null;S.arc.sd=-1;renderArc();return}

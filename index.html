@@ -180,7 +180,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .rot{display:none}#app.rot-on main>.rot{display:block}#app.rot-on main>*:not(.rot):not(.sopen){display:none!important}
 #app.rot-on .side .sbar,#app.rot-on .side #sq,#app.rot-on .side #glist{display:none}#app.rot-on .side .rotmenu{display:flex}
 .rotmenu{display:none;flex-direction:column;gap:6px;margin-top:2px}
-.rotmenu .rt{text-align:left;border:1px solid #25272e;background:#121317;color:var(--ink);border-radius:9px;padding:9px 12px;font:700 13px Barlow,sans-serif;cursor:pointer}
+.rotmenu .rt{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid #25272e;background:#121317;color:var(--ink);border-radius:9px;padding:8px 12px;font:700 13px Barlow,sans-serif;cursor:pointer}
+.rotmenu .rt .rtl{width:20px;height:20px;object-fit:contain;flex:none}
 .rotmenu .rt:hover{border-color:#34363e}.rotmenu .rt.on{background:rgba(245,166,35,.12);border-color:color-mix(in srgb,var(--ora) 55%,transparent);color:var(--ora)}
 .rg{margin:0 0 24px;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--pn)}
 .rg h3{margin:0;padding:11px 14px;font:700 15px Barlow,sans-serif;background:#15161a;border-bottom:1px solid var(--bd)}.rg h3 .sc{color:var(--mut);font-weight:600;font-size:12.5px;margin-left:4px}
@@ -916,7 +917,7 @@ function loadRot(cb){if(ROT&&ROT!=='a'){cb&&cb();return}if(ROT==='a'){setTimeout
 function rotName(t){return(TEAMS[t]&&TEAMS[t].name)||t}
 function renderRotMenu(){const el=$('#rotmenu');if(!el)return;if(!ROT||ROT===false){el.innerHTML='';return}
   const ts=Object.keys(ROT.teams||{}).sort((a,b)=>rotName(a).localeCompare(rotName(b)));
-  el.innerHTML=ts.map(t=>`<button class="rt${t===S.rotTeam?' on':''}" data-rt="${t}">${esc(rotName(t))}</button>`).join('')}
+  el.innerHTML=ts.map(t=>`<button class="rt${t===S.rotTeam?' on':''}" data-rt="${t}">${TID[t]?`<img class="rtl" src="${logoUrl(t)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(rotName(t))}</button>`).join('')}
 function rotClk(s){let p,el;if(s<2880){p=Math.floor(s/720)+1;el=s-(p-1)*720;}else{p=5+Math.floor((s-2880)/300);el=(s-2880)%300;}const len=p<=4?720:300,rem=Math.max(0,len-el),mm=Math.floor(rem/60),ss=Math.round(rem%60);return`Q${p>4?'OT'+(p-4):p} ${mm}:${(ss<10?'0':'')+ss}`}
 function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'';
   const pls=g.teams[team];let gl=2880;pls.forEach(p=>(p.s||[]).forEach(s=>{if(s[1]>gl)gl=s[1]}));

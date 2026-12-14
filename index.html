@@ -195,9 +195,10 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .rgr .nm{font:600 12px Barlow,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
 .rgr .trk{position:relative;height:20px}
 .rgr .trk .qd{position:absolute;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.07)}
-.rgr .st{position:absolute;top:1px;bottom:1px;background:#6e1f2e;border:1px solid #8a2740;border-radius:3px;display:flex;align-items:center;justify-content:center;font:600 9px Inter,sans-serif;color:#f3cdd4;overflow:hidden;cursor:pointer;white-space:nowrap}
-.rgr .st:hover{background:#8a2740;z-index:2}
-.rgr .st b{font-weight:800}.rgr .st b.p{color:#4fe389}.rgr .st b.n{color:#ff8390}
+.rgr .st{position:absolute;top:1px;bottom:1px;background:#4a4d56;border:1px solid #5c606b;border-radius:3px;display:flex;align-items:center;justify-content:center;font:600 9px Inter,sans-serif;color:#fff;overflow:hidden;cursor:pointer;white-space:nowrap}
+.rgr .st.pos{background:#1e6e45;border-color:#2fa866}.rgr .st.neg{background:#6e1f2e;border-color:#8a2740}.rgr .st.zero{background:#42454e;border-color:#585c66}
+.rgr .st:hover{filter:brightness(1.3);z-index:2}
+.rgr .st b{font-weight:800;color:#fff}
 .rgr .num{text-align:right;font:600 12px Inter,sans-serif;padding-right:4px}.rgr .num.b{font-weight:800;color:var(--ink)}
 .rgr .pm.pos{color:var(--hit)}.rgr .pm.neg{color:#ff5a6a}
 #rottip{position:fixed;z-index:200;display:none;background:#0c0d10;border:1px solid var(--bd);border-radius:9px;padding:8px 11px;font:600 12px Inter,sans-serif;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap;line-height:1.5}
@@ -934,7 +935,7 @@ function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'
   const rows=pls.map(p=>{
     let cf=0;const bars=(p.s||[]).map(s=>{const[i,o,pt,rb,as,tp,fl,pm]=s;const w=o-i;cf+=fl;
       const tip=`mn=${(w/60).toFixed(1)}|q=${esc(rotClk(i))}→${esc(rotClk(o))}|p=${pt}|r=${rb}|t=${tp}|a=${as}|f=${fl}|cf=${cf}|pm=${pm}`;
-      return`<div class="st" style="left:${pct(i)}%;width:${pct(w)}%" data-tip="${tip}">${fl?'FC'+fl+' ':''}<b class="${pm>0?'p':pm<0?'n':''}">${pm>0?'+':''}${pm}</b></div>`}).join('');
+      return`<div class="st ${pm>0?'pos':pm<0?'neg':'zero'}" style="left:${pct(i)}%;width:${pct(w)}%" data-tip="${tip}">${fl?'FC'+fl+' ':''}<b>${pm>0?'+':''}${pm}</b></div>`}).join('');
     const dds=qd.map(q=>`<span class="qd" style="left:${pct(q)}%"></span>`).join('');
     const pmc=p.pm>0?'pos':p.pm<0?'neg':'';
     const h1=(p.s||[]).reduce((a,s)=>a+Math.max(0,Math.min(s[1],1440)-s[0]),0)/60;

@@ -21,7 +21,7 @@ NOW = datetime.now(timezone.utc)
 LISBON = NOW.astimezone(ZoneInfo("Europe/Lisbon"))
 # Horário de Lisboa e casas a recolher em cada um. Muda sozinho com a hora de verão/inverno,
 # porque decidimos pela hora LOCAL, não pelo UTC do cron.
-SLOTS = [(14, 0, ["22bet"]), (16, 0, ["betano.pt"]), (17, 0, ["22bet"]),
+SLOTS = [(8, 30, ["22bet"]), (14, 0, ["22bet"]), (16, 0, ["betano.pt"]), (17, 0, ["22bet"]),
          (20, 0, ["22bet", "betano.pt"]), (22, 30, ["22bet", "betano.pt"])]
 
 
@@ -212,6 +212,7 @@ def main():
         n_fx = len(body) if isinstance(body, list) else 0
         in_win = with_book = total_mk = prop_mk = 0
         sample_mk = {}
+        starts = sorted({fx.get("startTime") or "?" for fx in body} if isinstance(body, list) else [])  # quando são os jogos que vieram (para ver se o feed está parado)
         for fx in body if isinstance(body, list) else []:
             try:
                 start = datetime.fromisoformat(fx["startTime"].replace("Z", "+00:00"))
@@ -226,7 +227,7 @@ def main():
                     prop_mk += sum(1 for mid in mks if mid in M)  # mercados que são props de jogador (na nossa cache)
                     if not sample_mk:
                         sample_mk = {mid: {"n": M.get(mid, {}).get("n", "?"), "nout": len((m or {}).get("outcomes") or {})} for mid, m in list(mks.items())[:8]}
-        res.setdefault("_diag", {})[b] = {"status": st, "jogos": n_fx, "na_janela": in_win, "com_odds": with_book, "mercados": total_mk, "mercados_prop": prop_mk, "amostra": sample_mk, "props": len(props)}
+        res.setdefault("_diag", {})[b] = {"status": st, "jogos": n_fx, "na_janela": in_win, "com_odds": with_book, "mercados": total_mk, "mercados_prop": prop_mk, "amostra": sample_mk, "inicios": starts[:12], "props": len(props)}
         res["books"][b] = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "props": props}
         print(b, len(props), "props", f"(jogos={n_fx} janela={in_win} com_odds={with_book})")
     res["updated"] = NOW.strftime("%Y-%m-%dT%H:%MZ")

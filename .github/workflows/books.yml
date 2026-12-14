@@ -1,6 +1,6 @@
 name: Linhas 22bet e Betano
 on:
-  # Disparado só pelo cron-job.org (à hora de Lisboa, 14h/16h/17h/20h/22h30), que é fiável.
+  # Disparado só pelo cron-job.org (à hora de Lisboa, 8h30/14h/16h/17h/20h/22h30), que é fiável.
   # O script decide a casa pela hora. Para repor o agendamento do GitHub como reserva, voltar
   # a pôr aqui um bloco "schedule:" com os crons das duas estações.
   workflow_dispatch:

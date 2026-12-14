@@ -687,7 +687,7 @@ const OPX={sh:['C&S','<10 pés','Pull-up'],z:['RA','Garrafão','Meia-dist.','Can
 const OPS={defrtg:'DefRtg',pace:'Pace',ast:'Ast. conced.',fg3a:'3PA conced.',fta:'LL conced.',paint:'Pts garrafão'};
 const PTS={Spotup:'Spot Up',Transition:'Transição',Cut:'Cut',PRBallHandler:'PnR BH',PRRollman:'PnR RM',Isolation:'Iso',Postup:'Post Up',Handoff:'Handoff',OffScreen:'Off Scr',OffRebound:'Putback',FT:'LL'};
 const OPGRP=()=>({def:['op:mk',...Object.keys(OPN).map(k=>'op:'+k),'op:sh0','op:sh1','op:sh2'],pt:PTN.map(([k])=>'op:pt'+k),z:[0,1,2,3,4,5].map(i=>'op:z'+i)});
-const tfHas=(t,p,k)=>{const OT=((DEF||{})[t]?.opp||{})[String(S.ftf)];return !!OT&&(OT[k]!=null||(k==='mk'&&S.mk==='pts'&&OT[p.pos]!=null))};
+const tfHas=(t,p,k)=>{const OT=((DEF||{})[t]?.opp||{})[String(S.ftf)];return !!OT&&(OT[k]!=null||(k==='mk'&&OT[{pts:p.pos,reb:'r'+p.pos,ast:'a'+p.pos}[S.mk]]!=null))};
 // empates partilham o ranking mais baixo (dois #9 → o seguinte é #11)
 const rk1=(v,n)=>{let i=n;while(i>0&&Math.abs(v[i-1][1]-v[n][1])<1e-9)i--;return i+1};
 let SHR=null;
@@ -697,7 +697,7 @@ function oppRank(t,p,k,tf=0){
   if(!DEF)return null;
   if(k.startsWith('sh')){const r=shRank(t,+k.slice(2),tf,'m');if(r!=null)return r}
   const OT=tf?((DEF[t]||{}).opp||{})[String(tf)]:null;
-  if(OT&&k==='mk'&&S.mk==='pts'&&OT[p.pos]!=null)return OT[p.pos];
+  if(k==='mk'){const pk={pts:p.pos,reb:'r'+p.pos,ast:'a'+p.pos}[S.mk],OTx=((DEF[t]||{}).opp||{})[String(tf)];if(pk&&OTx&&OTx[pk]!=null)return OTx[pk]}
   if(OT&&OT[k]!=null)return OT[k];
   if(k.startsWith('sh'))return DEF[t]?.shot?.[+k.slice(2)]?.r??null;
   if(k.startsWith('pt'))return DEF[t]?.pt?.[k.slice(2)]??null;
@@ -705,7 +705,7 @@ function oppRank(t,p,k,tf=0){
   if(k==='mk'){const c=S.mk+'|'+p.pos;if(!RKC[c]){const m=mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[c]={};o.forEach((a,i)=>RKC[c][a]=i+1)}if(!Object.keys(RKC[c]).length&&S.mk==='pts')return DEF[t]?.pos?.[p.pos]??null;return RKC[c][t]??null}
   return ((DEF[t]||{}).opp||{})['0']?.[k]??null;
 }
-const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op'){if(x.startsWith('sh'))return OPX.sh[+x.slice(2)];if(x.startsWith('pt'))return PTS[x.slice(2)]||x;if(/^z\d$/.test(x))return OPX.z[+x.slice(1)];return x==='mk'?`Posição (${esc(p.pos)})`:OPS[x]}if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
+const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op'){if(x.startsWith('sh'))return OPX.sh[+x.slice(2)];if(x.startsWith('pt'))return PTS[x.slice(2)]||x;if(/^z\d$/.test(x))return OPX.z[+x.slice(1)];return x==='mk'?`${({pts:'Pontos',reb:'Ressaltos',ast:'Assist.',tpm:'Triplos',pra:'PRA',pr:'PR',pa:'PA',ra:'RA',q1pts:'1Q Pts',q1tpm:'1Q 3PM'})[S.mk]||'Stat'} vs posição (${esc(p.pos)})`:OPS[x]}if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
 function fBounds(k,p){if(k.startsWith('op:'))return [1,30];if(k.startsWith('gm:')){const v=baseGames(p).map(G=>gameVal(G,p,k.slice(3))).filter(x=>x!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:null}const x=k.slice(3),v=LOG[p.team].map(G=>G.rows[p.id]&&G.rows[p.id][x]).filter(v=>v!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:[0,1]}
 function gameVal(G,p,k){
   if(k==='margin')return G.margin;

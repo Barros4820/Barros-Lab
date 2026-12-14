@@ -976,7 +976,7 @@ function arcTable(rows,cols,main){ // rows:[{t,vals}] cols:[[key,label,div?]]
       if(k==='rating'){const [n,c]=g==null?['—','vn']:arcRating(g);return `<td class="${c}${d?' div':''}">${n}</td>`}
       const v=r.v[k];return `<td class="${arcCls(v)}${k===main?' g':''}${d?' div':''}">${arcFmt(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
 function renderArcMenu(){const el=$('#arcmenu');if(!el||!S.arc)return;const A=S.arc;
-  el.innerHTML='<div class="ah">Arquétipos</div>'+ARCH.map(x=>`<button class="rt${A.tab==='arch'&&A.id===x.id?' on':''}" data-arcgo="${x.id}">${esc(x.n)}</button>`).join('')
+  el.innerHTML='<div class="ah">Archetypes</div>'+ARCH.map(x=>`<button class="rt${A.tab==='arch'&&A.id===x.id?' on':''}" data-arcgo="${x.id}">${esc(x.n)}</button>`).join('')
     +`<div class="ah">Detalhe</div><button class="rt${A.tab==='sc'?' on':''}" data-arcgo="sc">Single Coverage</button>`}
 function renderArc(){const el=$('#arc');if(!el)return;
   if(!S.arc)S.arc={tab:'arch',id:ARCH[0].id,tf:'10',sk:null,sd:-1};const A=S.arc;
@@ -990,7 +990,7 @@ function renderArc(){const el=$('#arc');if(!el)return;
     const rows=T.map(t=>{const v={};let g=0,ok=true;for(const [k,w] of ar.w){const x=P[k]?.[t];v[k]=x??null;if(x==null)ok=false;else g+=w*x}v.grade=ok?g:null;return{t,v}});
     const rk=arcRanks(Object.fromEntries(rows.map(r=>[r.t,r.v.grade])));rows.forEach(r=>r.rank=rk[r.t]);
     const cols=[['grade','Grade'],['rating','Rating'],...ar.w.map(([k],i)=>[k,ACOMP[k]+(k==='sc'&&P.astpProxy?'*':''),i===0])];
-    body=`<div class="actl"><select id="arcsel" aria-label="Arquétipo">${ARCH.map(x=>`<option value="${x.id}"${x.id===ar.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select>${tfSel}</div>
+    body=`<div class="actl"><select id="arcsel" aria-label="Archetype">${ARCH.map(x=>`<option value="${x.id}"${x.id===ar.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select>${tfSel}</div>
       <p class="ttl">Equipas ordenadas pelo matchup ${esc(ar.n)}, ${tfs}. Clica numa coluna para ordenar.</p>
       <p class="ex"><b>Exemplos de jogadores:</b> ${esc(ar.ex)}</p>
       <p class="gf">Grade: ${ar.w.map(([k,w])=>`${Math.round(w*100)}% ${ACOMP[k]}`).join(', ')}.</p>
@@ -1010,7 +1010,7 @@ function renderArc(){const el=$('#arc');if(!el)return;
   el.innerHTML=`<h1>NBA <span>ARCHETYPES</span></h1>
     <p class="lead">Escolhe um tipo de jogador para veres que defesas lhe dão o melhor matchup. Grade mais alto = a defesa concede mais do que esse jogador precisa.</p>
     <p class="fine">Spot-up e PnR são sempre da época toda porque a NBA.com não os dá por últimos jogos. Os valores vão de 0.000 a 1.000; 1.000 = a defesa que mais concede nessa área.</p>
-    <div class="atabs"><button data-atab="arch" class="${A.tab==='arch'?'on':''}">Arquétipos</button><button data-atab="sc" class="${A.tab==='sc'?'on':''}">Single Coverage</button></div>${body}`;renderArcMenu()}
+    <div class="atabs"><button data-atab="arch" class="${A.tab==='arch'?'on':''}">Archetypes</button><button data-atab="sc" class="${A.tab==='sc'?'on':''}">Single Coverage</button></div>${body}`;renderArcMenu()}
 document.addEventListener('change',e=>{if(!S.arc)return;const id=e.target.id;if(id==='arcsel'){S.arc.id=e.target.value;S.arc.sk=null;S.arc.sd=-1;renderArc()}else if(id==='arctf'){S.arc.tf=e.target.value;renderArc()}});
 function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':a.classList.contains('arc-on')?'archetypes':'players';document.querySelectorAll('.smi[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
 function closeToolsMenu(){const m=$('#toolsmenu');if(!m)return;m.classList.remove('open');const b=$('#toolsb');if(b)b.setAttribute('aria-expanded','false')}

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T11:30+00:00",
+ "at": "2026-12-14T12:01+00:00",
  "types": {
   "player_assists | -": 189,
   "player_double_double | -": 106,
@@ -11,7 +11,7 @@
   "player_rebounds | -": 252,
   "player_rebounds_+_assists | -": 206,
   "player_steals | -": 2,
-  "player_triple_double | -": 34,
+  "player_triple_double | -": 35,
   "point_spread | -": 22,
   "total_points | -": 22
  },
@@ -35,8 +35,8 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-14T11:30:50.39422167Z",
-  "price_updated_at": "2026-12-14T09:26:26.098061Z",
+  "timestamp": "2026-12-14T12:00:59.2124989Z",
+  "price_updated_at": "2026-12-14T11:20:36.269131Z",
   "player_name": "Tristan Da Silva",
   "player_id": "basketball_nba_tristan_da_silva",
   "stat_category": "assists",

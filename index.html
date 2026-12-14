@@ -187,7 +187,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .rotmenu .rt .rtl{width:20px;height:20px;object-fit:contain;flex:none}
 .rotmenu .rt:hover{border-color:#34363e}.rotmenu .rt.on{background:rgba(245,166,35,.12);border-color:color-mix(in srgb,var(--ora) 55%,transparent);color:var(--ora)}
 .rg{margin:0 0 24px;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--pn)}
-.rg h3{display:flex;align-items:center;gap:8px;margin:0;padding:10px 14px;font:700 15px Barlow,sans-serif;background:#15161a;border-bottom:1px solid var(--bd)}.rg h3 .rgl{width:26px;height:26px;object-fit:contain;flex:none}.rg h3 b{font-size:18px;font-weight:800}.rg h3 .sc{color:var(--mut);font-weight:600;font-size:12.5px}
+.rg h3{display:flex;align-items:center;gap:8px;margin:0;padding:10px 14px;font:700 15px Barlow,sans-serif;background:#15161a;border-bottom:1px solid var(--bd)}.rg h3 .rgl{width:26px;height:26px;object-fit:contain;flex:none}.rg h3 b{font-size:18px;font-weight:800}.rg h3 .rsc{font-weight:700;font-size:15px}.rg h3 .rvs{color:var(--mut);font-weight:600;font-size:13px}.rg h3 .sc{color:var(--mut);font-weight:600;font-size:12.5px}
 .rgh,.rgr{display:grid;grid-template-columns:112px 1fr 44px 46px 40px 40px 40px 48px;align-items:center}
 .rgh{padding:6px 12px;font:700 10px Inter,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--bd)}
 .rgh .num{text-align:right;padding-right:4px}.qrow{display:flex}.qrow span{flex:1;text-align:center;border-left:1px solid rgba(255,255,255,.07)}.qrow span:first-child{border-left:0}
@@ -930,6 +930,7 @@ function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'
   const qd=[];for(let q=720;q<gl-1;q+=720)qd.push(q);
   const pct=x=>(x/gl*100).toFixed(2);
   const opp=team===g.home?g.away:g.home,us=team===g.home?g.hs:g.as,them=team===g.home?g.as:g.hs;
+  const lg=t=>TID[t]?`<img class="rgl" src="${logoUrl(t)}" alt="" loading="lazy" onerror="this.remove()">`:'';
   const rows=pls.map(p=>{
     let cf=0;const bars=(p.s||[]).map(s=>{const[i,o,pt,rb,as,tp,fl,pm]=s;const w=o-i;cf+=fl;
       const tip=`mn=${(w/60).toFixed(1)}|q=${esc(rotClk(i))}→${esc(rotClk(o))}|p=${pt}|r=${rb}|t=${tp}|a=${as}|f=${fl}|cf=${cf}|pm=${pm}`;
@@ -939,7 +940,7 @@ function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'
     const h1=(p.s||[]).reduce((a,s)=>a+Math.max(0,Math.min(s[1],1440)-s[0]),0)/60;
     return`<div class="rgr"><div class="nm">${esc(p.n)}</div><div class="trk">${dds}${bars}</div><div class="num" title="Minutos na 1ª parte">${h1.toFixed(1)}</div><div class="num">${(p.mn||0).toFixed(1)}</div><div class="num b">${p.p||0}</div><div class="num">${p.r||0}</div><div class="num">${p.a||0}</div><div class="num pm ${pmc}">${p.pm>0?'+':''}${p.pm||0}</div></div>`}).join('');
   const qn=Math.max(4,Math.ceil(gl/720));const qlab=[];for(let q=0;q<qn;q++)qlab.push(`<span>${q<4?'Q'+(q+1):'OT'+(q-3)}</span>`);
-  return`<div class="rg"><h3>${TID[team]?`<img class="rgl" src="${logoUrl(team)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(rotName(team))}</b><span class="sc">${us}–${them} vs ${esc(rotName(opp))} · ${esc(g.date)}</span></h3>
+  return`<div class="rg"><h3>${lg(team)}<b>${esc(rotName(team))}</b> <span class="rsc">${us}–${them}</span> <span class="rvs">vs</span> ${lg(opp)}<b>${esc(rotName(opp))}</b> <span class="sc">· ${esc(g.date)}</span></h3>
     <div class="rgh"><div></div><div class="qrow">${qlab.join('')}</div><div class="num">1H</div><div class="num">MIN</div><div class="num">PTS</div><div class="num">REB</div><div class="num">AST</div><div class="num">+/-</div></div>
     ${rows}</div>`}
 function renderRot(){const el=$('#rot');if(!el)return;

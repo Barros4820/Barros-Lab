@@ -73,6 +73,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <p id="src">A carregar…</p>
 </header>
 <nav class="vtabs" aria-label="Páginas"><div class="vtw" role="tablist">
+  <button class="vside" type="button" id="sclose" aria-label="Esconder a barra lateral" title="Esconder a barra lateral">«</button><span class="vsep" aria-hidden="true"></span>
   <button class="vt on" type="button" data-view="players" role="tab">👤 Jogadores</button>
   <button class="vt" type="button" data-view="radar" role="tab">📡 Radar</button>
   <button class="vt" type="button" data-view="onoff" role="tab">🔄 On/Off</button>
@@ -121,6 +122,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .vtabs{max-width:1480px;margin:0 auto;padding:4px max(2vw,12px) 0}
 .vtw{display:flex;gap:4px;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:5px;overflow-x:auto;scrollbar-width:none}.vtw::-webkit-scrollbar{display:none}
 .vt{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:none;color:var(--mut);font:700 14.5px Barlow,sans-serif;padding:8px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.vside{flex:0 0 auto;min-width:40px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:10px;font-size:15px;cursor:pointer}.vside:hover{border-color:#34363e;color:var(--ink)}.vsep{flex:0 0 1px;background:var(--bd);margin:6px 6px}
 .vt:hover{color:var(--ink);background:rgba(255,255,255,.04)}.vt.on{color:var(--ora);background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.45)}
 .navb .navx{align-self:stretch;min-width:40px;min-height:34px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{align-items:center;justify-content:center;gap:6px;margin:0;padding:9px 6px;font-size:14px}
 .glist{margin-top:12px}.glist::before{content:"Jogos de hoje";display:block;font:800 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b6d74;margin:0 2px 8px}
@@ -135,7 +137,6 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </style>
 <div class="app" id="app">
 <aside class="side" aria-label="Jogos e jogadores">
-  <div class="navb"><button class="icon navx" id="sclose" aria-label="Esconder a lista" title="Esconder a lista">«</button></div>
   <div class="sbar"><select id="smk" aria-label="Mercado"></select><select id="sgame" aria-label="Jogo"></select></div>
   <input id="sq" type="search" placeholder="Procurar jogador ou equipa" aria-label="Procurar">
   <div class="glist" id="glist"></div>
@@ -236,7 +237,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .ooproj{background:var(--bg);border-radius:10px;padding:12px;margin-top:14px}.ooproj h3{margin:0 0 10px;font:800 15px Barlow,Inter,sans-serif;text-transform:uppercase}.oopg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
 .oopg div{background:#1c1e24;border-radius:8px;padding:8px 10px;font:500 12px Inter,sans-serif;color:var(--mut)}.oopg b{display:block;color:var(--ink);font:800 18px Inter,sans-serif}.oopg em{font-style:normal;font-weight:700}
 .bw{margin-top:10px;font:500 12px Inter,sans-serif;color:var(--mut)}.bw .t{display:inline-block;border-radius:4px;padding:2px 7px;font-weight:700;margin:0 4px}
-.bkd{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.bkr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--bd);background:var(--pn);border-radius:10px;padding:9px 12px;cursor:pointer}.bkr:hover{border-color:var(--mut)}.bkp b{font:700 14px Barlow,sans-serif}.bkp small{color:var(--mut);font-size:12px;margin-left:6px}.bkn{font-size:13px;font-weight:600;text-align:right;white-space:nowrap}.bkn.good{color:var(--hit)}.bkn.bad{color:var(--miss)}
+.bkd{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.bkr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--bd);background:var(--pn);border-radius:10px;padding:9px 12px;cursor:pointer}.bkr:hover{border-color:var(--mut)}.bkp b{font:700 14px Barlow,sans-serif}.bkp small{color:var(--mut);font-size:12px;margin-left:6px}.bkn{font-size:13px;font-weight:600;text-align:right;white-space:nowrap}.bkn i{font-style:normal;font-weight:700;color:#d8d9dc;margin-left:2px}.bkn.good{color:var(--hit)}.bkn.bad{color:var(--miss)}
 .hbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.hbtns .hbtn{margin:0}.hbtn[aria-pressed=true]{background:var(--hit);color:#000}.hbtn.u[aria-pressed=true]{background:#4f7cff;color:#fff}
 .hh{margin:4px 0 6px;font:800 17px Barlow,Inter,sans-serif;text-transform:uppercase}
 .ht{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--bd);font:500 13.5px Inter,sans-serif}.ht:last-child{border-bottom:0}
@@ -897,12 +898,12 @@ function bkDiffs(under){
     if(!fd||fd.cur==null)continue;
     let best=null,any=false;
     for(const [bk,bn] of avail){ // 22bet primeiro → ganha empates
-      const x=BK[bk].props[p.key+'|'+mk];
+      const x=bkLine(p,bk,mk);
       if(!x||x.l==null)continue;
       any=true;
       const d=+(fd.cur-x.l).toFixed(1);let side,edge,note;
-      if(d>0){side='over';edge=d+1;note=`${bn} ${fmt(x.l)} · FD ${fmt(fd.cur)} → linha ${fmt(d)} abaixo`;}
-      else if(d<0){side='under';edge=-d+1;note=`${bn} ${fmt(x.l)} · FD ${fmt(fd.cur)} → linha ${fmt(-d)} acima`;}
+      if(d>0){side='over';edge=d+1;note=`${bn} ${fmt(x.l)} <i>@${sgn(x.o)}</i> · FD ${fmt(fd.cur)} <i>@${sgn(fd.o)}</i> → linha ${fmt(d)} abaixo`;}
+      else if(d<0){side='under';edge=-d+1;note=`${bn} ${fmt(x.l)} <i>@${sgn(x.u)}</i> · FD ${fmt(fd.cur)} <i>@${sgn(fd.u)}</i> → linha ${fmt(-d)} acima`;}
       else if(fd.o!=null&&x.o!=null&&imp(x.o)<imp(fd.o)-0.005){side='over';edge=imp(fd.o)-imp(x.o);note=`mesma linha ${fmt(x.l)}, over paga mais (${bn}): ${sgn(x.o)} vs ${sgn(fd.o)}`;}
       else if(fd.u!=null&&x.u!=null&&imp(x.u)<imp(fd.u)-0.005){side='under';edge=imp(fd.u)-imp(x.u);note=`mesma linha ${fmt(x.l)}, under paga mais (${bn}): ${sgn(x.u)} vs ${sgn(fd.u)}`;}
       else continue;
@@ -1014,6 +1015,7 @@ function renderArc(){const el=$('#arc');if(!el)return;
     <div class="atabs"><button data-atab="arch" class="${A.tab==='arch'?'on':''}">Archetypes</button><button data-atab="sc" class="${A.tab==='sc'?'on':''}">Single Coverage</button></div>${body}`;renderArcMenu()}
 document.addEventListener('change',e=>{if(!S.arc)return;const id=e.target.id;if(id==='arcsel'){S.arc.id=e.target.value;S.arc.sk=null;S.arc.sd=-1;renderArc()}else if(id==='arctf'){S.arc.tf=e.target.value;renderArc()}});
 function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':a.classList.contains('arc-on')?'archetypes':'players';document.querySelectorAll('.vt[data-view]').forEach(b=>{const o=b.dataset.view===v;b.classList.toggle('on',o);b.setAttribute('aria-selected',o?'true':'false')})}
+function updSide(){const b=$('#sclose');if(!b)return;const h=$('#app').classList.contains('noside');b.textContent=h?'»':'«';b.title=b.ariaLabel=h?'Mostrar a barra lateral':'Esconder a barra lateral'}
 function setView(v){const a=$('#app');a.classList.remove('hoje-on','oo-on','rot-on','arc-on');
   if(v==='radar'){a.classList.add('hoje-on');renderHoje();renderGameMenu()}
   else if(v==='onoff'){a.classList.add('oo-on');renderOO()}
@@ -1090,7 +1092,9 @@ const BKD={fanduel:'sportsbook.fanduel.com','22bet':'22bet.com','betano.pt':'bet
 const bkIco=(b,c,col,cls='bkl')=>`<span class="${cls}" style="background:${col}">${c}<img src="https://www.google.com/s2/favicons?domain=${BKD[b]}&sz=64" alt="" onerror="this.remove()"></span>`;
 const BKS=[['22bet','22bet','22','#1a5bd6'],['betano.pt','Betano','BT','#ff5a00']];
 const sgn=x=>x==null||!x?'—':(x>0?1+x/100:1+100/-x).toFixed(2); // odds europeias (decimais); os dados continuam em americanas
-const bkLine=(p,b,mk)=>{const B=BK[b];return B&&B.props?B.props[p.key+'|'+mk]||null:null};
+// só conta a linha da casa se for do mesmo jogo da FanDuel (a recolha da noite anterior ainda pode ter o jogo de ontem)
+const sameGame=(x,p,mk)=>{const a=Date.parse(x&&x.start);if(isNaN(a))return true;const f=p.lines&&p.lines[mk]&&Date.parse(p.lines[mk].start);return f?Math.abs(a-f)<6*36e5:a>Date.now()-5*36e5};
+const bkLine=(p,b,mk)=>{const B=BK[b];const x=B&&B.props?B.props[p.key+'|'+mk]||null:null;return x&&sameGame(x,p,mk)?x:null};
 const hhmm=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})};
 function cmpHtml(p){
   const l=fdLine(p),mk=S.mk,rows=[];
@@ -1516,7 +1520,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on')||$('#app').classList.contains('arc-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on','arc-on');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
-  if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}
+  if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}updSide();requestAnimationFrame(draw);return}
   if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();renderLineSl();return}
   if(b.dataset.fk){const k=b.dataset.fk;if(k.startsWith('sp:')){const x=k.slice(3),sp=S.f.sp;if(sp.has(x))sp.delete(x);else{sp.add(x);if(x==='h')sp.delete('a');if(x==='a')sp.delete('h');if(x==='w')sp.delete('l');if(x==='l')sp.delete('w');if(x==='blow')sp.delete('noblow');if(x==='noblow')sp.delete('blow')}S.sel=null;upd()}else{S.fsel=k;renderFilt()}return}
   if(b.dataset.ftf!==undefined){S.ftf=+b.dataset.ftf;S.sel=null;upd();return}
@@ -1562,7 +1566,7 @@ $('#smk').addEventListener('change',e=>{S.mk=e.target.value;ovDefault();renderMa
 $('#sgame').addEventListener('change',e=>{S.gf=+e.target.value;if(S.gf>=0)S.open.add(S.gf);renderSide()});
 $('#sq').addEventListener('input',e=>{S.q=e.target.value;renderSide()});
 $('#rotq').addEventListener('input',e=>{S.rotQ=e.target.value;renderRotMenu()});
-try{if(localStorage.getItem('bl-noside'))$('#app').classList.add('noside')}catch(e){}
+try{if(localStorage.getItem('bl-noside'))$('#app').classList.add('noside')}catch(e){}updSide();
 if(matchMedia('(max-width:860px)').matches)S.open.clear();
 {const fig=$('#fig'),tip=$('#tip');
  fig.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('.hz');if(!t){tip.hidden=true;return}
@@ -1590,7 +1594,7 @@ function fromReal(st,ln,hi){
   if(!GG.length)return false;
   const props=Object.values((ln&&ln.props)||{}).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
   for(const t in TT)for(const p of TT[t].p){
-    for(const x of props)if(x.key===p.key&&!p.lines[x.mk])p.lines[x.mk]={cur:x.cur,open:x.open,o:x.o??null,u:x.u??null};
+    for(const x of props)if(x.key===p.key&&!p.lines[x.mk])p.lines[x.mk]={cur:x.cur,open:x.open,o:x.o??null,u:x.u??null,start:x.start||null};
     const h=hi&&hi[p.key];
     if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
   }

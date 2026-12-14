@@ -74,11 +74,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 </header>
 <nav class="vtabs" aria-label="Páginas"><div class="vtw" role="tablist">
   <button class="vside" type="button" id="sclose" aria-label="Esconder a barra lateral" title="Esconder a barra lateral">«</button><span class="vsep" aria-hidden="true"></span>
-  <button class="vt on" type="button" data-view="players" role="tab">👤 Jogadores</button>
-  <button class="vt" type="button" data-view="radar" role="tab">📡 Radar</button>
-  <button class="vt" type="button" data-view="onoff" role="tab">🔄 On/Off</button>
-  <button class="vt" type="button" data-view="rotations" role="tab">🔁 Rotations</button>
-  <button class="vt" type="button" data-view="archetypes" role="tab">🧬 Archetypes</button>
+  <a class="vt on" href="#jogadores" data-view="players" role="tab">👤 Jogadores</a>
+  <a class="vt" href="#radar" data-view="radar" role="tab">📡 Radar</a>
+  <a class="vt" href="#onoff" data-view="onoff" role="tab">🔄 On/Off</a>
+  <a class="vt" href="#rotations" data-view="rotations" role="tab">🔁 Rotations</a>
+  <a class="vt" href="#archetypes" data-view="archetypes" role="tab">🧬 Archetypes</a>
 </div></nav>
 <style>
 .sbar{display:flex;gap:6px}.sbar select{flex:1 1 0;min-width:0;width:auto}
@@ -121,7 +121,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .navb{display:flex;align-items:stretch;justify-content:flex-end;gap:6px;margin-bottom:8px}
 .vtabs{max-width:1480px;margin:0 auto;padding:4px max(2vw,12px) 0}
 .vtw{display:flex;gap:4px;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:5px;overflow-x:auto;scrollbar-width:none}.vtw::-webkit-scrollbar{display:none}
-.vt{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:none;color:var(--mut);font:700 14.5px Barlow,sans-serif;padding:8px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.vt{text-decoration:none;flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:none;color:var(--mut);font:700 14.5px Barlow,sans-serif;padding:8px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .vside{flex:0 0 auto;min-width:40px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:10px;font-size:15px;cursor:pointer}.vside:hover{border-color:#34363e;color:var(--ink)}.vsep{flex:0 0 1px;background:var(--bd);margin:6px 6px}
 .vt:hover{color:var(--ink);background:rgba(255,255,255,.04)}.vt.on{color:var(--ora);background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.45)}
 .navb .navx{align-self:stretch;min-width:40px;min-height:34px;border:1px solid #25272e;background:#121317;color:var(--mut);border-radius:9px;font-size:15px;cursor:pointer}.navb .navx:hover{border-color:#34363e;color:var(--ink)}.navb .hojeb{align-items:center;justify-content:center;gap:6px;margin:0;padding:9px 6px;font-size:14px}
@@ -1015,7 +1015,10 @@ function renderArc(){const el=$('#arc');if(!el)return;
 document.addEventListener('change',e=>{if(!S.arc)return;const id=e.target.id;if(id==='arcsel'){S.arc.id=e.target.value;S.arc.sk=null;S.arc.sd=-1;renderArc()}else if(id==='arctf'){S.arc.tf=e.target.value;renderArc()}});
 function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':a.classList.contains('arc-on')?'archetypes':'players';document.querySelectorAll('.vt[data-view]').forEach(b=>{const o=b.dataset.view===v;b.classList.toggle('on',o);b.setAttribute('aria-selected',o?'true':'false')})}
 function updSide(){const b=$('#sclose');if(!b)return;const h=$('#app').classList.contains('noside');b.textContent=h?'»':'«';b.title=b.ariaLabel=h?'Mostrar a barra lateral':'Esconder a barra lateral'}
-function setView(v){const a=$('#app');a.classList.remove('hoje-on','oo-on','rot-on','arc-on');
+const VHASH={players:'jogadores',radar:'radar',onoff:'onoff',rotations:'rotations',archetypes:'archetypes'};
+const hashView=()=>{const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();return Object.keys(VHASH).find(k=>VHASH[k]===h)||null};
+function setHash(v){try{const u=location.pathname+location.search+(v&&v!=='players'?'#'+VHASH[v]:'');if(u!==location.pathname+location.search+location.hash)history.replaceState(null,'',u)}catch(e){}}
+function setView(v){setHash(v);const a=$('#app');a.classList.remove('hoje-on','oo-on','rot-on','arc-on');
   if(v==='radar'){a.classList.add('hoje-on');renderHoje();renderGameMenu()}
   else if(v==='onoff'){a.classList.add('oo-on');renderOO()}
   else if(v==='rotations'){a.classList.add('rot-on');loadRot(()=>{renderRotMenu();renderRot()});window.scrollTo(0,0)}
@@ -1499,6 +1502,9 @@ function all(){renderGames();renderPlayers();renderMarkets();renderHead();render
 function upd(){renderLineSl();renderFilt();renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar()}
 
 /* ---- eventos ---- */
+// separadores são links: clique normal muda de página aqui; botão do meio / Ctrl+clique abre num separador novo (o browser trata disso)
+document.addEventListener('click',e=>{const a=e.target.closest('a.vt[data-view]');if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();setView(a.dataset.view)});
+window.addEventListener('hashchange',()=>{const v=hashView();if(v)setView(v)});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-n]');if(!b)return;
   if(b.id==='hojeb'){$('#app').classList.remove('oo-on');const on=$('#app').classList.toggle('hoje-on');if(on){renderHoje();renderGameMenu()}else requestAnimationFrame(draw);return}
@@ -1621,6 +1627,7 @@ async function start(){
   S.pid=real?TEAMS[game().a].p[0].id:'SAS2';
   all();
   const ro=new ResizeObserver(draw);ro.observe($('#chart'));
+  const hv=hashView();if(hv&&hv!=='players')setView(hv);
 }
 start();
 }

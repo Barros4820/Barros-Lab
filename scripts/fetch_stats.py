@@ -354,6 +354,11 @@ def norm(name):
     return re.sub(r"[^a-z]", "", s)
 
 
+def _fq(r, k):
+    """frequência em % (ou None se a API não trouxer o campo)."""
+    return round(100 * r[k], 1) if r.get(k) is not None else None
+
+
 def rank_asc(values):
     """#1 = valor mais baixo (concede menos), #30 = valor mais alto (concede mais)."""
     vals = {k: round(v, 6) for k, v in values.items() if v is not None}
@@ -622,7 +627,8 @@ def main():
                 gp = max(1, len(team_games.get(a, {})))
                 shx.setdefault("0", {}).setdefault(a, [None] * len(SHOTS))[i] = {
                     "m": round((r["FGM"] or 0) / gp, 2), "fg": round(100 * (r["FG_PCT"] or 0), 1), "f": round(100 * (r["FGA_FREQUENCY"] or 0), 1),
-                    "p": round((2 * (r["FGM"] or 0) + (r.get("FG3M") or 0)) / gp, 3)}
+                    "p": round((2 * (r["FGM"] or 0) + (r.get("FG3M") or 0)) / gp, 3),
+                    "f2": _fq(r, "FG2A_FREQUENCY"), "f3": _fq(r, "FG3A_FREQUENCY")}
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: tipo de lançamento '{gr}' indisponível: {e}", file=sys.stderr)
     print("Tipos de jogada (Synergy)…")
@@ -676,8 +682,9 @@ def main():
         pos_pts.setdefault((d, gid), {})[pp] = v
     opp_rank = {}
     dzone_n = {}  # FG% e frequência concedidos por zona nos últimos n jogos
+    arx = {}  # valores brutos para os Archetypes (AST% concedido, DefRtg), por janela
     for n in (0, 5, 10, 15):
-        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint", "rG", "rF", "rC", "miss", "orebp", "drebp", "aG", "aF", "aC")}
+        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint", "rG", "rF", "rC", "miss", "orebp", "drebp", "aG", "aF", "aC", "astp")}
         for a, gs in team_games.items():
             gl = sorted(gs.values(), key=lambda g: g["date"])
             gl = gl[-n:] if n else gl
@@ -690,6 +697,13 @@ def main():
             vals["pace"][a] = pa / k
             for f in ("ast", "fg3a", "fta"):
                 vals[f][a] = sum(o[f] or 0 for o in opps) / k
+            # AST% concedido = cestos do adversário que foram assistidos (Σ assistências / Σ cestos)
+            fgm_o = sum(o.get("fgm") or 0 for o in opps)
+            ax = arx.setdefault(str(n), {}).setdefault(a, {})
+            ax["drtg"] = round(vals["defrtg"][a], 2)
+            if fgm_o:
+                vals["astp"][a] = sum(o["ast"] or 0 for o in opps) / fgm_o
+                ax["astp"] = round(100 * vals["astp"][a], 2)
             for pp in "GFC":
                 vals[pp][a] = sum(pos_pts.get((a, g["id"]), {}).get(pp, 0) for g in gl) / len(gl)
                 vals["r" + pp][a] = sum(reb_pos.get((a, g["id"], pp), 0) for g in gl) / len(gl)
@@ -743,7 +757,8 @@ def main():
                             shx.setdefault(str(n), {}).setdefault(a, [None] * len(SHOTS))[i] = {
                                 "m": round((r["FGM"] or 0) / gp, 2), "fg": round(100 * (r["FG_PCT"] or 0), 1),
                                 "f": round(100 * (r["FGA_FREQUENCY"] or 0), 1),
-                                "p": round((2 * (r["FGM"] or 0) + (r.get("FG3M") or 0)) / gp, 3)}
+                                "p": round((2 * (r["FGM"] or 0) + (r.get("FG3M") or 0)) / gp, 3),
+                                "f2": _fq(r, "FG2A_FREQUENCY"), "f3": _fq(r, "FG3A_FREQUENCY")}
                 except (Exception, SystemExit) as e:  # noqa: BLE001
                     print(f"  Aviso: '{gr}' (L{n}) indisponível: {e}", file=sys.stderr)
         for f, v in vals.items():
@@ -921,7 +936,8 @@ def main():
                    "shot": [{"r": shot_rank.get(a, [15] * 3)[i], "f": round(tshot.get(a, [0] * 3)[i])} for i in range(3)],
                    "pt": tppp.get(a, {}), "ptv": tpppv.get(a, {}), "opp": opp_rank.get(a, {}), "posv": posv.get(a, {}),
                    "zl": dzone_n.get(a, {}), "az": daz.get(a, {}),
-                   "shx": {k: v[a] for k, v in shx.items() if a in v}, "ptx": tptx.get(a, {})}
+                   "shx": {k: v[a] for k, v in shx.items() if a in v}, "ptx": tptx.get(a, {}),
+                   "arx": {k: v[a] for k, v in arx.items() if a in v}}
                for a in set(tfreq) | set(tshot) | set(tppp)}
 
     # Jogadores semelhantes: o que os adversários fizeram contra cada equipa que joga hoje.

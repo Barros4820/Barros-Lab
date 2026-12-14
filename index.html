@@ -133,6 +133,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
     <button class="smi" type="button" data-view="radar" role="menuitem">📡 Radar</button>
     <button class="smi" type="button" data-view="onoff" role="menuitem">🔄 On/Off</button>
     <button class="smi" type="button" data-view="rotations" role="menuitem">🔁 Rotations</button>
+    <button class="smi" type="button" data-view="archetypes" role="menuitem">🧬 Archetypes</button>
   </div>
   <div class="sbar"><select id="smk" aria-label="Mercado"></select><select id="sgame" aria-label="Jogo"></select></div>
   <input id="sq" type="search" placeholder="Procurar jogador ou equipa" aria-label="Procurar">
@@ -140,6 +141,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <div class="gmenu" id="gmenu"></div>
   <input id="rotq" type="search" placeholder="Procurar equipa" aria-label="Procurar equipa">
   <div class="rotmenu" id="rotmenu"></div>
+  <div class="arcmenu" id="arcmenu"></div>
 </aside>
 
 <main>
@@ -147,6 +149,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 <section class="card hoje" id="hoje"></section>
 <section class="card oo" id="oo"></section>
 <section class="card rot" id="rot"></section>
+<section class="card arc" id="arc"></section>
 <style>
 .card{background:var(--pn);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
@@ -180,6 +183,26 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .oob{background:rgba(79,124,255,.12);border-color:rgba(79,124,255,.5);color:#8fb0ff}#app.oo-on .oob{background:#4f7cff;color:#fff}#app.oo-on .oob small{color:#fff}
 #app.oo-on main>.oo{display:block}#app.oo-on main>*:not(.oo):not(.sopen){display:none!important}
 .rot{display:none}#app.rot-on main>.rot{display:block}#app.rot-on main>*:not(.rot):not(.sopen){display:none!important}
+.arc{display:none}#app.arc-on main>.arc{display:block}#app.arc-on main>*:not(.arc):not(.sopen){display:none!important}
+#app.arc-on{grid-template-columns:200px minmax(0,1fr)}#app.arc-on .side .sbar,#app.arc-on .side #sq,#app.arc-on .side #glist{display:none}
+.arcmenu{display:none;flex-direction:column;gap:6px;margin-top:2px}#app.arc-on .side .arcmenu{display:flex}
+.arcmenu .ah{font:800 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:8px 2px 2px}
+.arcmenu .rt{text-align:left;border:1px solid #25272e;background:#121317;color:var(--ink);border-radius:9px;padding:9px 12px;font:700 13px Barlow,sans-serif;cursor:pointer}
+.arcmenu .rt:hover{border-color:#34363e}.arcmenu .rt.on{background:rgba(16,211,95,.1);border-color:rgba(16,211,95,.5);color:var(--hit)}
+.arc h1{margin:2px 0 10px;font:800 44px/1 Barlow,sans-serif;letter-spacing:.01em;padding-bottom:14px;border-bottom:2px solid var(--bd)}.arc h1 span{color:var(--hit)}
+.arc .lead{margin:14px 0 4px;font-size:17px;max-width:720px}.arc .fine{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+.atabs{display:flex;gap:6px;margin:0 0 14px}.atabs button{border:1px solid var(--bd);background:var(--bg);color:var(--mut);border-radius:9px;padding:8px 14px;font:700 14px Barlow,sans-serif;cursor:pointer}.atabs button.on{color:var(--ink);border-color:var(--hit);background:rgba(16,211,95,.08)}
+.actl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.actl select{background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:9px;padding:9px 12px;font:600 14px Barlow,sans-serif;min-width:150px}
+.arc .ttl{color:var(--hit);font-weight:600;margin:4px 0 6px}.arc .ex{margin:0 0 4px;font-size:14px}.arc .ex b{font-weight:700}.arc .gf{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+.lavg{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:6px 10px;font-size:13px;color:var(--mut);margin:0 0 12px}.lavg b{color:var(--ink)}
+.atw{overflow-x:auto;border:1px solid var(--bd);border-radius:10px}
+.atb{width:100%;border-collapse:collapse;font:600 13.5px Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:640px}
+.atb th{background:#1b1c21;padding:0;text-align:center;white-space:nowrap}.atb th button{all:unset;display:block;width:100%;box-sizing:border-box;padding:11px 8px;font:800 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);cursor:pointer}
+.atb th button:hover{color:var(--ink)}.atb th.on button{color:var(--hit)}.atb th.tm,.atb td.tm{text-align:left}
+.atb td{padding:9px 8px;text-align:center;border-top:1px solid rgba(255,255,255,.04)}.atb tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+.atb .div{border-left:2px solid rgba(16,211,95,.55)}.atb td.tm{white-space:nowrap}.atb td.tm img{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:8px}.atb td.tm span{font-family:Barlow,sans-serif;font-weight:700;font-size:15px;color:#8fb6ff}
+.atb .g{font-size:15px;font-weight:800}.v5{color:#10d35f;font-weight:800}.v4{color:#4fc36f}.v3{color:var(--ink)}.v2{color:#f0a03c}.v1{color:#ff5a6a}.vn{color:var(--mut)}
+.rt5{color:#10d35f;font-weight:800}.rt4{color:#4fc36f}.rt3{color:#e0c341}.rt2{color:#f0a03c}.rt1{color:#ff5a6a;font-weight:700}
 #app.rot-on{grid-template-columns:200px minmax(0,1fr)}
 #app.rot-on .side .sbar,#app.rot-on .side #sq,#app.rot-on .side #glist{display:none}#app.rot-on .side .rotmenu{display:flex}#app.rot-on .side #rotq{display:block;margin:2px 0 8px}
 .rotmenu{display:none;flex-direction:column;gap:6px;margin-top:2px}
@@ -903,12 +926,99 @@ function renderHoje(){loadLeague();
     <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)'],['bk',u?'💰 Diferença de linhas (unders)':'💰 Diferença de linhas']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
     ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):S.hp==='bk'?bkDiffs(u):''}${S.hp==='bk'?'':`<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}`}
   $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
-function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':'players';document.querySelectorAll('.smi[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
+/* ===== Archetypes ===== */
+const TFULL={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GSW:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'LA Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NOP:'New Orleans Pelicans',NYK:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SAS:'San Antonio Spurs',TOR:'Toronto Raptors',UTA:'Utah Jazz',WAS:'Washington Wizards'};
+// Cada arquétipo = componentes + pesos (fórmulas tiradas do TheLAB). Para acrescentar um novo, é uma linha.
+const ARCH=[
+  {id:'paint',n:'Paint-reliant on-ball',ex:'Giannis, Franz Wagner, Cooper Flagg',w:[['sc',.5],['u10',.3],['bad',.2]]},
+  {id:'star3',n:'3-level high-usage star',ex:'Anthony Edwards, Kevin Durant, Cade Cunningham',w:[['sc',.75],['bad',.25]]},
+  {id:'pullup',n:'Pull-up reliant on-ball',ex:'Devin Booker, Donovan Mitchell, LaMelo Ball',w:[['sc',.4],['bad',.2],['pu',.2],['pnr',.2]]},
+];
+const ACOMP={sc:'Single Cov.',su:'Spot-up',cs:'C&S',astp:'AST%',u10:'<10 Ft',pu:'Pull-up',pu2:'Pull-up 2',pu3:'Pull-up 3',c3:'Cantos 3',atb:'Acima arco 3',bad:'Bad Defense',pnr:'PNR Handler'};
+const ATF=[['10','Últimos 10 jogos'],['5','Últimos 5 jogos'],['15','Últimos 15 jogos'],['0','Época toda']];
+// Valor bruto de cada componente (frequência que a defesa permite). Spot-up e PnR são só da época (Synergy).
+const shxTF=(D,tf)=>(D.shx&&(D.shx[tf]||D.shx['0']))||null;
+const ARAW={
+  su:D=>D.ptx?.Spotup?.freq,
+  cs:(D,tf)=>shxTF(D,tf)?.[0]?.f,
+  astp:(D,tf)=>D.arx?.[tf]?.astp??D.opp?.[tf]?.ast,
+  u10:(D,tf)=>shxTF(D,tf)?.[1]?.f,
+  pu:(D,tf)=>shxTF(D,tf)?.[2]?.f,
+  pu2:(D,tf)=>shxTF(D,tf)?.[2]?.f2,
+  pu3:(D,tf)=>shxTF(D,tf)?.[2]?.f3,
+  c3:(D,tf)=>{const z=tf==='0'?D.zone:D.zl?.[tf];return z&&z[3]&&z[4]&&z[3].f!=null?(+z[3].f)+(+z[4].f):null},
+  atb:(D,tf)=>{const z=tf==='0'?D.zone:D.zl?.[tf];return z&&z[5]&&z[5].f!=null?+z[5].f:null},
+  bad:(D,tf)=>D.arx?.[tf]?.drtg??D.opp?.[tf]?.defrtg,
+  pnr:D=>D.ptx?.PRBallHandler?.freq,
+};
+// Percentil 0–1 entre as equipas: (rank−1)/(n−1), empates ficam com a média (como o TheLAB).
+function pctMap(vals){const ks=Object.keys(vals).filter(t=>vals[t]!=null&&!isNaN(vals[t])).sort((a,b)=>vals[a]-vals[b]),n=ks.length,o={};if(n<2)return o;
+  for(let i=0;i<n;){let j=i;while(j+1<n&&Math.abs(vals[ks[j+1]]-vals[ks[i]])<1e-9)j++;const r=(i+j)/2/(n-1);for(let q=i;q<=j;q++)o[ks[q]]=r;i=j+1}return o}
+const ARC_C={};
+function arcComps(tf){if(ARC_C[tf])return ARC_C[tf];const T=Object.keys(DEF||{}),P={};
+  for(const k of Object.keys(ARAW)){const v={};T.forEach(t=>{const x=ARAW[k](DEF[t],tf);v[t]=x==null?null:+x});P[k]=pctMap(v)}
+  P.sc={};T.forEach(t=>{const a=P.su[t],b=P.cs[t],c=P.astp[t];if(a!=null&&b!=null&&c!=null)P.sc[t]=.5*(1-a)+.25*(1-b)+.25*(1-c)});
+  P.astpProxy=!T.some(t=>DEF[t].arx?.[tf]?.astp!=null);
+  return ARC_C[tf]=P}
+const arcRating=g=>g>=.75?['Best','rt5']:g>=.6?['Good','rt4']:g>=.5?['Lean good','rt3']:g>=.3?['Lean bad','rt2']:['Bad','rt1'];
+const arcCls=v=>v==null?'vn':v>=.75?'v5':v>=.6?'v4':v>=.4?'v3':v>=.25?'v2':'v1';
+const arcFmt=v=>v==null?'—':v.toFixed(3);
+function arcRanks(m){const ts=Object.keys(m).filter(t=>m[t]!=null).sort((a,b)=>m[b]-m[a]),r={};ts.forEach((t,i)=>{r[t]=i&&Math.abs(m[t]-m[ts[i-1]])<5e-4?r[ts[i-1]]:i+1});return r}
+function arcTable(rows,cols,main){ // rows:[{t,vals}] cols:[[key,label,div?]]
+  const A=S.arc,sk=A.sk||main,sd=A.sd||-1;
+  const val=(r,k)=>k==='team'?(TFULL[r.t]||r.t):k==='rank'?r.rank:r.v[k];
+  rows.sort((a,b)=>{const x=val(a,sk),y=val(b,sk);if(x==null&&y==null)return (a.rank??99)-(b.rank??99);if(x==null)return 1;if(y==null)return -1;
+    const c=sk==='team'?String(x).localeCompare(String(y)):x-y;return (sd>0?c:-c)||((a.rank??99)-(b.rank??99))});
+  const arr=k=>k===sk?(sd<0?' ▼':' ▲'):'';
+  const th=(k,l,cls='')=>`<th class="${cls}${k===sk?' on':''}"><button data-asort="${k}">${l}${arr(k)}</button></th>`;
+  return `<div class="atw"><table class="atb"><thead><tr>${th('rank','Rank')}${th('team','Equipa','tm')}${cols.map(([k,l,d])=>th(k,l,d?'div':'')).join('')}</tr></thead><tbody>${rows.map(r=>{const g=r.v[main];
+    return `<tr><td class="${arcCls(g)}">${r.rank??'—'}</td><td class="tm">${TID[r.t]?`<img src="${logoUrl(r.t)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc(TFULL[r.t]||r.t)}</span></td>${cols.map(([k,,d])=>{
+      if(k==='rating'){const [n,c]=g==null?['—','vn']:arcRating(g);return `<td class="${c}${d?' div':''}">${n}</td>`}
+      const v=r.v[k];return `<td class="${arcCls(v)}${k===main?' g':''}${d?' div':''}">${arcFmt(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
+function renderArcMenu(){const el=$('#arcmenu');if(!el||!S.arc)return;const A=S.arc;
+  el.innerHTML='<div class="ah">Arquétipos</div>'+ARCH.map(x=>`<button class="rt${A.tab==='arch'&&A.id===x.id?' on':''}" data-arcgo="${x.id}">${esc(x.n)}</button>`).join('')
+    +`<div class="ah">Detalhe</div><button class="rt${A.tab==='sc'?' on':''}" data-arcgo="sc">Single Coverage</button>`}
+function renderArc(){const el=$('#arc');if(!el)return;
+  if(!S.arc)S.arc={tab:'arch',id:ARCH[0].id,tf:'10',sk:null,sd:-1};const A=S.arc;
+  if(!DEF||!Object.keys(DEF).length){el.innerHTML='<h1>NBA <span>ARCHETYPES</span></h1><p class="hint">A carregar os dados da defesa…</p>';return}
+  const P=arcComps(A.tf),T=Object.keys(DEF),tfl=(ATF.find(x=>x[0]===A.tf)||[])[1]||'',tfs=tfl.toLowerCase();
+  const tfSel=`<select id="arctf" aria-label="Janela">${ATF.map(([k,l])=>`<option value="${k}"${k===A.tf?' selected':''}>${l}</option>`).join('')}</select>`;
+  const proxy=P.astpProxy?'<p class="fine">* AST% aproximado pelas assistências concedidas até à próxima recolha de estatísticas.</p>':'';
+  let body='';
+  if(A.tab==='arch'){
+    const ar=ARCH.find(x=>x.id===A.id)||ARCH[0];
+    const rows=T.map(t=>{const v={};let g=0,ok=true;for(const [k,w] of ar.w){const x=P[k]?.[t];v[k]=x??null;if(x==null)ok=false;else g+=w*x}v.grade=ok?g:null;return{t,v}});
+    const rk=arcRanks(Object.fromEntries(rows.map(r=>[r.t,r.v.grade])));rows.forEach(r=>r.rank=rk[r.t]);
+    const cols=[['grade','Grade'],['rating','Rating'],...ar.w.map(([k],i)=>[k,ACOMP[k]+(k==='sc'&&P.astpProxy?'*':''),i===0])];
+    body=`<div class="actl"><select id="arcsel" aria-label="Arquétipo">${ARCH.map(x=>`<option value="${x.id}"${x.id===ar.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select>${tfSel}</div>
+      <p class="ttl">Equipas ordenadas pelo matchup ${esc(ar.n)}, ${tfs}. Clica numa coluna para ordenar.</p>
+      <p class="ex"><b>Exemplos de jogadores:</b> ${esc(ar.ex)}</p>
+      <p class="gf">Grade: ${ar.w.map(([k,w])=>`${Math.round(w*100)}% ${ACOMP[k]}`).join(', ')}.</p>
+      ${arcTable(rows,cols,'grade')}${proxy}`;
+  }else{
+    const keys=['su','cs','astp','u10','pu','pu2','pu3','c3','atb'];
+    const rows=T.map(t=>{const v={sc:P.sc[t]??null};keys.forEach(k=>v[k]=P[k]?.[t]??null);return{t,v}});
+    const rk=arcRanks(Object.fromEntries(rows.map(r=>[r.t,r.v.sc])));rows.forEach(r=>r.rank=rk[r.t]);
+    const sv=rows.map(r=>r.v.sc).filter(x=>x!=null),avg=sv.length?sv.reduce((a,b)=>a+b,0)/sv.length:null;
+    const cols=[['sc','Single Cov.'],...keys.map((k,i)=>[k,ACOMP[k]+(k==='astp'&&P.astpProxy?'*':''),i===0])];
+    body=`<p class="fine">A frequência de Spot-up é sempre da época toda (a Synergy da NBA.com não tem filtro por últimos jogos). C&S e AST% mudam com a janela. Single Cov. = 50% (1 − Spot-up) + 25% (1 − C&S) + 25% (1 − AST%): alto = a defesa ajuda pouco e deixa o criador em 1x1.</p>
+      <div class="actl">${tfSel}</div>
+      <p class="ttl">Equipas ordenadas pelo Single Coverage, ${tfs}. Clica numa coluna para ordenar.</p>
+      ${avg!=null?`<div class="lavg">Média da liga: <b>${avg.toFixed(3)}</b></div>`:''}
+      ${arcTable(rows,cols,'sc')}${proxy}`;
+  }
+  el.innerHTML=`<h1>NBA <span>ARCHETYPES</span></h1>
+    <p class="lead">Escolhe um tipo de jogador para veres que defesas lhe dão o melhor matchup. Grade mais alto = a defesa concede mais do que esse jogador precisa.</p>
+    <p class="fine">Spot-up e PnR são sempre da época toda porque a NBA.com não os dá por últimos jogos. Os valores vão de 0.000 a 1.000; 1.000 = a defesa que mais concede nessa área.</p>
+    <div class="atabs"><button data-atab="arch" class="${A.tab==='arch'?'on':''}">Arquétipos</button><button data-atab="sc" class="${A.tab==='sc'?'on':''}">Single Coverage</button></div>${body}`;renderArcMenu()}
+document.addEventListener('change',e=>{if(!S.arc)return;const id=e.target.id;if(id==='arcsel'){S.arc.id=e.target.value;S.arc.sk=null;S.arc.sd=-1;renderArc()}else if(id==='arctf'){S.arc.tf=e.target.value;renderArc()}});
+function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':a.classList.contains('arc-on')?'archetypes':'players';document.querySelectorAll('.smi[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
 function closeToolsMenu(){const m=$('#toolsmenu');if(!m)return;m.classList.remove('open');const b=$('#toolsb');if(b)b.setAttribute('aria-expanded','false')}
-function setView(v){const a=$('#app');a.classList.remove('hoje-on','oo-on','rot-on');
+function setView(v){const a=$('#app');a.classList.remove('hoje-on','oo-on','rot-on','arc-on');
   if(v==='radar'){a.classList.add('hoje-on');renderHoje();renderGameMenu()}
   else if(v==='onoff'){a.classList.add('oo-on');renderOO()}
   else if(v==='rotations'){a.classList.add('rot-on');loadRot(()=>{renderRotMenu();renderRot()});window.scrollTo(0,0)}
+  else if(v==='archetypes'){a.classList.add('arc-on');renderArc();window.scrollTo(0,0)}
   else{requestAnimationFrame(draw);window.scrollTo(0,0)}
   updSportMenu();closeToolsMenu()}
 document.addEventListener('click',e=>{if(!e.target.closest('#toolsmenu')&&!e.target.closest('#toolsb'))closeToolsMenu()},true);
@@ -1394,6 +1504,9 @@ document.addEventListener('click',e=>{
   if(b.id==='oob'){$('#app').classList.remove('hoje-on');const on=$('#app').classList.toggle('oo-on');if(on)renderOO();else requestAnimationFrame(draw);return}
   if(b.id==='toolsb'){const m=$('#toolsmenu'),op=m.classList.toggle('open');b.setAttribute('aria-expanded',op?'true':'false');return}
   if(b.dataset.view){setView(b.dataset.view);return}
+  if(b.dataset.arcgo){const v=b.dataset.arcgo;if(v==='sc')S.arc.tab='sc';else{S.arc.tab='arch';S.arc.id=v}S.arc.sk=null;S.arc.sd=-1;renderArc();window.scrollTo(0,0);return}
+  if(b.dataset.atab){S.arc.tab=b.dataset.atab;S.arc.sk=null;S.arc.sd=-1;renderArc();return}
+  if(b.dataset.asort){const k=b.dataset.asort,A=S.arc,cur=A.sk||(A.tab==='arch'?'grade':'sc');if(k===cur)A.sd=-(A.sd||-1);else{A.sk=k;A.sd=k==='team'||k==='rank'?1:-1}renderArc();return}
   if(b.dataset.rt){S.rotTeam=b.dataset.rt;renderRotMenu();renderRot();window.scrollTo(0,0);return}
   if(b.dataset.oon!==undefined){S.oo.n=+b.dataset.oon;S.oo.pmin=null;renderOO();return}
   if(b.dataset.oop){S.oo.per=b.dataset.oop;renderOO();return}
@@ -1402,7 +1515,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.ht){S.htab=b.dataset.ht;renderHoje();renderGameMenu();return}
   if(b.dataset.hp){S.hp=S.hp===b.dataset.hp?null:b.dataset.hp;renderHoje();return}
   if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;ovDefault();renderMarkets()}
-  if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
+  if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on')||$('#app').classList.contains('arc-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on','arc-on');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}requestAnimationFrame(draw);return}

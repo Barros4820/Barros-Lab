@@ -178,6 +178,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .oob{background:rgba(79,124,255,.12);border-color:rgba(79,124,255,.5);color:#8fb0ff}#app.oo-on .oob{background:#4f7cff;color:#fff}#app.oo-on .oob small{color:#fff}
 #app.oo-on main>.oo{display:block}#app.oo-on main>*:not(.oo):not(.sopen){display:none!important}
 .rot{display:none}#app.rot-on main>.rot{display:block}#app.rot-on main>*:not(.rot):not(.sopen){display:none!important}
+#app.rot-on{grid-template-columns:200px minmax(0,1fr)}
 #app.rot-on .side .sbar,#app.rot-on .side #sq,#app.rot-on .side #glist{display:none}#app.rot-on .side .rotmenu{display:flex}
 .rotmenu{display:none;flex-direction:column;gap:6px;margin-top:2px}
 .rotmenu .rt{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid #25272e;background:#121317;color:var(--ink);border-radius:9px;padding:8px 12px;font:700 13px Barlow,sans-serif;cursor:pointer}
@@ -737,6 +738,7 @@ const rk=r=>`<b class="${tier(r)}">#${r}</b>`;
 /* ---- render ---- */
 const TID={ATL:1610612737,BOS:1610612738,CLE:1610612739,NOP:1610612740,CHI:1610612741,DAL:1610612742,DEN:1610612743,GSW:1610612744,HOU:1610612745,LAC:1610612746,LAL:1610612747,MIA:1610612748,MIL:1610612749,MIN:1610612750,BKN:1610612751,NYK:1610612752,ORL:1610612753,IND:1610612754,PHI:1610612755,PHX:1610612756,POR:1610612757,SAC:1610612758,SAS:1610612759,OKC:1610612760,TOR:1610612761,UTA:1610612762,MEM:1610612763,WAS:1610612764,DET:1610612765,CHA:1610612766};
 const logo=t=>`<span class="lg">${esc(t)}${TID[t]?`<img src="${logoUrl(t)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+const TNAME={ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CLE:'Cavaliers',DAL:'Mavericks',DEN:'Nuggets',DET:'Pistons',GSW:'Warriors',HOU:'Rockets',IND:'Pacers',LAC:'Clippers',LAL:'Lakers',MEM:'Grizzlies',MIA:'Heat',MIL:'Bucks',MIN:'Timberwolves',NOP:'Pelicans',NYK:'Knicks',OKC:'Thunder',ORL:'Magic',PHI:'76ers',PHX:'Suns',POR:'Trail Blazers',SAC:'Kings',SAS:'Spurs',TOR:'Raptors',UTA:'Jazz',WAS:'Wizards'};
 const prow=p=>{const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>';
   if(l){const d=l.cur-l.open;ln=`<span class="ln num">${fmt(l.cur)}<small>abriu ${fmt(l.open)} ${d>0?'<span class="up">▲</span>':d<0?'<span class="dn">▼</span>':'='}</small></span>`}
   const iq=injOf(p),out=iq&&/out/i.test(iq.status),unc=iq&&!out?`<i class="unc${/doubt/i.test(iq.status)?' d':''}" title="Não é certo que jogue — ${esc(iq.status)}${iq.detail?': '+esc(iq.detail):''}">!</i>`:'';
@@ -914,7 +916,7 @@ function loadRot(cb){if(ROT&&ROT!=='a'){cb&&cb();return}if(ROT==='a'){setTimeout
   fetch('data/rotations.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ROT=d;
     if(!S.rotTeam){const ts=Object.keys(d.teams||{});const today=new Set(GAMES.flatMap(g=>[g.a,g.h]));S.rotTeam=ts.find(t=>today.has(t))||ts.sort()[0]||null}
     cb&&cb()}).catch(()=>{ROT=false;cb&&cb()})}
-function rotName(t){return(TEAMS[t]&&TEAMS[t].name)||t}
+function rotName(t){return TNAME[t]||(TEAMS[t]&&TEAMS[t].name)||t}
 function renderRotMenu(){const el=$('#rotmenu');if(!el)return;if(!ROT||ROT===false){el.innerHTML='';return}
   const ts=Object.keys(ROT.teams||{}).sort((a,b)=>rotName(a).localeCompare(rotName(b)));
   el.innerHTML=ts.map(t=>`<button class="rt${t===S.rotTeam?' on':''}" data-rt="${t}">${TID[t]?`<img class="rtl" src="${logoUrl(t)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(rotName(t))}</button>`).join('')}
@@ -933,7 +935,7 @@ function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'
     const h1=(p.s||[]).reduce((a,s)=>a+Math.max(0,Math.min(s[1],1440)-s[0]),0)/60;
     return`<div class="rgr"><div class="nm">${esc(p.n)}</div><div class="trk">${dds}${bars}</div><div class="num" title="Minutos na 1ª parte">${h1.toFixed(1)}</div><div class="num">${(p.mn||0).toFixed(1)}</div><div class="num b">${p.p||0}</div><div class="num">${p.r||0}</div><div class="num">${p.a||0}</div><div class="num pm ${pmc}">${p.pm>0?'+':''}${p.pm||0}</div></div>`}).join('');
   const qn=Math.max(4,Math.ceil(gl/720));const qlab=[];for(let q=0;q<qn;q++)qlab.push(`<span>${q<4?'Q'+(q+1):'OT'+(q-3)}</span>`);
-  return`<div class="rg"><h3>${esc(rotName(team))} <span class="sc">${us}–${them} vs ${esc(opp)} · ${esc(g.date)}</span></h3>
+  return`<div class="rg"><h3>${esc(rotName(team))} <span class="sc">${us}–${them} vs ${esc(rotName(opp))} · ${esc(g.date)}</span></h3>
     <div class="rgh"><div></div><div class="qrow">${qlab.join('')}</div><div class="num">1H</div><div class="num">MIN</div><div class="num">PTS</div><div class="num">REB</div><div class="num">AST</div><div class="num">+/-</div></div>
     ${rows}</div>`}
 function renderRot(){const el=$('#rot');if(!el)return;

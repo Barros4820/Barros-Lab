@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T10:31+00:00",
+ "at": "2026-12-15T11:01+00:00",
  "types": {
   "player_assists | -": 40,
   "player_blocks | -": 4,
@@ -36,7 +36,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-15T10:31:07.573683067Z",
+  "timestamp": "2026-12-15T11:01:06.098021953Z",
   "price_updated_at": "2026-12-15T09:08:07.210321Z",
   "player_name": "Victor Wembanyama",
   "player_id": "basketball_nba_victor_wembanyama",

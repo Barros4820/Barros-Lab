@@ -114,7 +114,7 @@ def main():
 
     seen = 0
     types = {}
-    sample, unders = {}, {}
+    sample, cand = {}, {}
     for o in fetch(key):
         mt = str(o.get("market_type", ""))
         tk = f'{mt} | {o.get("market_segment") or "-"}'
@@ -155,27 +155,46 @@ def main():
         line = float(o["line"])
         if not sample:
             sample.update({kk: o[kk] for kk in list(o)[:60]})
-        pr = price(o)
-        if side == "under":  # do under só interessa a odd (a linha vem do over)
-            unders[k] = (line, pr)
+        # A SharpAPI pode devolver VÁRIAS linhas "principais" para o mesmo jogador/mercado (escadas e alternativas).
+        # Antes ficava a última que aparecesse (ordem ao acaso → a linha oscilava 6.5↔7.5↔9.5 entre recolhas).
+        # Agora junta-se tudo e escolhe-se no fim a linha mais equilibrada (over e under perto de 50/50).
+        c = cand.setdefault(k, {"name": o["player_name"], "mk": mk, "home": o.get("home_team"),
+                                "away": o.get("away_team"), "start": o.get("event_start_time"), "ov": {}, "un": {}})
+        c["ov" if side == "over" else "un"][line] = price(o)
+
+    def imp(a):
+        return None if a is None else (-a / (-a + 100) if a < 0 else 100 / (a + 100))
+
+    def score(c, ln):  # menor = mais equilibrada
+        po, pu = imp(c["ov"].get(ln)), imp(c["un"].get(ln))
+        if po is not None and pu is not None:
+            return abs(po / (po + pu) - 0.5)
+        return 1 + abs((po if po is not None else 0) - 0.5)  # só um lado: pior do que qualquer linha com os dois
+
+    multi = 0
+    for k, c in cand.items():
+        lines = set(c["ov"])
+        if not lines:
             continue
+        if len(lines) > 1:
+            multi += 1
+        best = min(lines, key=lambda ln: (score(c, ln), ln))
+        prev = (props.get(k) or {}).get("cur")
+        if prev in lines and prev != best and score(c, prev) <= score(c, best) + 0.03:
+            best = prev  # empate técnico: mantém a linha anterior para não oscilar
         seen += 1
         p = props.get(k)
         if not p:
-            props[k] = {"name": o["player_name"], "key": norm(o["player_name"]), "mk": mk,
-                        "home": o.get("home_team"), "away": o.get("away_team"), "start": o.get("event_start_time"),
-                        "open": line, "cur": line, "open_at": stamp, "cur_at": stamp, "hist": [[stamp, line]]}
-        elif p["cur"] != line:
-            p["cur"], p["cur_at"] = line, stamp
-            p["hist"] = (p["hist"] + [[stamp, line]])[-40:]
-        props[k]["o"] = pr
-
-    for k, (ln, pr) in unders.items():
-        if k in props and props[k].get("cur") == ln:
-            props[k]["u"] = pr
+            props[k] = {"name": c["name"], "key": norm(c["name"]), "mk": c["mk"], "home": c["home"], "away": c["away"],
+                        "start": c["start"], "open": best, "cur": best, "open_at": stamp, "cur_at": stamp, "hist": [[stamp, best]]}
+        elif p["cur"] != best:
+            p["cur"], p["cur_at"] = best, stamp
+            p["hist"] = (p["hist"] + [[stamp, best]])[-40:]
+        props[k]["o"] = c["ov"].get(best)
+        props[k]["u"] = c["un"].get(best)  # None se não houver under nesta linha (antes ficava o under antigo)
     try:  # registo dos tipos de mercado devolvidos (para descobrir os do 1.º período)
         with open(os.path.join(os.path.dirname(LINES), "markets_seen.json"), "w") as f:
-            json.dump({"at": stamp, "types": dict(sorted(types.items())), "sample": sample}, f, indent=1, default=str)
+            json.dump({"at": stamp, "types": dict(sorted(types.items())), "varias_linhas": multi, "sample": sample}, f, indent=1, default=str)
     except OSError:
         pass
 

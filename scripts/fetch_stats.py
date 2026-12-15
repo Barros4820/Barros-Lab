@@ -425,6 +425,7 @@ def main():
         "victor wembanyama": "C",
         "bam adebayo": "C",
         "giannis antetokounmpo": "F",
+        "sidy cissoko": "F",
     }
     pos = {}
     cur_team = {}  # equipa atual do plantel (reflete trocas assim que a NBA.com as regista)

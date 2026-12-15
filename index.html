@@ -236,7 +236,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .ooproj{background:var(--bg);border-radius:10px;padding:12px;margin-top:14px}.ooproj h3{margin:0 0 10px;font:800 15px Barlow,Inter,sans-serif;text-transform:uppercase}.oopg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
 .oopg div{background:#1c1e24;border-radius:8px;padding:8px 10px;font:500 12px Inter,sans-serif;color:var(--mut)}.oopg b{display:block;color:var(--ink);font:800 18px Inter,sans-serif}.oopg em{font-style:normal;font-weight:700}
 .bw{margin-top:10px;font:500 12px Inter,sans-serif;color:var(--mut)}.bw .t{display:inline-block;border-radius:4px;padding:2px 7px;font-weight:700;margin:0 4px}
-.bkd{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.bkr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--bd);background:var(--pn);border-radius:10px;padding:9px 12px;cursor:pointer}.bkr:hover{border-color:var(--mut)}.bkp b{font:700 14px Barlow,sans-serif}.bkp small{color:var(--mut);font-size:12px;margin-left:6px}.bkn{font-size:13px;font-weight:600;text-align:right;white-space:nowrap}.bkn i{font-style:normal;font-weight:700;color:#d8d9dc;margin-left:2px}.bkn.good{color:var(--hit)}.bkn.bad{color:var(--miss)}
+.bkd{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.bkr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--bd);background:var(--pn);border-radius:10px;padding:9px 12px;cursor:pointer}.bkr:hover{border-color:var(--mut)}.bkp b{font:700 14px Barlow,sans-serif}.bkp small{color:var(--mut);font-size:12px;margin-left:6px}.bkn{font-size:13px;font-weight:600;text-align:right;white-space:nowrap}.bksus{color:#e0a33a!important;font-weight:600}.bkhid{margin-top:10px}.bkhid summary{cursor:pointer;color:var(--mut);font-size:13px;padding:8px 2px;list-style:none}.bkhid summary::-webkit-details-marker{display:none}.bkhid summary u{color:var(--ink)}.bkhid[open] summary u{display:none}.bkhid .bkr{opacity:.75}.fdsus{color:#e0a33a;font-size:14px;margin-left:2px;cursor:help}
+.bkn i{font-style:normal;font-weight:700;color:#d8d9dc;margin-left:2px}.bkn.good{color:var(--hit)}.bkn.bad{color:var(--miss)}
 .hbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.hbtns .hbtn{margin:0}.hbtn[aria-pressed=true]{background:var(--hit);color:#000}.hbtn.u[aria-pressed=true]{background:#4f7cff;color:#fff}
 .hh{margin:4px 0 6px;font:800 17px Barlow,Inter,sans-serif;text-transform:uppercase}
 .ht{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--bd);font:500 13.5px Inter,sans-serif}.ht:last-child{border-bottom:0}
@@ -887,14 +888,22 @@ function ooProj(T,A,order,byId){const cand=order.filter(i=>A[i]&&A[i].secs>=300)
   return `<div class="ooproj"><h3>Projeção · ${S.oo.sel&&Object.keys(S.oo.sel).length?'com os filtros escolhidos':'época'}</h3><div class="row"><select id="oopl">${cand.map(j=>`<option value="${j}"${j===i?' selected':''}>${esc(T.names[j])}</option>`).join('')}</select><label class="hint">Minutos <input id="oomin" type="number" min="0" max="48" step="0.5" value="${mins}" style="width:80px"></label><span class="hint">média da época ${avgMin.toFixed(1)} min${adj?` · ajuste de blowout ${adj>=0?"+":""}${adj.toFixed(1)}`:""} · ritmo calculado em ${Math.round(a.secs/60)} min nestas condições</span></div>
   <div class="oopg">${[['pts','Pontos'],['reb','Ressaltos'],['ast','Assist.'],['tpm','Triplos'],['pra','PRA'],['pr','PR'],['pa','PA'],['ra','RA']].map(([k,l])=>{const ln=L(k),d=ln!=null?vals[k]-ln:null;return `<div>${l}<b>${vals[k].toFixed(1)}</b>${ln!=null?`linha ${fmt(ln)} · <em style="color:${d>=0?'var(--hit)':'var(--miss)'}">${d>=0?'+':''}${d.toFixed(1)}</em>`:'sem linha'}</div>`}).join('')}</div>${bw}
   <p class="hint" style="margin:8px 0 0">Ritmo por minuto dele nestas condições × minutos. Não inclui o matchup — confirma na página do jogador.</p></div>`}
+// linha da FanDuel suspeita = provavelmente uma linha alternativa que veio marcada como principal
+function fdSus(l){if(!l||(l.o==null&&l.u==null))return '';
+  if(l.o==null||l.u==null)return 'só tem '+(l.o==null?'under':'over')+' (mercado tipo "X+")';
+  const d=x=>x>0?1+x/100:1+100/-x,im=x=>1/d(x),dov=d(l.o),r=im(l.o)+im(l.u);
+  if(dov<1.5||dov>2.5)return `over @${dov.toFixed(2)}, longe do normal`;
+  if(r<1||r>1.15)return 'over e under não batem certo (vêm de linhas diferentes)';
+  return ''}
 function bkDiffs(under){
   const BOOKS=[['22bet','22bet'],['betano.pt','Betano']];
   const avail=BOOKS.filter(([k])=>BK[k]&&BK[k].props&&Object.keys(BK[k].props).length);
   if(!avail.length)return '<p class="hint">Ainda sem linhas da 22bet ou Betano para hoje — aparecem nas recolhas da noite (costumam sair perto dos jogos).</p>';
-  const today=new Set(GAMES.flatMap(g=>[g.a,g.h])),imp=x=>x<0?-x/(-x+100):100/(x+100),out=[];let matched=0;
+  const today=new Set(GAMES.flatMap(g=>[g.a,g.h])),imp=x=>x<0?-x/(-x+100):100/(x+100),out=[],hid=[];let matched=0;
   for(const t of today)for(const p of ((TEAMS[t]&&TEAMS[t].p)||[]))for(const [mk,mn] of MK){
     const fd=p.lines&&p.lines[mk];
     if(!fd||fd.cur==null)continue;
+    const sus=fdSus(fd);
     let best=null,any=false;
     for(const [bk,bn] of avail){ // 22bet primeiro → ganha empates
       const x=bkLine(p,bk,mk);
@@ -910,11 +919,13 @@ function bkDiffs(under){
       if(!best||edge>best.edge+1e-9)best={side,edge,note}; // só troca se for ESTRITAMENTE melhor
     }
     if(any)matched++;
-    if(best)out.push({p,mk,mn,...best});
+    if(best)(sus?hid:out).push({p,mk,mn,sus,...best});
   }
-  out.sort((a,b)=>b.edge-a.edge);
-  if(!out.length)return matched?`<p class="hint">As linhas da 22bet/Betano estão iguais às da FanDuel para o ${under?'under':'over'} nos jogos de hoje — sem diferença a aproveitar.</p>`:`<p class="hint">A 22bet e a Betano ainda não têm linhas dos jogadores de hoje no feed. Costumam aparecer perto dos jogos; vê de novo mais tarde.</p>`;
-  return `<div class="bkd"><p class="hint" style="margin:0 0 4px">Melhor casa (22bet ou Betano) vs FanDuel para o ${under?'under':'over'} — maior diferença de linha ou melhor preço. Toca para abrir o jogador.</p>${out.slice(0,40).map(r=>`<button class="bkr" data-p="${r.p.id}" data-hmk="${r.mk}"><span class="bkp"><b>${esc(r.p.name)}</b> <small>${esc(r.mn)}</small></span><span class="bkn ${r.side==='over'?'good':'bad'}">${r.note}</span></button>`).join('')}</div>`;
+  out.sort((a,b)=>b.edge-a.edge);hid.sort((a,b)=>b.edge-a.edge);
+  const row=r=>`<button class="bkr" data-p="${r.p.id}" data-hmk="${r.mk}"><span class="bkp"><b>${esc(r.p.name)}</b> <small>${esc(r.mn)}</small>${r.sus?` <small class="bksus">⚠ ${esc(r.sus)}</small>`:''}</span><span class="bkn ${r.side==='over'?'good':'bad'}">${r.note}</span></button>`;
+  const hidH=hid.length?`<details class="bkhid"><summary>⚠ ${hid.length} ${hid.length===1?'comparação escondida':'comparações escondidas'}: linha da FanDuel suspeita (provável linha alternativa) · <u>mostrar</u></summary>${hid.map(row).join('')}</details>`:'';
+  if(!out.length&&!hid.length)return matched?`<p class="hint">As linhas da 22bet/Betano estão iguais às da FanDuel para o ${under?'under':'over'} nos jogos de hoje — sem diferença a aproveitar.</p>`:`<p class="hint">A 22bet e a Betano ainda não têm linhas dos jogadores de hoje no feed. Costumam aparecer perto dos jogos; vê de novo mais tarde.</p>`;
+  return `<div class="bkd"><p class="hint" style="margin:0 0 4px">Melhor casa (22bet ou Betano) vs FanDuel para o ${under?'under':'over'} — maior diferença de linha ou melhor preço. Toca para abrir o jogador.</p>${out.slice(0,40).map(row).join('')}${out.length?'':'<p class="hint">Sem diferenças com linhas da FanDuel fiáveis.</p>'}${hidH}</div>`;
 }
 function renderHoje(){loadLeague();
   const tabs=`<div class="tabs"><button data-ht="o" aria-pressed="${S.htab==='o'}">🔥 Overs</button><button class="u" data-ht="u" aria-pressed="${S.htab==='u'}">❄️ Unders</button><button data-ht="g" aria-pressed="${S.htab==='g'}">🏀 Jogos</button></div>`;
@@ -1134,7 +1145,7 @@ function renderHead(){
   if(['ast','pa','ra','pra'].includes(S.mk)&&fr.some(r=>r.pa!=null))cols.push(['pa','POT AST',r=>r.pa??0]);
   const short={pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[S.mk];
   $('#head').innerHTML=`<div class="hwho"><span class="hav">${av(p)}<span class="tlg">${esc(p.team)}${TID[p.team]?`<img src="${logoUrl(p.team)}" alt="" onerror="this.remove()">`:''}</span></span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2>
-   <div class="fdsub">${l?`<button class="cmpb" id="cmpb" title="Comparar casas">${bkIco('fanduel','FD','#1b6ef3','bkl bki')} <b>${fmt(l.cur)}</b> ${short}${l.o!=null&&l.u!=null?` <span class="odds">O <b class="ov">${sgn(l.o)}</b> U <b class="un">${sgn(l.u)}</b></span>`:''}${(()=>{const n=BKS.filter(([b])=>bkLine(p,b,S.mk)).length;return n?`<span class="cmpn">+${n}</span>`:''})()}<i>⇅</i></button>`:`sem linha FanDuel · linha pela média${BKS.some(([b])=>bkLine(p,b,S.mk))?' · <button class="cmpb" id="cmpb">ver outras casas <i>⇅</i></button>':''}`}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
+   <div class="fdsub">${l?`<button class="cmpb" id="cmpb" title="Comparar casas">${bkIco('fanduel','FD','#1b6ef3','bkl bki')} <b>${fmt(l.cur)}</b> ${short}${l.o!=null&&l.u!=null?` <span class="odds">O <b class="ov">${sgn(l.o)}</b> U <b class="un">${sgn(l.u)}</b></span>`:''}${(()=>{const w=fdSus(l);return w?` <span class="fdsus" title="Linha da FanDuel suspeita: ${esc(w)}. Provavelmente é uma linha alternativa e não a principal — o hit rate pode não ser fiável.">⚠</span>`:''})()}${(()=>{const n=BKS.filter(([b])=>bkLine(p,b,S.mk)).length;return n?`<span class="cmpn">+${n}</span>`:''})()}<i>⇅</i></button>`:`sem linha FanDuel · linha pela média${BKS.some(([b])=>bkLine(p,b,S.mk))?' · <button class="cmpb" id="cmpb">ver outras casas <i>⇅</i></button>':''}`}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
   <div class="hhr"><span>HIT RATE</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small></div>
   <div class="hst">${cols.map(([k,n,f])=>{const a=avgK(fr,f),s=avgK(seasonRows,f),d=a-s;return `<div class="${k===S.mk?'cur':''}"><span>${n}</span><b class="num">${k==='usg'?a.toFixed(1)+'%':a.toFixed(1)}</b><i class="${Math.abs(d)<0.05?'':d>0?'good':'bad'}">${Math.abs(d)<0.05?'—':(d>0?'+':'')+d.toFixed(1)}</i></div>`}).join('')}</div>
   <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} FG% em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].fr??D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(shRank(o,0)??D.shot[0].r)}</span>${(()=>{const M=overallMatch(p);if(!M)return '';const f=v=>v==null?'—':v.toFixed(1);const M10=overallMatch(p,10);return `<span class="tag mtag ${M.t}">Matchup geral <b class="num">${M.v.toFixed(1)}</b> ${mLab[M.t]}</span>${M10?`<span class="tag mtag ${M10.t} m10" title="Mesma conta com os últimos 10 jogos (posição e zonas); jogadas da época. Em teste — o número principal é o da época.">L10 <b class="num">${M10.v.toFixed(1)}</b></span>`:''}<span class="tag msub">posição ${f(M.pos)} · lançamento ${f(M.z)} · jogadas ${f(M.j)}</span>`})()}</div>`;

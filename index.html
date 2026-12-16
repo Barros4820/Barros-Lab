@@ -1143,6 +1143,7 @@ function renderHead(){
   const cols=[['pts','PTS',r=>r.pts],['ast','AST',r=>r.ast],['reb','REB',r=>r.reb],['tpm','3PM',r=>r.tpm],['min','MIN',r=>r.min],['usg','USG',r=>r.usg]];
   if(!cols.some(c=>c[0]===S.mk))cols.unshift([S.mk,m[1].replace('Pts+Reb+Ast','PRA').toUpperCase().slice(0,7),m[2]]);
   if(['ast','pa','ra','pra'].includes(S.mk)&&fr.some(r=>r.pa!=null))cols.push(['pa','POT AST',r=>r.pa??0]);
+  if(['reb','pr','ra','pra'].includes(S.mk)&&fr.some(r=>r.rc!=null))cols.push(['rc','REB CH',r=>r.rc??0]);
   const short={pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[S.mk];
   $('#head').innerHTML=`<div class="hwho"><span class="hav">${av(p)}<span class="tlg">${esc(p.team)}${TID[p.team]?`<img src="${logoUrl(p.team)}" alt="" onerror="this.remove()">`:''}</span></span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2>
    <div class="fdsub">${l?`<button class="cmpb" id="cmpb" title="Comparar casas">${bkIco('fanduel','FD','#1b6ef3','bkl bki')} <b>${fmt(l.cur)}</b> ${short}${l.o!=null&&l.u!=null?` <span class="odds">O <b class="ov">${sgn(l.o)}</b> U <b class="un">${sgn(l.u)}</b></span>`:''}${(()=>{const w=fdSus(l);return w?` <span class="fdsus" title="Linha da FanDuel suspeita: ${esc(w)}. Provavelmente é uma linha alternativa e não a principal — o hit rate pode não ser fiável.">⚠</span>`:''})()}${(()=>{const n=BKS.filter(([b])=>bkLine(p,b,S.mk)).length;return n?`<span class="cmpn">+${n}</span>`:''})()}<i>⇅</i></button>`:`sem linha FanDuel · linha pela média${BKS.some(([b])=>bkLine(p,b,S.mk))?' · <button class="cmpb" id="cmpb">ver outras casas <i>⇅</i></button>':''}`}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
@@ -1224,7 +1225,7 @@ function gameTip(G){
   if(!['pts','reb','ast','tpm'].includes(k))rows+=rw(esc(m[1]),m[2](r));
   if(k==='pts'||has('pts'))rows+=rw('Pontos',r.pts)+(k==='pts'?rw('LL',`${r.ftm}/${r.fta}${pc(r.ftm,r.fta)}`)+rw('FG',`${r.fgm}/${r.fga}${pc(r.fgm,r.fga)}`):'');
   if(k==='tpm'||k==='pts')rows+=rw('3PT',`${r.tpm}/${r.tpa}${pc(r.tpm,r.tpa)}`);
-  if(k==='reb'||has('reb'))rows+=rw('Ressaltos',r.reb);
+  if(k==='reb'||has('reb'))rows+=rw('Ressaltos',r.reb)+(r.rc!=null?rw('Rebound chances',r.rc):'');
   if(k==='ast'||has('ast'))rows+=rw('Assistências',r.ast)+rw('Assist. potenciais',r.pa??'—',S.ov==='pa')+(r.pm!=null?rw('Passes feitos',r.pm):'');
   rows+=rw('Faltas',r.pf)+(S.ov==='usg'||k==='pts'?rw('Usage',r.usg+'%',S.ov==='usg'):'');
   return `<div class="th">${G.date.getDate()}/${G.date.getMonth()+1}${G.prev?`/${G.date.getFullYear()%100}`:''} ${G.prev&&G.team!==p.team?esc(G.team)+' ':''}${G.home?'vs':'@'} ${esc(G.opp)}<span class="badge" style="background:${G.margin>0?'var(--hit)':'var(--miss)'}">${G.margin>0?'V':'D'} por ${Math.abs(G.margin)}</span></div>
@@ -1239,7 +1240,7 @@ function renderDetail(){
   const out=[...G.out].map(id=>T.p.find(x=>x.id===id)).filter(Boolean);
   const res=G.margin>0?`Vitória por ${G.margin}`:`Derrota por ${-G.margin}`;
   $('#detail').innerHTML=`<h3>${G.date.getDate()} ${MES[G.date.getMonth()]} · ${G.home?'vs':'@'} ${esc(G.opp)} · <span class="${G.margin>0?'good':'bad'}">${res}</span></h3>
-  <div class="dg"><div><span>${esc(m[1])}</span><b>${m[2](r)}</b></div><div><span>Minutos</span><b>${r.min}</b></div><div><span>FG</span><b>${r.fgm}/${r.fga}</b></div><div><span>3PT</span><b>${r.tpm}/${r.tpa}</b></div><div><span>LL</span><b>${r.ftm}/${r.fta}</b></div><div><span>Usage</span><b>${r.usg}%</b></div><div><span>Faltas</span><b>${r.pf}</b></div>${r.pa!=null?`<div><span>Assist. pot.</span><b>${r.pa}</b></div>`:''}${ln?`<div><span>Linha FD</span><b>${fmt(ln.o)} → ${fmt(ln.c)}</b></div>`:''}</div>
+  <div class="dg"><div><span>${esc(m[1])}</span><b>${m[2](r)}</b></div><div><span>Minutos</span><b>${r.min}</b></div><div><span>FG</span><b>${r.fgm}/${r.fga}</b></div><div><span>3PT</span><b>${r.tpm}/${r.tpa}</b></div><div><span>LL</span><b>${r.ftm}/${r.fta}</b></div><div><span>Usage</span><b>${r.usg}%</b></div><div><span>Faltas</span><b>${r.pf}</b></div>${r.pa!=null?`<div><span>Assist. pot.</span><b>${r.pa}</b></div>`:''}${r.rc!=null?`<div><span>Reb. chances</span><b>${r.rc}</b></div>`:''}${ln?`<div><span>Linha FD</span><b>${fmt(ln.o)} → ${fmt(ln.c)}</b></div>`:''}</div>
   <div class="dnp">Não jogaram: ${out.length?out.map(x=>{const rs=LOG[p.team].map(g=>g.rows[x.id]).filter(Boolean),a=rs.length?rs.reduce((s,y)=>s+y.pts,0)/rs.length:0;return `<b>${esc(x.name)}</b> (${a.toFixed(1)} pts)`}).join(', '):'plantel completo'}</div>`;
 }
 const C0=[251,233,204],C1=[226,110,24];

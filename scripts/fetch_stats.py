@@ -17,6 +17,7 @@ from nba_api.stats.static import teams as static_teams
 ET = ZoneInfo("America/New_York")
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stats.json")
 PA_CACHE = os.path.join(os.path.dirname(__file__), "..", "data", "potast.json")
+RC_CACHE = os.path.join(os.path.dirname(__file__), "..", "data", "rebch.json")  # rebound chances por dia
 ZONES = ["Restricted Area", "In The Paint (Non-RA)", "Mid-Range", "Left Corner 3", "Right Corner 3", "Above the Break 3"]
 SHOTS = ["Catch and Shoot", "Less Than 10 ft", "Pullups"]
 PLAYTYPES = ["Spotup", "Transition", "Cut", "PRBallHandler", "PRRollman", "Isolation", "Postup", "Handoff", "OffScreen", "OffRebound", "Misc"]
@@ -811,6 +812,38 @@ def main():
                     row["pm"] = v[1]
             elif v is not None:
                 row["pa"] = v
+
+    print("Rebound chances (por dia, com cache)…")
+    try:
+        with open(RC_CACHE) as f:
+            rc_cache = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        rc_cache = {}
+    for d in sorted({g["date"] for gs in team_games.values() for g in gs.values()}):
+        if d in rc_cache and d < recent:
+            continue
+        y, m, dd = d.split("-")
+        try:
+            got = {}
+            for r in rows(call(leaguedashptstats.LeagueDashPtStats, season=season, pt_measure_type="Rebounding",
+                               player_or_team="Player", per_mode_simple="Totals",
+                               date_from_nullable=f"{m}/{dd}/{y}", date_to_nullable=f"{m}/{dd}/{y}")):
+                v = r.get("REB_CHANCES")
+                if v is None and r.get("OREB_CHANCES") is not None:
+                    v = (r.get("OREB_CHANCES") or 0) + (r.get("DREB_CHANCES") or 0)
+                if r.get("PLAYER_ID") is not None and v is not None:
+                    got[str(r["PLAYER_ID"])] = v
+            rc_cache[d] = got
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            print(f"  Aviso: rebound chances de {d} indisponíveis: {e}", file=sys.stderr)
+    with open(RC_CACHE, "w") as f:
+        json.dump(rc_cache, f, separators=(",", ":"))
+    gdate = {gid: g["date"] for gs in team_games.values() for gid, g in gs.items()}
+    for pl in players.values():
+        for gid, row in pl["rows"].items():
+            v = rc_cache.get(gdate.get(gid), {}).get(str(pl["id"]))
+            if v is not None:
+                row["rc"] = round(v)
 
     # ---- época passada (só game logs) para os jogadores das equipas de hoje ----
     prev_rows = {}

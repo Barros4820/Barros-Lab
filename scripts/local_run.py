@@ -130,7 +130,7 @@ def run():
             log("Rotações falharam (continuo): " + (rr.stderr or rr.stdout).strip()[-300:])
     except subprocess.TimeoutExpired:
         log("Rotações interrompidas (passou de 30 min).")
-    git("add", *[f for f in ("data/stats.json", "data/league.json", "data/pbp_assists.json", "data/zones_all.json", "data/shots_raw.json", "data/pbp_stints.json", "data/onoff", "data/pbp_diag.json", "data/potast.json", "data/rotations.json", "data/injuries.json", "data/lines.json", "data/history.json")
+    git("add", *[f for f in ("data/stats.json", "data/league.json", "data/pbp_assists.json", "data/zones_all.json", "data/shots_raw.json", "data/pbp_stints.json", "data/onoff", "data/pbp_diag.json", "data/potast.json", "data/rebch.json", "data/rotations.json", "data/injuries.json", "data/lines.json", "data/history.json")
                  if os.path.exists(os.path.join(ROOT, f))])
     if git("diff", "--cached", "--quiet").returncode == 0:
         log("Sem alterações.")

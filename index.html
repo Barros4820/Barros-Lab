@@ -623,8 +623,9 @@ const GAMES=[{a:'SAS',h:'DAL',t:'02:30'},{a:'LAL',h:'DEN',t:'03:00'}];
 const MK=[['pts','Pontos',r=>r.pts],['reb','Ressaltos',r=>r.reb],['ast','Assistências',r=>r.ast],['tpm','Triplos',r=>r.tpm],['pra','Pts+Reb+Ast',r=>r.pts+r.reb+r.ast],['pr','Pts+Reb',r=>r.pts+r.reb],['pa','Pts+Ast',r=>r.pts+r.ast],['ra','Reb+Ast',r=>r.reb+r.ast],['q1pts','1Q Pts',r=>r.q1pts],['q1tpm','1Q 3PM',r=>r.q1tpm]];
 // 1Q Reb e 1Q Ast ficam de fora dos separadores por agora (dados continuam a ser recolhidos; para os repor: ['q1reb','1Q Reb',r=>r.q1reb],['q1ast','1Q Ast',r=>r.q1ast])
 const Q1=r=>{if(r&&r.q1){const q=r.q1;r.q1pts=q[0];r.q1reb=q[1];r.q1ast=q[2];r.q1tpm=q[3];r.q1min=q[4];r.q1fga=q[5]}return r};
-const ovDefault=()=>{S.ov=S.mk==='tpm'?'tpa':['ast','q1ast'].includes(S.mk)?'pa':'min'};  // triplos: 3PA; assistências: assist. potenciais; resto: minutos
-const OV=[['none','Nenhuma'],['opp','Adv. concede (posição)'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais'],['q1min','1Q minutos'],['q1fga','1Q FGA']];
+const ovDefault=()=>{S.ov=S.mk==='tpm'?'tpa':['ast','q1ast'].includes(S.mk)?'pa':S.mk==='reb'&&hasRc()?'rc':'min'};  // triplos: 3PA; assistências: assist. potenciais; ressaltos: rebound chances; resto: minutos
+function hasRc(){try{return Object.values(LOG).some(gs=>gs.some(G=>Object.values(G.rows).some(r=>r&&r.rc!=null)))}catch(e){return false}}
+const OV=[['none','Nenhuma'],['opp','Adv. concede (posição)'],['min','Minutos'],['fga','FGA'],['tpa','3PA'],['usg','Usage %'],['pf','Faltas'],['pa','Assist. potenciais'],['rc','Rebound chances'],['q1min','1Q minutos'],['q1fga','1Q FGA']];
 const ZN=[['ra','Restricted area'],['pnt','Garrafão (fora da RA)'],['mid','Meia-distância'],['lc','Canto esquerdo'],['rc','Canto direito'],['atb','Triplo acima do arco']];
 const ZPOS={ra:[250,56],pnt:[250,145],mid:[250,250],lc:[15,66],rc:[485,66],atb:[250,385]};
 const ZBASE={G:[22,10,12,6,6,44],F:[30,12,12,8,8,30],C:[52,20,10,3,3,12]};
@@ -707,7 +708,7 @@ const line=()=>{const p=player(),k=p.id+'|'+S.mk;if(k in S.ln)return S.ln[k];con
 const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 const RKC={};
 const OPN={defrtg:'DefRtg',pace:'Pace',ast:'Assist. concedidas',fg3a:'3PA concedidos',fta:'LL tentados concedidos',paint:'Pts no garrafão'};
-const STN={min:'Minutos',fga:'FGA',tpa:'3PA',tpm:'3P',usg:'Usage %',pf:'Faltas',pts:'Pontos',reb:'Ressaltos',ast:'Assistências',pa:'Assist. potenciais'};
+const STN={min:'Minutos',fga:'FGA',tpa:'3PA',tpm:'3P',usg:'Usage %',pf:'Faltas',pts:'Pontos',reb:'Ressaltos',ast:'Assistências',pa:'Assist. potenciais',rc:'Rebound chances'};
 const OPX={sh:['C&S','<10 pés','Pull-up'],z:['RA','Garrafão','Meia-dist.','Canto E 3','Canto D 3','Acima arco 3']};
 const OPS={defrtg:'DefRtg',pace:'Pace',ast:'Ast. conced.',fg3a:'3PA conced.',fta:'LL conced.',paint:'Pts garrafão'};
 const PTS={Spotup:'Spot Up',Transition:'Transição',Cut:'Cut',PRBallHandler:'PnR BH',PRRollman:'PnR RM',Isolation:'Iso',Postup:'Post Up',Handoff:'Handoff',OffScreen:'Off Scr',OffRebound:'Putback',FT:'LL'};
@@ -1225,7 +1226,7 @@ function gameTip(G){
   if(!['pts','reb','ast','tpm'].includes(k))rows+=rw(esc(m[1]),m[2](r));
   if(k==='pts'||has('pts'))rows+=rw('Pontos',r.pts)+(k==='pts'?rw('LL',`${r.ftm}/${r.fta}${pc(r.ftm,r.fta)}`)+rw('FG',`${r.fgm}/${r.fga}${pc(r.fgm,r.fga)}`):'');
   if(k==='tpm'||k==='pts')rows+=rw('3PT',`${r.tpm}/${r.tpa}${pc(r.tpm,r.tpa)}`);
-  if(k==='reb'||has('reb'))rows+=rw('Ressaltos',r.reb)+(r.rc!=null?rw('Rebound chances',r.rc):'');
+  if(k==='reb'||has('reb'))rows+=rw('Ressaltos',r.reb)+(r.rc!=null?rw('Rebound chances',r.rc,S.ov==='rc'):'');
   if(k==='ast'||has('ast'))rows+=rw('Assistências',r.ast)+rw('Assist. potenciais',r.pa??'—',S.ov==='pa')+(r.pm!=null?rw('Passes feitos',r.pm):'');
   rows+=rw('Faltas',r.pf)+(S.ov==='usg'||k==='pts'?rw('Usage',r.usg+'%',S.ov==='usg'):'');
   return `<div class="th">${G.date.getDate()}/${G.date.getMonth()+1}${G.prev?`/${G.date.getFullYear()%100}`:''} ${G.prev&&G.team!==p.team?esc(G.team)+' ':''}${G.home?'vs':'@'} ${esc(G.opp)}<span class="badge" style="background:${G.margin>0?'var(--hit)':'var(--miss)'}">${G.margin>0?'V':'D'} por ${Math.abs(G.margin)}</span></div>

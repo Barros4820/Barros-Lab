@@ -393,7 +393,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.gcol{display:flex;flex-direction:column;gap:14px;min-width:0}.gcol>.card{margin:0}
 .stk{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:6px 0 4px}.stk>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border-right:2px solid #000}.stk>div:last-child{border-right:0}
 .stk .pill{background:#fff;color:#111;border-radius:5px;padding:1px 6px;font:700 12px Inter,sans-serif;white-space:nowrap}.stkh{display:flex;font:600 12px Inter,sans-serif;color:var(--mut)}.stkh>div{text-align:center;min-width:0;overflow:hidden;white-space:nowrap}
-.stkd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.stkd div{background:var(--bg);border-radius:8px;padding:6px 8px;font:500 11.5px/1.45 Inter,sans-serif;color:var(--mut)}.stkd b{color:var(--ink)}
+.stkd .shsm{opacity:.5}.shsmt{font-size:10px;font-weight:600;color:var(--mut);border:1px solid var(--bd);border-radius:5px;padding:0 5px;margin-left:4px}.stkd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.stkd div{background:var(--bg);border-radius:8px;padding:6px 8px;font:500 11.5px/1.45 Inter,sans-serif;color:var(--mut)}.stkd b{color:var(--ink)}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .ch h2{margin:0;font-size:19px}
 .court{width:calc(100% - 40px);max-width:330px;display:block;margin:0 auto;overflow:visible}
@@ -1322,10 +1322,11 @@ const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.
 function renderShots(){
   const p=player(),o=opp(p),D=TEAMS[o].def,usePts=p.shot.some(x=>x.pts!=null),sv=i=>usePts?(p.shot[i].pts||0):(p.shot[i].f||0),tot=SH.reduce((s,_,i)=>s+sv(i),0)||1;
   const met=S.zmet==='mk'?'m':'fg',sr=i=>shRank(o,i,S.zd,met)??shRank(o,i,0,met)??D.shot[i].r,sx=i=>(((D.shx||{})[String(S.zd)]||(D.shx||{})['0']||[])[i])||{};
-  const seg=SH.map(([,n],i)=>({n,i,w:100*sv(i)/tot,r:sr(i)})).filter(x=>x.w>=1);
-  $('#shots').innerHTML=`<div class="stkh">${seg.map(x=>`<div style="width:${x.w}%">${x.w>=12?esc(x.n):''}</div>`).join('')}</div>
-  <div class="stk">${seg.map(x=>`<div style="width:${x.w}%;background:${mColor(x.w,x.r)}" title="${esc(x.n)}: ${Math.round(x.w)}% destes lançamentos · ${esc(o)} #${x.r}">${x.w>=12?`<span class="pill">${Math.round(x.w)}% | #${x.r}</span>`:''}</div>`).join('')}</div>
-  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i];return `<div><b>${esc(n)}</b><br>${usePts?`${Math.round(100*sv(i)/tot)}% dos pontos destes tipos · `:''}${ps.f}% dos FGA · FG <b>${ps.fg}%</b><br>${esc(o)} concede ${sx(i).p!=null?`${sx(i).p.toFixed(1)} pts/j · ${sx(i).fg}% FG`:sx(i).m!=null?`${sx(i).m.toFixed(1)} cestos/j · ${sx(i).fg}% FG`:d.f+'%'} · <b style="color:${zRank(sr(i))}">#${sr(i)}</b> <span style="font-size:10px">(${met==='m'?'pontos sofridos':'FG%'})</span></div>`}).join('')}</div>`;
+  // tipos com menos de 5% dos pontos são amostra pequena (ex.: um poste com 1 pull-up): ficam fora da barra e a cinzento nos cartões
+  const SMALL=5,seg0=SH.map(([,n],i)=>({n,i,w:100*sv(i)/tot,r:sr(i)})),seg1=seg0.filter(x=>x.w>=SMALL),segs=seg1.length?seg1:seg0.filter(x=>x.w>0),sw=segs.reduce((a,x)=>a+x.w,0)||1,seg=segs.map(x=>({...x,bw:100*x.w/sw}));
+  $('#shots').innerHTML=`<div class="stkh">${seg.map(x=>`<div style="width:${x.bw}%">${x.bw>=12?esc(x.n):''}</div>`).join('')}</div>
+  <div class="stk">${seg.map(x=>`<div style="width:${x.bw}%;background:${mColor(x.w,x.r)}" title="${esc(x.n)}: ${Math.round(x.w)}% destes lançamentos · ${esc(o)} #${x.r}">${x.bw>=12?`<span class="pill">${Math.round(x.w)}% | #${x.r}</span>`:''}</div>`).join('')}</div>
+  <div class="stkd">${SH.map(([,n],i)=>{const ps=p.shot[i],d=D.shot[i],sm=100*sv(i)/tot<SMALL;return `<div${sm?' class="shsm"':''}><b>${esc(n)}</b>${sm?' <span class="shsmt">amostra pequena</span>':''}<br>${usePts?`${Math.round(100*sv(i)/tot)}% dos pontos destes tipos · `:''}${ps.f}% dos FGA · FG ${sm?`${ps.fg}%`:`<b>${ps.fg}%</b>`}<br>${esc(o)} concede ${sx(i).p!=null?`${sx(i).p.toFixed(1)} pts/j · ${sx(i).fg}% FG`:sx(i).m!=null?`${sx(i).m.toFixed(1)} cestos/j · ${sx(i).fg}% FG`:d.f+'%'} · <b style="color:${sm?'inherit':zRank(sr(i))}">#${sr(i)}</b> <span style="font-size:10px">(${met==='m'?'pontos sofridos':'FG%'})</span></div>`}).join('')}</div>`;
 }
 const nkey=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
 function renderOpp(){

@@ -1144,6 +1144,7 @@ function renderHead(){
   const cols=[['pts','PTS',r=>r.pts],['ast','AST',r=>r.ast],['reb','REB',r=>r.reb],['tpm','3PM',r=>r.tpm],['min','MIN',r=>r.min],['usg','USG',r=>r.usg]];
   if(!cols.some(c=>c[0]===S.mk))cols.unshift([S.mk,m[1].replace('Pts+Reb+Ast','PRA').toUpperCase().slice(0,7),m[2]]);
   if(['ast','pa','ra','pra'].includes(S.mk)&&fr.some(r=>r.pa!=null))cols.push(['pa','POT AST',r=>r.pa??0]);
+  if(S.mk==='tpm'&&fr.some(r=>r.tpa!=null))cols.push(['tpa','3PA',r=>r.tpa??0]);
   if(['reb','pr','ra','pra'].includes(S.mk)&&fr.some(r=>r.rc!=null))cols.push(['rc','REB CH',r=>r.rc??0]);
   const short={pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[S.mk];
   $('#head').innerHTML=`<div class="hwho"><span class="hav">${av(p)}<span class="tlg">${esc(p.team)}${TID[p.team]?`<img src="${logoUrl(p.team)}" alt="" onerror="this.remove()">`:''}</span></span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2>

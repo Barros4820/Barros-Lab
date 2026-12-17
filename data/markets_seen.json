@@ -1,9 +1,96 @@
 {
- "at": "2026-12-17T04:01+00:00",
+ "at": "2026-12-17T04:31+00:00",
  "types": {
-  "point_spread | -": 4,
-  "total_points | -": 4
+  "player_assists | -": 10,
+  "player_double_double | -": 5,
+  "player_made_threes | -": 12,
+  "player_points | -": 14,
+  "player_points_+_assists | -": 10,
+  "player_points_+_rebounds | -": 14,
+  "player_points_+_rebounds_+_assists | -": 10,
+  "player_rebounds | -": 14,
+  "player_rebounds_+_assists | -": 10,
+  "player_triple_double | -": 1,
+  "point_spread | -": 6,
+  "total_points | -": 6
  },
  "varias_linhas": 0,
- "sample": {}
+ "sample": {
+  "id": "100856126150627",
+  "sportsbook": "fanduel",
+  "event_id": "nba_blazers_pacers_2026-12-17_b3",
+  "event_uuid": "496b64ce1c40f815",
+  "sport": "basketball",
+  "league": "nba",
+  "home_team": "Indiana Pacers",
+  "away_team": "Portland Trail Blazers",
+  "market_type": "player_assists",
+  "selection": "Under",
+  "selection_type": "under",
+  "odds_american": -158,
+  "odds_decimal": 1.633,
+  "odds_probability": 0.6124,
+  "line": 2.5,
+  "event_start_time": "2026-12-18T00:00Z",
+  "is_live": false,
+  "is_active": true,
+  "season_type": "Regular Season",
+  "timestamp": "2026-12-17T04:30:57.41127047Z",
+  "price_updated_at": "2026-12-17T04:20:52.641656Z",
+  "player_name": "Scoot Henderson",
+  "player_id": "basketball_nba_scoot_henderson",
+  "stat_category": "assists",
+  "deep_link": "https://api.sharpapi.io/api/v1/deeplink/100856126150627",
+  "market_id": "720.203014514",
+  "selection_id": "62064857",
+  "external_market_id": "42.634746182",
+  "is_alternate_line": false,
+  "is_main_line": true,
+  "is_stale_pregame_price": false,
+  "is_player_prop": true,
+  "is_impossible_scoreline": false,
+  "home": {
+   "id": "indiana_pacers",
+   "numerical_id": 175,
+   "name": "Indiana Pacers",
+   "abbreviation": "IND",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/175.png",
+   "city": "Indiana",
+   "mascot": "Pacers",
+   "conference": "Eastern",
+   "division": "Central Division"
+  },
+  "away": {
+   "id": "portland_trail_blazers",
+   "numerical_id": 317,
+   "name": "Portland Trail Blazers",
+   "abbreviation": "POR",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/317.png",
+   "city": "Portland",
+   "mascot": "Trail Blazers",
+   "conference": "Western",
+   "division": "Northwest Division"
+  },
+  "sport_ref": {
+   "id": "basketball",
+   "name": "Basketball",
+   "numerical_id": 4
+  },
+  "league_ref": {
+   "id": "nba",
+   "label": "NBA",
+   "numerical_id": 364
+  },
+  "market_ref": {
+   "id": "player_assists",
+   "label": "Player Assists",
+   "numerical_id": 906
+  },
+  "sportsbook_ref": {
+   "id": "fanduel",
+   "label": "FanDuel",
+   "numerical_id": 19
+  },
+  "external_event_id": "36440235"
+ }
 }

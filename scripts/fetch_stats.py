@@ -686,7 +686,7 @@ def main():
     dzone_n = {}  # FG% e frequência concedidos por zona nos últimos n jogos
     arx = {}  # valores brutos para os Archetypes (AST% concedido, DefRtg), por janela
     for n in (0, 5, 10, 15):
-        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint", "rG", "rF", "rC", "miss", "orebp", "drebp", "aG", "aF", "aC", "astp")}
+        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint", "rG", "rF", "rC", "miss", "orebp", "drebp", "rall", "orall", "drall", "aG", "aF", "aC", "astp")}
         for a, gs in team_games.items():
             gl = sorted(gs.values(), key=lambda g: g["date"])
             gl = gl[-n:] if n else gl
@@ -721,6 +721,10 @@ def main():
                     vals["orebp"][a] = -orb / (orb + o_drb)
                 if drb + o_orb:
                     vals["drebp"][a] = -drb / (drb + o_orb)
+                # ressaltos concedidos por jogo: que os adversários apanham contra esta equipa (total, ofensivos, defensivos)
+                vals["rall"][a] = (o_orb + o_drb) / len(gl)
+                vals["orall"][a] = o_orb / len(gl)
+                vals["drall"][a] = o_drb / len(gl)
         try:
             for r in rows(call(leaguedashteamstats.LeagueDashTeamStats, season=season, measure_type_detailed_defense="Misc",
                                last_n_games=n, per_mode_detailed="PerGame")):

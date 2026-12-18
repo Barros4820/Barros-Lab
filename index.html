@@ -359,6 +359,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .tmc .tg{font-size:11px;color:var(--mut)}
 .fsl .clr{border:0;background:none;color:var(--mut);font:600 13px Barlow,sans-serif;cursor:pointer;padding:4px 0}
 .fbtn{border:1px solid var(--bd);background:var(--bg);border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px}
+.fbar .fclr{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;border:1px solid var(--bd);background:var(--bg);border-radius:9px;color:var(--mut);cursor:pointer}
+.fbar .fclr:hover{color:var(--miss);border-color:var(--miss)}.fbar .fclr b{position:absolute;top:-7px;right:-7px;background:var(--blue);color:#fff;border-radius:999px;font:700 10.5px/17px Inter,sans-serif;min-width:17px;padding:0 4px;text-align:center}
+.fbar .fch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--bg);border-radius:9px;padding:5px 6px 5px 11px;font:600 13px Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.fbar .fch small{color:var(--mut);font-weight:600}.fbar .fch button{all:unset;cursor:pointer;color:var(--mut);font-size:14px;line-height:1;padding:0 3px;border-radius:5px}.fbar .fch button:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.fbar .fmore{border:1px solid var(--bd);background:none;border-radius:9px;padding:5px 10px;font:700 13px Inter,sans-serif;color:var(--mut);cursor:pointer}.fbar .fmore:hover{color:var(--ink)}
 .fbtn i{font-style:normal;background:var(--ora);color:#fff;border-radius:999px;padding:0 7px;margin-left:6px;font-size:13px}
 @media(max-width:1100px){.cw{grid-template-columns:minmax(0,1fr)}.filt{order:-1}}
 </style>
@@ -369,6 +375,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
     <label class="ovs">Linha azul <select id="ov"></select></label>
     <button class="fbtn" id="fopen">Filtros<i id="fcnt" hidden></i></button>
   </div>
+  <div class="fbar" id="fbar" hidden></div>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfico jogo a jogo contra a linha"></svg><div class="tip" id="tip" hidden></div></div>
   <div class="leg"><span><i style="background:var(--hit)"></i>Acima da linha</span><span><i style="background:var(--miss)"></i>Abaixo</span><span><i style="background:var(--ora)"></i>Linha</span><span><i style="background:none;border-top:2.5px solid var(--ora);height:0;width:12px;border-radius:0;vertical-align:3px"></i>Fecho FanDuel</span><span id="ovleg"></span></div>
   <div class="oppleg" id="oppleg" hidden></div>
@@ -1517,8 +1524,27 @@ function renderFilt(){
   $('#fnote').innerHTML=`<b>${got} de ${tot} jogos</b> com estes filtros.${DEF?' Rankings do adversário: '+(S.ftf?'últimos '+S.ftf+' jogos (defesa da equipa)':'época atual')+', #30 = concede mais.':' Filtros do adversário disponíveis com os dados reais.'}`;
   $('#fcnt').hidden=!n;$('#fcnt').textContent=n;
 }
-function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();renderLineSl()}
-function upd(){renderLineSl();renderFilt();renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar()}
+function all(){renderGames();renderPlayers();renderMarkets();renderHead();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();renderFBar();renderLineSl()}
+// filtros ativos por cima do gráfico (como o PropsMadness): × tira um; o botão do funil tira todos (filtros, splits e colegas)
+function renderFBar(){const el=$('#fbar');if(!el)return;const p=player(),f=S.f,ch=[];
+  const fv=(k,v)=>k.startsWith('op:')?'#'+v:fmt(v);
+  for(const [k,[lo,hi]] of Object.entries(f.r))ch.push([`r:${k}`,`${fName(k,p)} <small>${lo===hi?fv(k,lo):fv(k,lo)+'–'+fv(k,hi)}</small>`]);
+  for(const x of f.sp)ch.push([`sp:${x}`,esc(fName('sp:'+x,p)||x)]);
+  const pl=(TEAMS[p.team]||{}).p||[];
+  for(const [id,m] of Object.entries(S.mates)){const q=pl.find(x=>String(x.id)===String(id));ch.push([`m:${id}`,`<small>${m==='with'?'Com':'Sem'}:</small> ${esc(q?q.name:id)}`])}
+  if(!ch.length){el.hidden=true;el.innerHTML='';return}
+  const MAX=4,show=S.fbarAll?ch:ch.slice(0,MAX);
+  el.hidden=false;el.innerHTML=`<button class="fclr" type="button" data-fclr title="Limpar todos os filtros" aria-label="Limpar todos os filtros"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg><b>${ch.length}</b></button>`+
+    show.map(([id,t])=>`<span class="fch">${t}<button type="button" data-frm="${esc(id)}" aria-label="Tirar este filtro">✕</button></span>`).join('')+
+    (ch.length>MAX?`<button class="fmore" type="button" data-fmore>${S.fbarAll?'menos':'+'+(ch.length-MAX)}</button>`:'');
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-frm],[data-fclr],[data-fmore]');if(!t||!t.closest('#fbar'))return;e.stopPropagation();
+  if(t.dataset.fmore!==undefined){S.fbarAll=!S.fbarAll;renderFBar();return}
+  if(t.dataset.fclr!==undefined){S.f={r:{},sp:new Set()};S.mates={};S.fbarAll=false;upd();return}
+  const [ty,...rest]=t.dataset.frm.split(':'),k=rest.join(':');
+  if(ty==='r')delete S.f.r[k];else if(ty==='sp')S.f.sp.delete(k);else if(ty==='m')delete S.mates[k];
+  upd()},true);
+function upd(){renderLineSl();renderFilt();renderFBar();renderPlayers();renderHead();renderMates();draw();renderDetail();renderSimilar()}
 
 /* ---- eventos ---- */
 // separadores são links: clique normal muda de página aqui; botão do meio / Ctrl+clique abre num separador novo (o browser trata disso)

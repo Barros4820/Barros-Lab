@@ -1,9 +1,90 @@
 {
- "at": "2026-12-19T04:30+00:00",
+ "at": "2026-12-19T05:01+00:00",
  "types": {
+  "player_assists | -": 5,
+  "player_made_threes | -": 2,
+  "player_points | -": 5,
+  "player_rebounds | -": 2,
   "point_spread | -": 8,
   "total_points | -": 8
  },
  "varias_linhas": 0,
- "sample": {}
+ "sample": {
+  "id": "125610331514458",
+  "sportsbook": "fanduel",
+  "event_id": "nba_hawks_magic_2026-12-19_b3",
+  "event_uuid": "6a36f07c31d61773",
+  "sport": "basketball",
+  "league": "nba",
+  "home_team": "Atlanta Hawks",
+  "away_team": "Orlando Magic",
+  "market_type": "player_assists",
+  "selection": "Over",
+  "selection_type": "over",
+  "odds_american": -215,
+  "odds_decimal": 1.465,
+  "odds_probability": 0.6825,
+  "line": 5.5,
+  "event_start_time": "2026-12-20T00:00Z",
+  "is_live": false,
+  "is_active": true,
+  "season_type": "Regular Season",
+  "timestamp": "2026-12-19T05:01:13.109282717Z",
+  "price_updated_at": "2026-12-19T04:57:03.788395Z",
+  "player_name": "Kingston Flemings",
+  "player_id": "basketball_ncaab_kingston_flemings",
+  "stat_category": "assists",
+  "deep_link": "https://api.sharpapi.io/api/v1/deeplink/125610331514458",
+  "market_id": "720.203332307",
+  "selection_id": "92861593",
+  "external_market_id": "42.635442111",
+  "is_alternate_line": false,
+  "is_main_line": true,
+  "is_stale_pregame_price": false,
+  "is_player_prop": true,
+  "is_impossible_scoreline": false,
+  "home": {
+   "id": "atlanta_hawks",
+   "numerical_id": 49,
+   "name": "Atlanta Hawks",
+   "abbreviation": "ATL",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/49.png",
+   "city": "Atlanta",
+   "mascot": "Hawks",
+   "conference": "Eastern",
+   "division": "Southeast Division"
+  },
+  "away": {
+   "id": "orlando_magic",
+   "numerical_id": 304,
+   "name": "Orlando Magic",
+   "abbreviation": "ORL",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/304.png",
+   "city": "Orlando",
+   "mascot": "Magic",
+   "conference": "Eastern",
+   "division": "Southeast Division"
+  },
+  "sport_ref": {
+   "id": "basketball",
+   "name": "Basketball",
+   "numerical_id": 4
+  },
+  "league_ref": {
+   "id": "nba",
+   "label": "NBA",
+   "numerical_id": 364
+  },
+  "market_ref": {
+   "id": "player_assists",
+   "label": "Player Assists",
+   "numerical_id": 906
+  },
+  "sportsbook_ref": {
+   "id": "fanduel",
+   "label": "FanDuel",
+   "numerical_id": 19
+  },
+  "external_event_id": "36446936"
+ }
 }

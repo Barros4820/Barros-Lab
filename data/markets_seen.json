@@ -1,8 +1,8 @@
 {
- "at": "2026-12-19T04:01+00:00",
+ "at": "2026-12-19T04:30+00:00",
  "types": {
-  "point_spread | -": 4,
-  "total_points | -": 4
+  "point_spread | -": 8,
+  "total_points | -": 8
  },
  "varias_linhas": 0,
  "sample": {}

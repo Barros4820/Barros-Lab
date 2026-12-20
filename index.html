@@ -260,6 +260,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .hc .pl{display:flex;justify-content:space-between;width:100%;background:#1c1e24;border:0;color:var(--ink);font:500 14px Inter,sans-serif;padding:7px 10px;border-radius:5px;margin-bottom:5px;cursor:pointer;text-align:left}.hc .pl:hover{background:rgba(255,255,255,.08)}.hc .pl span{color:var(--hit);font-weight:700}.hc.u .pl span{color:#6f95ff}
 .hc .med{color:var(--mut);font-size:11px;text-align:right}
 .hbest{width:100%;border-collapse:collapse;font:500 12.5px Inter,sans-serif}.hbest td,.hbest th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left}.hbest th{color:var(--mut);font-weight:600;font-size:11.5px}.hbest .n{text-align:right}
+.mtsel{display:flex;gap:6px;margin:0 0 10px}.mtsel button{border:1px solid var(--bd)!important;background:var(--bg)!important;color:var(--mut)!important;border-radius:8px;padding:6px 12px!important;font:700 12.5px Inter,sans-serif!important}.mtsel button[aria-pressed=true]{color:var(--ink)!important;border-color:var(--ink)!important}
+.mtw span{display:inline-block;margin-right:9px;color:var(--mut);font-size:11.5px;white-space:nowrap}.mtw i{font-style:normal;font-weight:700;color:var(--ink)}.mtw i.good,.hbest small.good{color:var(--hit)}.mtw i.bad,.hbest small.bad{color:var(--miss)}
 .hbest button{background:none;border:0;color:var(--ink);font:700 12.5px Inter,sans-serif;cursor:pointer;padding:0}.hbest button:hover{text-decoration:underline}
 .ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px}.ctx:empty{display:none}
 .ctx .cc{background:var(--bg);border-radius:8px;padding:6px 9px;font:500 11.5px/1.45 Inter,sans-serif;color:var(--mut);min-width:0}
@@ -834,11 +836,28 @@ function cardHtml(c,under){const f=v=>c.m.u?v.toFixed(1)+'%':v.toFixed(1);
     return `<div class="tm"><b class="r">#${x.r}</b> <b>${esc(TEAMS[x.d]?TEAMS[x.d].name:x.d)}</b> <span style="color:var(--mut)">(${f(x.v)})</span> vs <span class="o">${esc(TEAMS[x.o]?TEAMS[x.o].name:x.o)}</span><small style="color:${under?'#6f95ff':'var(--hit)'}">${d>=0?'+':''}${Math.round(d)}% vs mediana da liga</small></div>`+
     (pl.length?`<div class="pls"><div class="lb">${esc(c.m.pl[0])}:</div>${pl.map(y=>`<button class="pl" data-p="${y.p.id}" data-hmk="${c.m.mk}">${esc(y.p.name)}<span>${y.v.toFixed(1)}%</span></button>`).join('')}</div>`:'')}).join('')}
     <div class="med">Mediana da liga: ${f(c.med)}</div></div></div>`}
-function bestMatchups(worst){const keep=S.g,rows=[];
-  GAMES.forEach((g,gi)=>{S.g=gi;for(const t of [g.a,g.h])for(const p of (TEAMS[t]||{p:[]}).p){if(avgAll(p,r=>r.min)<20||(injOf(p)&&/out/i.test(injOf(p).status)))continue;const M=overallMatch(p);if(!M)continue;
-    const l=(p.lines||{}).pts,g10=LOG[p.team].filter(G=>G.rows[p.id]).slice(-10),hit=l?g10.filter(G=>G.rows[p.id].pts>l.cur).length:null;rows.push({p,o:t===g.a?g.h:g.a,M,l,hit,n:g10.length})}});
+// Melhores/piores matchups por mercado: nota = média de rankings da defesa (#30 = concede mais), só jogadores com linha FanDuel
+const MTMK={pts:'Pontos',reb:'Ressaltos',ast:'Assistências',tpm:'Triplos'};
+function mtScore(p,mk){const o=opp(p);if(!o||!TEAMS[o])return null;const keep=S.mk;S.mk=mk;
+  try{const R=k=>oppRank(o,p,k,0),parts=[];
+    if(mk==='pts'){const M=overallMatch(p);if(!M)return null;return {v:M.v,parts:[['Pos',M.pos],['Zonas',M.z],['Jogadas',M.j]]}}
+    if(mk==='reb')parts.push(['Pos',R('mk')],['Reb conc.',R('rall')],['DREB conc.',R('drall')],['Falhanços',R('miss')]);
+    if(mk==='ast')parts.push(['Pos',R('mk')],['Ast conc.',R('ast')],['AST%',R('astp')],['Pace',R('pace')]);
+    if(mk==='tpm'){const D=TEAMS[o].def,Z=pZ(p,0)||[],w=[3,4,5].map(i=>[(Z[i]||{}).fa||(Z[i]||{}).f||0,i]),sw=w.reduce((a,x)=>a+x[0],0);
+      const z=sw?w.reduce((a,[f,i])=>a+f*dZ(D,0,i,'fg',o).fr,0)/sw:null;parts.push(['Pos',R('mk')],['3PA conc.',R('fg3a')],['Zonas 3',z])}
+    const ok=parts.filter(x=>x[1]!=null);if(ok.length<2)return null;return {v:ok.reduce((a,x)=>a+x[1],0)/ok.length,parts}}
+  finally{S.mk=keep}}
+function bestMatchups(worst){const keep=S.g,rows=[],mk=S.mtm||'pts',st={pts:r=>r.pts,reb:r=>r.reb,ast:r=>r.ast,tpm:r=>r.tpm}[mk];
+  GAMES.forEach((g,gi)=>{S.g=gi;for(const t of [g.a,g.h])for(const p of (TEAMS[t]||{p:[]}).p){const l=(p.lines||{})[mk];if(!l||l.cur==null)continue;
+    if(injOf(p)&&/out/i.test(injOf(p).status))continue;const M=mtScore(p,mk);if(!M)continue;
+    const all=LOG[p.team].filter(G=>G.rows[p.id]),g10=all.slice(-10),v10=g10.map(G=>st(G.rows[p.id])),avg=v10.length?v10.reduce((a,x)=>a+x,0)/v10.length:null;
+    rows.push({p,o:t===g.a?g.h:g.a,M,l,hit:v10.filter(v=>v>l.cur).length,n:v10.length,avg,seas:all.length?Math.round(100*all.filter(G=>st(G.rows[p.id])>l.cur).length/all.length):null,ns:all.length})}});
   S.g=keep;rows.sort((a,b)=>worst?a.M.v-b.M.v:b.M.v-a.M.v);
-  return `<table class="hbest"><thead><tr><th>${worst?'Piores':'Melhores'} matchups de hoje · pontos</th><th>Jogo</th><th class="n">Matchup geral</th><th class="n">Linha FD</th><th class="n">L10 acima</th></tr></thead><tbody>${rows.slice(0,10).map(x=>`<tr><td><button data-p="${x.p.id}" data-hmk="pts">${esc(x.p.name)}</button> <span style="color:var(--mut)">${esc(x.p.pos)}</span></td><td>${esc(x.p.team)} vs ${esc(x.o)}</td><td class="n"><b class="${x.M.t}">${x.M.v.toFixed(1)}</b></td><td class="n">${x.l?fmt(x.l.cur):'—'}</td><td class="n">${x.hit!=null?`${x.hit}/${x.n}`:'—'}</td></tr>`).join('')}</tbody></table>`}
+  const sel=`<div class="mtsel">${Object.entries(MTMK).map(([k,n])=>`<button data-mtm="${k}" aria-pressed="${k===mk}">${n}</button>`).join('')}</div>`;
+  const rc=v=>v==null?'<i>—</i>':`<i class="${v>=20?'good':v<=10?'bad':''}">${Math.round(v)}</i>`;
+  return sel+(rows.length?`<table class="hbest"><thead><tr><th>${worst?'Piores':'Melhores'} matchups de hoje · ${MTMK[mk].toLowerCase()}</th><th>Jogo</th><th class="n">Matchup</th><th>Porquê (rankings da defesa)</th><th class="n">Linha FD</th><th class="n">Média L10</th><th class="n">L10 acima</th><th class="n">Época acima</th></tr></thead><tbody>${rows.slice(0,15).map(x=>{const d=x.avg!=null?x.avg-x.l.cur:null;
+    return `<tr><td><button data-p="${x.p.id}" data-hmk="${mk}">${esc(x.p.name)}</button> <span style="color:var(--mut)">${esc(x.p.pos)}</span></td><td>${esc(x.p.team)} vs ${esc(x.o)}</td><td class="n"><b class="${mTier(x.M.v)}">${x.M.v.toFixed(1)}</b></td><td class="mtw">${x.M.parts.map(([n,v])=>`<span>${n} ${rc(v)}</span>`).join('')}</td><td class="n">${fmt(x.l.cur)}${x.l.closed?' <small style="color:var(--mut)">fecho</small>':''}</td><td class="n">${x.avg!=null?`${x.avg.toFixed(1)} <small class="${d>0?'good':d<0?'bad':''}">(${d>0?'+':''}${d.toFixed(1)})</small>`:'—'}</td><td class="n">${x.n?`${x.hit}/${x.n}`:'—'}</td><td class="n">${x.seas!=null?`${x.seas}% <small style="color:var(--mut)">(${x.ns}j)</small>`:'—'}</td></tr>`}).join('')}</tbody></table>
+  <p class="hint" style="margin:8px 0 0">Matchup = média dos rankings ao lado (#30 = defesa que mais concede; ≥20 favorável, ≤10 difícil). Só jogadores com linha FanDuel hoje (depois do início do jogo usa a linha de fecho).</p>`:`<p class="hint">Ainda sem linhas FanDuel de ${MTMK[mk].toLowerCase()} para os jogos de hoje.</p>`)}
 function hotTargets(cs,u){const P={};
   for(const c of cs)for(const x of c.hits)for(const y of hojePlayers(c.m,x.o)){const k=y.p.id;(P[k]||(P[k]={p:y.p,o:x.d,tags:[],s:0})).tags.push(c.m.s.replace(/ (cestos|freq\.)$/,''));P[k].s+=y.v}
   let L=Object.values(P).map(x=>({...x,tags:[...new Set(x.tags)]})).sort((a,b)=>b.tags.length-a.tags.length||b.s-a.s);const two=L.filter(x=>x.tags.length>=2);L=(two.length?two:L).slice(0,10);
@@ -1615,6 +1634,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.ht){S.htab=b.dataset.ht;renderHoje();renderGameMenu();return}
   if(b.dataset.rgt){const [gi,t]=b.dataset.rgt.split(':');S.rgt[gi]=t;const el=$('#g'+gi);if(el)el.outerHTML=radarGame(GAMES[+gi],+gi);return}
   if(b.dataset.hp){S.hp=b.dataset.hp;renderHoje();return}
+  if(b.dataset.mtm){S.mtm=b.dataset.mtm;renderHoje();return}
   if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;ovDefault();renderMarkets()}
   if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on')||$('#app').classList.contains('arc-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on','arc-on');setHash('players');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}

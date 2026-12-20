@@ -1468,6 +1468,12 @@ function renderLineSl(){
   const sl=$('#lsl');sl.min=0.5;sl.max=Math.ceil(mx)+0.5;sl.value=L;$('#lslv').textContent=fmt(L);
 }
 function setLine(v){const p=player();v=Math.max(0.5,Math.floor(v)+0.5);const k=p.id+'|'+S.mk;if(S.ln[k]===v)return;S.ln[k]=v;renderHead();draw();renderFilt()}
+// só mostra tipos de lançamento / jogada / zonas que o jogador usa a sério (lançamento ≥5% dos FGA, jogada ≥12% dos pontos em jogadas, zona ≥10% dos FGA)
+function useOf(k){const p=player();let m;
+  if(m=/^op:sh(\d)$/.exec(k))return ((p.shot||[])[+m[1]]||{}).f>=5;
+  if(m=/^op:pt(.+)$/.exec(k)){const e=Object.entries(p.pt||{}).filter(([x])=>x!=='FT'&&x!=='Misc'),t=e.reduce((a,[,v])=>a+v,0);return t>0&&100*((p.pt||{})[m[1]]||0)/t>=12}
+  if(m=/^op:z(\d)$/.exec(k))return ((p.zone||[])[+m[1]]||{}).f>=10;
+  return true}
 function renderFilt(){
   const f=S.f,p=player(),o=opp(p),tot=baseGames(p).length;
   const nv=S.n&&S.n<tot?S.n:tot;
@@ -1493,7 +1499,7 @@ function renderFilt(){
     pra:['st:min','op:mk','sp:h2h',...topPt,...topZ,'st:pa','op:ast','op:fg3a','op:defrtg','op:pace','st:usg'],
   };
   const sugList=SUG[mk]||generic;
-  let keys={sug:sugList,opp:Object.values(OPGRP()).flat().filter(k=>oppRel(k)||k in f.r),spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
+  let keys={sug:sugList,opp:Object.values(OPGRP()).flat().filter(k=>(oppRel(k)&&useOf(k))||k in f.r),spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
   keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k==='st:rc'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].rc!=null))&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)));
   if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...[...Object.values(OPGRP()).flat(),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)))}
   const chip=k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';let nm=S.ftab==='sug'&&/^op:(pt|z|sh)/.test(k)?'Def vs '+fName(k,p):fName(k,p);if(S.ftab==='opp'&&S.ftf&&k.startsWith('op:')&&tfHas(o,p,k.slice(3)))nm=`L${S.ftf} `+nm;

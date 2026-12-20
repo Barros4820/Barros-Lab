@@ -1,20 +1,20 @@
 {
- "at": "2026-12-20T03:01+00:00",
+ "at": "2026-12-20T03:31+00:00",
  "types": {
-  "player_assists | -": 96,
+  "player_assists | -": 103,
   "player_blocks | -": 16,
   "player_double_double | -": 50,
-  "player_made_threes | -": 103,
-  "player_points | -": 122,
+  "player_made_threes | -": 110,
+  "player_points | -": 129,
   "player_points_+_assists | -": 96,
   "player_points_+_rebounds | -": 122,
   "player_points_+_rebounds_+_assists | -": 98,
-  "player_rebounds | -": 122,
+  "player_rebounds | -": 130,
   "player_rebounds_+_assists | -": 96,
   "player_steals | -": 38,
-  "player_triple_double | -": 15,
-  "point_spread | -": 14,
-  "total_points | -": 14
+  "player_triple_double | -": 16,
+  "point_spread | -": 16,
+  "total_points | -": 16
  },
  "varias_linhas": 0,
  "sample": {
@@ -37,7 +37,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-20T03:00:57.304201421Z",
+  "timestamp": "2026-12-20T03:30:56.285465178Z",
   "price_updated_at": "2026-12-20T02:04:32.760900Z",
   "player_name": "Egor Demin",
   "player_id": "basketball_nba_egor_demin",

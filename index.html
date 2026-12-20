@@ -245,6 +245,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .hf{font:700 11.5px Inter,sans-serif;background:rgba(255,255,255,.07);border-radius:5px;padding:3px 7px;margin-left:4px}.hf.big{background:rgba(16,211,95,.15);color:var(--hit)}
 .hs{color:var(--mut);font-size:12.5px;margin-top:3px}.htg{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.htg span{background:rgba(255,255,255,.06);color:var(--mut);border-radius:4px;padding:3px 8px;font-size:12px}
 .hd{font-weight:700;background:rgba(16,211,95,.1);border-radius:4px;padding:3px 8px}.hbox.u .hd{background:rgba(79,124,255,.12)}
+.rqcard{border:1px solid var(--bd);border-radius:14px;background:var(--pn);margin:14px 0 22px;padding:0 0 10px;scroll-margin-top:12px;overflow:hidden}
+.rqcard h3{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:14px;font:800 20px Barlow,sans-serif;border-bottom:1px solid var(--bd);background:#0a0b0d}.rqcard h3 img{width:30px;height:30px}.rqcard h3 span{color:var(--mut);font-size:14px}.rqcard h3 small{color:var(--mut);font:600 12px Inter,sans-serif;margin-left:8px}
+.rqtabs{display:flex;gap:6px;padding:12px 14px 4px}.rqtabs button{border:1px solid var(--bd);background:var(--bg);color:var(--mut);border-radius:8px;padding:7px 13px;font:700 13px Inter,sans-serif;cursor:pointer}.rqtabs button[aria-pressed=true]{background:rgba(16,211,95,.14);border-color:var(--hit);color:var(--hit)}.rqtabs button.u[aria-pressed=true]{background:rgba(79,124,255,.14);border-color:#4f7cff;color:#8fb0ff}
+.rqh{padding:14px 14px 6px;font:800 12.5px Inter,sans-serif;letter-spacing:.04em;color:var(--hit)}.rqh.u{color:#8fb0ff}.rqh span{color:var(--mut);font-weight:600;letter-spacing:0;margin-left:6px}
+.rqr{margin:6px 14px;border:1px solid var(--bd);border-radius:10px;padding:9px 12px;background:#0b0c0e}.rqr.rq1{background:rgba(16,211,95,.07);border-color:rgba(16,211,95,.35)}.rqr.rq1.u{background:rgba(79,124,255,.08);border-color:rgba(79,124,255,.4)}
+.rqt{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.rqt span{color:var(--ink);font:600 13.5px Inter,sans-serif}.rqt small{color:var(--mut)}.rqt b{color:var(--hit);font:700 12.5px Inter,sans-serif;white-space:nowrap}.rqr.u .rqt b{color:#8fb0ff}
+.rqc{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.rqp{border:1px solid rgba(16,211,95,.35);background:rgba(16,211,95,.06);color:var(--ink);border-radius:7px;padding:4px 9px;font:600 12.5px Inter,sans-serif;cursor:pointer}.rqp i{font-style:normal;color:var(--hit);margin-left:3px}.rqr.u .rqp{border-color:rgba(79,124,255,.4);background:rgba(79,124,255,.07)}.rqr.u .rqp i{color:#8fb0ff}.rqp:hover{filter:brightness(1.3)}
 .hgrid{columns:2;column-gap:18px}.hgrid>.hc{break-inside:avoid;margin:0 0 18px;width:100%}@media(max-width:900px){.hgrid{columns:1}}
 .hc{border:1px solid color-mix(in srgb,var(--hit) 35%,transparent);border-radius:4px;overflow:hidden;background:#15161a}.hc.u{border-color:color-mix(in srgb,#4f7cff 50%,transparent)}
 .hc h3{margin:0;padding:12px 16px;font:800 14px Barlow,Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;background:#2b2e36;color:#fff}
@@ -784,7 +791,7 @@ const prow=p=>{const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>
   const iq=injOf(p),out=iq&&/out/i.test(iq.status),unc=iq&&!out?`<i class="unc${/doubt/i.test(iq.status)?' d':''}" title="Não é certo que jogue — ${esc(iq.status)}${iq.detail?': '+esc(iq.detail):''}">!</i>`:'';
   return `<button class="pi${out?' isout':''}" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span><b><span class="nm">${esc(p.name)}</span>${unc}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}${injB(p)}</span></span>${ln}</button>`};
 // ---- página "Hoje": radar de spots do dia (Overs / Unders / Jogos) e melhores matchups ----
-S.htab='o';let LG=null,LGP=null;
+S.htab='g';S.rgt={};let LG=null,LGP=null;
 const shxv=(t,i,m)=>{const x=(((DEF[t]||{}).shx||{})['10']||[])[i];return x&&x[m]!=null?x[m]:null};
 const zlv=(t,i)=>{const z=(((DEF[t]||{}).zl||{})['10']||[])[i];return z&&z.m!=null?z.m:null};
 const zfga=(t,i)=>{const z=(((DEF[t]||{}).zl||{})['10']||[])[i];return z&&z.m!=null&&z.fg?z.m/(z.fg/100):null};
@@ -940,16 +947,51 @@ function bkDiffs(under){
   return `<div class="bkd"><p class="hint" style="margin:0 0 4px">Melhor casa (22bet ou Betano) vs FanDuel para o ${under?'under':'over'} — maior diferença de linha ou melhor preço. Toca para abrir o jogador.</p>${out.slice(0,40).map(row).join('')}${out.length?'':'<p class="hint">Sem diferenças com linhas da FanDuel fiáveis.</p>'}${hidH}</div>`;
 }
 function renderHoje(){loadLeague();
-  const tabs=`<div class="tabs"><button data-ht="o" aria-pressed="${S.htab==='o'}">🔥 Overs</button><button class="u" data-ht="u" aria-pressed="${S.htab==='u'}">❄️ Unders</button><button data-ht="g" aria-pressed="${S.htab==='g'}">🏀 Jogos</button></div>`;
+  const tabs=`<div class="tabs"><button data-ht="g" aria-pressed="${S.htab==='g'}">🏀 Por jogo</button><button data-ht="o" aria-pressed="${S.htab==='o'}">🔥 Overs</button><button class="u" data-ht="u" aria-pressed="${S.htab==='u'}">❄️ Unders</button></div>`;
   let body='';
-  if(S.htab==='g'){const co=hojeCards(false),cu=hojeCards(true);
-    body=GAMES.map((g,gi)=>{const f=cs=>cs.map(c=>({...c,hits:c.hits.filter(x=>x.gi===gi)})).filter(c=>c.hits.length);const a=f(co),b=f(cu);
-      return `<h2 id="g${gi}" style="margin-top:${gi?42:14}px;scroll-margin-top:12px${gi?';border-top:1px solid var(--bd);padding-top:28px':''}">${esc(TEAMS[g.a].name)} @ ${esc(TEAMS[g.h].name)}</h2><div class="hgrid">${a.map(c=>cardHtml(c,false)).join('')}${b.map(c=>cardHtml(c,true)).join('')||''}</div>${!a.length&&!b.length?'<p class="hint">Nenhuma equipa deste jogo no top 5.</p>':''}`}).join('')}
+  if(S.htab==='g'){body=GAMES.length?GAMES.map((g,gi)=>radarGame(g,gi)).join(''):'<p class="hint">Sem jogos hoje.</p>'}
   else{const u=S.htab==='u',cs=hojeCards(u);
     body=`<p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p>
     <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)'],['bk',u?'💰 Diferença de linhas (unders)':'💰 Diferença de linhas']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
     ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):S.hp==='bk'?bkDiffs(u):''}${S.hp==='bk'?'':`<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}`}
-  $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.</p>`}
+  $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">${S.htab==='g'?'Top 5 entre as 30 defesas em cada métrica (L10 = últimos 10 jogos da defesa). % ao lado do jogador = quanto do jogo dele passa por ali (nas posições: a linha FanDuel). Serve para escolher onde olhar — confirma sempre na página do jogador.':'Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.'}</p>`}
+/* ===== Radar por jogo: fraquezas (overs) e forças (unders) de cada defesa, com os jogadores do outro lado que dependem disso ===== */
+const RZN=['Zona restrita','Garrafão (fora da RA)','Meia-distância','Canto E 3','Canto D 3','Acima do arco 3'],RSH=['Catch & shoot','< 10 pés','Pull-up'];
+const RPTN={Spotup:'Spot Up',Transition:'Transição',Cut:'Cut',PRBallHandler:'PnR ball-handler',PRRollman:'PnR roll man',Isolation:'Isolação',Postup:'Post Up',Handoff:'Handoff',OffScreen:'Off screen',OffRebound:'Putback'};
+const RMK={pts:'Pontos permitidos',reb:'Ressaltos permitidos',ast:'Assistências permitidas',tpm:'Triplos permitidos'};
+let RMET=null;
+function radarMetrics(){if(RMET)return RMET;const ms=[],D=DEF||{};
+  const ptShare=(p,k)=>{const e=Object.entries(p.pt||{}).filter(([x])=>x!=='FT'&&x!=='Misc'),t=e.reduce((a,[,v])=>a+v,0);return t>0?100*((p.pt||{})[k]||0)/t:0};
+  RSH.forEach((n,i)=>{
+    ms.push({id:'shf'+i,n:`${n} — % dos lançamentos permitidos`,w:'L10',v:t=>(((D[t]||{}).shx||{})['10']||[])[i]?.f,dec:1,sh:p=>((p.shot||[])[i]||{}).f,mk:'pts'});
+    ms.push({id:'shm'+i,n:`${n} — cestos permitidos/j`,w:'L10',v:t=>(((D[t]||{}).shx||{})['10']||[])[i]?.m,dec:1,sh:p=>((p.shot||[])[i]||{}).f,mk:'pts'})});
+  RZN.forEach((n,i)=>{const mk=i>=3?'tpm':'pts';
+    ms.push({id:'zf'+i,n:`${n} — % dos lançamentos permitidos`,w:'L10',v:t=>(((D[t]||{}).zl||{})['10']||[])[i]?.f,dec:1,sh:p=>((p.zone||[])[i]||{}).fa,mk});
+    ms.push({id:'zm'+i,n:`${n} — cestos permitidos/j`,w:'L10',v:t=>(((D[t]||{}).zl||{})['10']||[])[i]?.m,dec:1,sh:p=>((p.zone||[])[i]||{}).fa,mk})});
+  Object.entries(RPTN).forEach(([k,n])=>ms.push({id:'pt'+k,n:`${n} — pontos permitidos/j`,w:'época',v:t=>(((D[t]||{}).ptx||{})[k]||{}).pts,dec:1,sh:p=>ptShare(p,k),mk:'pts'}));
+  ['G','F','C'].forEach(pos=>Object.entries(RMK).forEach(([st,n])=>ms.push({id:'pv'+pos+st,n:`${n} a ${pos}`,w:'época',v:t=>((((D[t]||{}).posv||{})[pos])||{})[st],dec:1,pos,mk:st})));
+  for(const m of ms){const vals=Object.keys(TEAMS).map(t=>[t,m.v(t)]).filter(x=>x[1]!=null&&!isNaN(x[1]));if(vals.length<10){m.skip=true;continue}
+    const so=vals.map(x=>x[1]).sort((a,b)=>a-b),mid=so.length>>1;m.med=so.length%2?so[mid]:(so[mid-1]+so[mid])/2;
+    m.desc=[...vals].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);m.val=Object.fromEntries(vals);m.n30=vals.length}
+  return RMET=ms.filter(m=>!m.skip)}
+function radarPlayers(t){const T=TEAMS[t];if(!T)return[];const ps=T.p.filter(p=>p.lines&&Object.keys(p.lines).length);if(ps.length)return ps;
+  const lg=(LOG[t]||[]).slice(-10);return T.p.filter(p=>{const m=lg.map(G=>G.rows[p.id]&&G.rows[p.id].min).filter(x=>x!=null);return m.length&&m.reduce((a,x)=>a+x,0)/m.length>=20})}
+function radarSide(def,att,under){const out=[],ps=radarPlayers(att);
+  for(const m of radarMetrics()){const v=m.val[def];if(v==null||!m.med)continue;const ri=m.desc.indexOf(def),rank=under?m.n30-ri:ri+1;if(rank>5)continue;
+    const pct=100*(v-m.med)/m.med;if(under?pct>-3:pct<3)continue;
+    let chips;
+    if(m.pos)chips=ps.filter(p=>p.pos===m.pos&&p.lines&&p.lines[m.mk]).map(p=>({p,txt:fmt(p.lines[m.mk].cur),s:p.lines[m.mk].cur}));
+    else chips=ps.map(p=>({p,s:m.sh(p)||0})).filter(x=>x.s>=15).map(x=>({...x,txt:Math.round(x.s)+'%'}));
+    chips.sort((a,b)=>b.s-a.s);if(!chips.length)continue;
+    out.push({m,v,rank,pct,chips:chips.slice(0,4)})}
+  return out.sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct)).slice(0,7)}
+function radarGame(g,gi){const tab=S.rgt[gi]||'o',u=tab==='u',lg=t=>TID[t]?`<img src="${logoUrl(t)}" alt="" loading="lazy" onerror="this.remove()">`:'',nm=t=>esc((TEAMS[t]||{}).name||t);
+  const sec=(def,att)=>{const rows=radarSide(def,att,u);
+    const head=u?`<div class="rqh u">${nm(def).toUpperCase()} TÊM LIMITADO <span>jogadores dos ${nm(att)} a considerar under</span></div>`:`<div class="rqh">A ATACAR A DEFESA DOS ${nm(def).toUpperCase()} <span>beneficia jogadores dos ${nm(att)}</span></div>`;
+    return head+(rows.length?rows.map((r,i)=>`<div class="rqr${i?'':' rq1'}${u?' u':''}"><div class="rqt"><span>${esc(r.m.n)} <small>(${r.m.w})</small></span><b>${u?`${r.rank}.º que menos concede`:`${r.rank}.º que mais concede`} (${r.v.toFixed(r.m.dec)}) · ${r.pct>0?'+':''}${Math.round(r.pct)}% vs mediana</b></div><div class="rqc">${r.chips.map(c=>`<button class="rqp" data-p="${c.p.id}" data-hmk="${r.m.mk}">${esc(c.p.name)} <i>${c.txt}</i></button>`).join('')}</div></div>`).join(''):`<p class="hint" style="margin:4px 14px 12px">Nada no top 5 com jogadores dos ${nm(att)} que dependam disso.</p>`)};
+  return `<section class="rqcard" id="g${gi}"><h3>${lg(g.a)}<b>${nm(g.a)}</b><span>@</span><b>${nm(g.h)}</b>${lg(g.h)}${g.t?`<small>${esc(g.t)}</small>`:''}</h3>
+  <div class="rqtabs"><button data-rgt="${gi}:o" aria-pressed="${!u}">🔥 Overs</button><button class="u" data-rgt="${gi}:u" aria-pressed="${u}">❄️ Unders</button></div>
+  ${sec(g.h,g.a)}${sec(g.a,g.h)}</section>`}
 /* ===== Archetypes ===== */
 const TFULL={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GSW:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'LA Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NOP:'New Orleans Pelicans',NYK:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SAS:'San Antonio Spurs',TOR:'Toronto Raptors',UTA:'Utah Jazz',WAS:'Washington Wizards'};
 // Cada arquétipo = componentes + pesos (fórmulas tiradas do TheLAB). Para acrescentar um novo, é uma linha.
@@ -1571,9 +1613,10 @@ document.addEventListener('click',e=>{
   if(b.dataset.ooreset){ooDefaults();renderOO();return}
   if(b.dataset.ooc!==undefined){const i=b.dataset.ooc,v=b.dataset.oov;if(S.oo.sel[i]===v)delete S.oo.sel[i];else S.oo.sel[i]=v;S.oo.pmin=null;renderOO();return}
   if(b.dataset.ht){S.htab=b.dataset.ht;renderHoje();renderGameMenu();return}
+  if(b.dataset.rgt){const [gi,t]=b.dataset.rgt.split(':');S.rgt[gi]=t;const el=$('#g'+gi);if(el)el.outerHTML=radarGame(GAMES[+gi],+gi);return}
   if(b.dataset.hp){S.hp=S.hp===b.dataset.hp?null:b.dataset.hp;renderHoje();return}
   if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;ovDefault();renderMarkets()}
-  if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on')||$('#app').classList.contains('arc-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on','arc-on');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
+  if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on')||$('#app').classList.contains('arc-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on','arc-on');setHash('players');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}updSide();requestAnimationFrame(draw);return}

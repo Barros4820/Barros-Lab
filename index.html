@@ -791,7 +791,7 @@ const prow=p=>{const l=p.lines[S.mk];let ln='<span class="meta">sem linha</span>
   const iq=injOf(p),out=iq&&/out/i.test(iq.status),unc=iq&&!out?`<i class="unc${/doubt/i.test(iq.status)?' d':''}" title="Não é certo que jogue — ${esc(iq.status)}${iq.detail?': '+esc(iq.detail):''}">!</i>`:'';
   return `<button class="pi${out?' isout':''}" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span><b><span class="nm">${esc(p.name)}</span>${unc}</b><span class="meta">${esc(p.pos)} · ${esc(p.team)}${injB(p)}</span></span>${ln}</button>`};
 // ---- página "Hoje": radar de spots do dia (Overs / Unders / Jogos) e melhores matchups ----
-S.htab='g';S.rgt={};let LG=null,LGP=null;
+S.htab='g';S.rgt={};S.hp='tg';let LG=null,LGP=null;
 const shxv=(t,i,m)=>{const x=(((DEF[t]||{}).shx||{})['10']||[])[i];return x&&x[m]!=null?x[m]:null};
 const zlv=(t,i)=>{const z=(((DEF[t]||{}).zl||{})['10']||[])[i];return z&&z.m!=null?z.m:null};
 const zfga=(t,i)=>{const z=(((DEF[t]||{}).zl||{})['10']||[])[i];return z&&z.m!=null&&z.fg?z.m/(z.fg/100):null};
@@ -952,8 +952,8 @@ function renderHoje(){loadLeague();
   if(S.htab==='g'){body=GAMES.length?GAMES.map((g,gi)=>radarGame(g,gi)).join(''):'<p class="hint">Sem jogos hoje.</p>'}
   else{const u=S.htab==='u',cs=hojeCards(u);
     body=`<p style="color:${u?'#6f95ff':'var(--hit)'};margin:0 0 10px;font-weight:600">${u?'Equipas que concedem MENOS — cuidado com os overs destes jogadores':'Equipas que concedem MAIS — jogadores a olhar para OVERS'}</p>
-    <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['fn',u?'📊 Maiores funnels (unders)':'📊 Maiores funnels'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)'],['bk',u?'💰 Diferença de linhas (unders)':'💰 Diferença de linhas']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
-    ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='tg'?hotTargets(cs,u):S.hp==='fn'?bigFunnels(cs,u):S.hp==='bk'?bkDiffs(u):''}${S.hp==='bk'?'':`<div class="hgrid">${cs.map(c=>cardHtml(c,u)).join('')}</div>${cs.length?'':'<p class="hint">Nenhuma equipa de hoje no top 5.</p>'}`}`}
+    <div class="hbtns">${[['tg',u?'❄️ Cold targets':'🎯 Hot targets'],['mt',u?'Piores matchups (Barros)':'Melhores matchups (Barros)'],['bk',u?'💰 Diferença de linhas (unders)':'💰 Diferença de linhas']].map(([k,l])=>`<button class="hbtn${u?' u':''}" data-hp="${k}" aria-pressed="${S.hp===k}">${l}</button>`).join('')}</div>
+    ${S.hp==='mt'?`<div class="hbox${u?' u':''}">${bestMatchups(u)}</div>`:S.hp==='bk'?bkDiffs(u):hotTargets(cs,u)}`}
   $('#hoje').innerHTML=`<h2>Hoje · ${GAMES.length} jogo${GAMES.length===1?'':'s'}</h2>${tabs}${body}<p class="hint" style="margin-top:12px">${S.htab==='g'?'Top 5 entre as 30 defesas em cada métrica (L10 = últimos 10 jogos da defesa). % ao lado do jogador = quanto do jogo dele passa por ali (nas posições: a linha FanDuel). Serve para escolher onde olhar — confirma sempre na página do jogador.':'Top 5 entre as 30 equipas (L10 = últimos 10 jogos do adversário). Volume concedido, não eficácia: serve para escolher onde olhar — confirma sempre na página do jogador.'}</p>`}
 /* ===== Radar por jogo: fraquezas (overs) e forças (unders) de cada defesa, com os jogadores do outro lado que dependem disso ===== */
 const RZN=['Zona restrita','Garrafão (fora da RA)','Meia-distância','Canto E 3','Canto D 3','Acima do arco 3'],RSH=['Catch & shoot','< 10 pés','Pull-up'];
@@ -1614,7 +1614,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.ooc!==undefined){const i=b.dataset.ooc,v=b.dataset.oov;if(S.oo.sel[i]===v)delete S.oo.sel[i];else S.oo.sel[i]=v;S.oo.pmin=null;renderOO();return}
   if(b.dataset.ht){S.htab=b.dataset.ht;renderHoje();renderGameMenu();return}
   if(b.dataset.rgt){const [gi,t]=b.dataset.rgt.split(':');S.rgt[gi]=t;const el=$('#g'+gi);if(el)el.outerHTML=radarGame(GAMES[+gi],+gi);return}
-  if(b.dataset.hp){S.hp=S.hp===b.dataset.hp?null:b.dataset.hp;renderHoje();return}
+  if(b.dataset.hp){S.hp=b.dataset.hp;renderHoje();return}
   if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;ovDefault();renderMarkets()}
   if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on')||$('#app').classList.contains('arc-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on','arc-on');setHash('players');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}

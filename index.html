@@ -732,7 +732,8 @@ let SHR=null;
 function shRank(t,i,tf=0,met='m'){if(!DEF)return null;SHR=SHR||{};const k=tf+'|'+met;if(!SHR[k]){const R={};for(let j=0;j<3;j++){const v=[];for(const a in DEF){const x=(((DEF[a].shx||{})[String(tf)])||[])[j],val=x&&(met==='m'?(x.p??x.m):x[met]);if(val!=null)v.push([a,val])}v.sort((x,y)=>x[1]-y[1]||String(x[0]).localeCompare(String(y[0])));v.forEach(([a],n)=>{(R[a]||(R[a]=[]))[j]=rk1(v,n)})}SHR[k]=R}return ((SHR[k][t])||[])[i]??null}
 function oppRank(t,p,k,tf=0){
   if(!DEF)return null;
-  if(k.startsWith('sh')){const r=shRank(t,+k.slice(2),tf,'m');if(r!=null)return r}
+  // tipos de lançamento: por defeito últimos 10 jogos do adversário (como o PropsMadness); com L5/L15 escolhido segue esse período
+  if(k.startsWith('sh')){const r=shRank(t,+k.slice(2),tf||10,'m');if(r!=null)return r}
   const OT=tf?((DEF[t]||{}).opp||{})[String(tf)]:null;
   if(k==='mk'){const pk={pts:p.pos,reb:'r'+p.pos,ast:'a'+p.pos}[S.mk],OTx=((DEF[t]||{}).opp||{})[String(tf)];if(pk&&OTx&&OTx[pk]!=null)return OTx[pk]}
   if(OT&&OT[k]!=null)return OT[k];
@@ -1502,7 +1503,7 @@ function renderFilt(){
   let keys={sug:sugList,opp:Object.values(OPGRP()).flat().filter(k=>(oppRel(k)&&useOf(k))||k in f.r),spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
   keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k==='st:rc'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].rc!=null))&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)));
   if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...[...Object.values(OPGRP()).flat(),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)))}
-  const chip=k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';let nm=S.ftab==='sug'&&/^op:(pt|z|sh)/.test(k)?'Def vs '+fName(k,p):fName(k,p);if(S.ftab==='opp'&&S.ftf&&k.startsWith('op:')&&tfHas(o,p,k.slice(3)))nm=`L${S.ftf} `+nm;
+  const chip=k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';let nm=S.ftab==='sug'&&/^op:(pt|z|sh)/.test(k)?'Def vs '+fName(k,p):fName(k,p);if(S.ftab==='opp'&&S.ftf&&k.startsWith('op:')&&tfHas(o,p,k.slice(3)))nm=`L${S.ftf} `+nm;else if(!S.ftf&&k.startsWith('op:sh'))nm='L10 '+nm;
     if(k.startsWith('op:')){const r=oppRank(o,p,k.slice(3),S.ftf);if(r)tag=rk(r)}
     if(k==='sp:h2h')tag=`<b>${esc(o)}</b>`;
     if(k.startsWith('gm:')&&!fBounds(k,p))tag='<b style="color:var(--mut)">sem dados</b>';

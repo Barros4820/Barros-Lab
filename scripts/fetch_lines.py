@@ -210,7 +210,7 @@ def main():
             if p["key"] == "_game":
                 hist.setdefault("_games", {}).setdefault(f'{p["away"]}|{p["home"]}', {}).setdefault(d, {})[p["mk"]] = [p["open"], p["cur"]]
             else:
-                hist.setdefault(p["key"], {}).setdefault(p["mk"], {})[d] = [p["open"], p["cur"]]
+                hist.setdefault(p["key"], {}).setdefault(p["mk"], {})[d] = [p["open"], p["cur"], p.get("o"), p.get("u")]  # + odds de fecho (over, under)
             del props[k]
 
     os.makedirs(DATA, exist_ok=True)

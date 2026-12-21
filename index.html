@@ -79,6 +79,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
   <a class="vt" href="#onoff" data-view="onoff" role="tab">🔄 On/Off</a>
   <a class="vt" href="#rotations" data-view="rotations" role="tab">🔁 Rotations</a>
   <a class="vt" href="#archetypes" data-view="archetypes" role="tab">🧬 Archetypes</a>
+  <a class="vt" href="#projecoes" data-view="proj" role="tab">🎯 Projeções</a>
 </div></nav>
 <style>
 .sbar{display:flex;gap:6px}.sbar select{flex:1 1 0;min-width:0;width:auto}
@@ -150,6 +151,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 <section class="card hoje" id="hoje"></section>
 <section class="card oo" id="oo"></section>
 <section class="card rot" id="rot"></section>
+<section class="card pj" id="pj"></section>
 <section class="card arc" id="arc"></section>
 <style>
 .card{background:var(--pn);border-radius:14px;padding:14px 16px;margin-bottom:14px}
@@ -184,6 +186,21 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .oob{background:rgba(79,124,255,.12);border-color:rgba(79,124,255,.5);color:#8fb0ff}#app.oo-on .oob{background:#4f7cff;color:#fff}#app.oo-on .oob small{color:#fff}
 #app.oo-on main>.oo{display:block}#app.oo-on main>*:not(.oo):not(.sopen){display:none!important}
 .rot{display:none}#app.rot-on main>.rot{display:block}#app.rot-on main>*:not(.rot):not(.sopen){display:none!important}
+.pj{display:none}#app.pj-on main>.pj{display:block}#app.pj-on main>*:not(.pj):not(.sopen){display:none!important}#app.pj-on{grid-template-columns:minmax(0,1fr)}#app.pj-on .side{display:none}
+.pj h2{margin:0 0 4px}.pjsel{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.pjsel button{border:1px solid var(--bd);background:var(--bg);color:var(--mut);border-radius:8px;padding:7px 12px;font:700 13px Inter,sans-serif;cursor:pointer}.pjsel button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.pjcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.pjcols{grid-template-columns:1fr}}
+.pjcol h3{margin:0 0 8px;font:800 15px Inter,sans-serif;letter-spacing:.03em}.pjcol.o h3{color:var(--hit)}.pjcol.u h3{color:#ff6fa8}
+.pjr{display:grid;grid-template-columns:minmax(0,1.6fr) .8fr .7fr .7fr .8fr;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid var(--bd);background:#0b0c0e;border-radius:10px;padding:9px 12px;margin-bottom:6px;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}.pjr:hover{border-color:#3a3c44}
+.pjr small{color:var(--mut);font-weight:600;display:block;margin-top:2px}.pjr b{font-size:14px}.pjr .n{text-align:right}.pjr .e.good{color:var(--hit)}.pjr .e.bad{color:var(--miss)}
+.pjh{display:grid;grid-template-columns:minmax(0,1.6fr) .8fr .7fr .7fr .8fr;gap:8px;padding:0 12px 4px;color:var(--mut);font:700 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase}.pjh .n{text-align:right}
+.pjcard{border:1px solid var(--bd);border-radius:16px;background:#08090b;padding:18px;margin:6px 0 18px}.pjtop{display:flex;justify-content:space-between;align-items:center;gap:12px}.pjtop h3{margin:0;font:800 22px Barlow,sans-serif}.pjtop small{color:var(--mut);font:600 13px Inter,sans-serif}
+.pjpick{border-radius:14px;padding:16px;margin:14px 0;border:1px solid rgba(16,211,95,.35);background:linear-gradient(180deg,rgba(16,211,95,.10),rgba(16,211,95,.03))}.pjpick.u{border-color:rgba(255,80,150,.4);background:linear-gradient(180deg,rgba(255,80,150,.12),rgba(255,80,150,.03))}
+.pjpick .lb{color:var(--mut);font:800 11px Inter,sans-serif;letter-spacing:.12em}.pjbig{display:flex;align-items:center;gap:14px;margin:8px 0 12px}.pjbig span{background:var(--hit);color:#04220f;font:900 30px Barlow,sans-serif;border-radius:999px;padding:4px 20px}.pjpick.u .pjbig span{background:#ff5c9e;color:#2a0614}.pjbig b{font:800 19px Inter,sans-serif}
+.pjt3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pjt{border:1px solid var(--bd);border-radius:12px;background:#0d0e11;padding:11px 13px}.pjt i{display:block;font-style:normal;color:var(--mut);font:800 10.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.pjt b{display:block;font:800 24px Barlow,sans-serif;margin-top:4px}.pjt small{color:var(--mut);font:600 12px Inter,sans-serif}
+.pjbar{height:7px;border-radius:9px;background:#1b1d23;margin:12px 0 10px;overflow:hidden}.pjbar div{height:100%;background:var(--hit)}.pjpick.u .pjbar div{background:#ff5c9e}
+.pjsig{list-style:none;margin:6px 0 0;padding:0}.pjsig li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font:500 14px Inter,sans-serif}.pjsig li i{flex:0 0 22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800}.pjsig li i.y{background:rgba(16,211,95,.18);color:var(--hit)}.pjsig li i.n{background:rgba(255,80,150,.15);color:#ff6fa8}
+.pjgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}@media(max-width:700px){.pjgrid,.pjt3{grid-template-columns:1fr 1fr}}
+.pjl5{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:8px;position:relative;border-top:1px dashed transparent}.pjl5 div{flex:1;border-radius:8px 8px 3px 3px;position:relative;min-height:4px}.pjl5 div em{position:absolute;top:-18px;left:0;right:0;text-align:center;font-style:normal;font:700 12px Inter,sans-serif;color:var(--ink)}.pjl5 .ln{position:absolute;left:0;right:0;border-top:2px dashed #4f7cff}
 .arc{display:none}#app.arc-on main>.arc{display:block}#app.arc-on main>*:not(.arc):not(.sopen){display:none!important}
 #app.arc-on .side .sbar,#app.arc-on .side #sq,#app.arc-on .side #glist{display:none}
 .arcmenu{display:none;flex-direction:column;gap:6px;margin-top:2px}#app.arc-on .side .arcmenu{display:flex}
@@ -1122,13 +1139,72 @@ function renderArc(){const el=$('#arc');if(!el)return;
     <p class="fine">Spot-up e PnR são sempre da época toda porque a NBA.com não os dá por últimos jogos. Os valores vão de 0.000 a 1.000; 1.000 = a defesa que mais concede nessa área.</p>
     <div class="atabs"><button data-atab="arch" class="${A.tab==='arch'?'on':''}">Archetypes</button><button data-atab="sc" class="${A.tab==='sc'?'on':''}">Single Coverage</button></div>${body}`;renderArcMenu()}
 document.addEventListener('change',e=>{if(!S.arc)return;const id=e.target.id;if(id==='arcsel'){S.arc.id=e.target.value;S.arc.sk=null;S.arc.sd=-1;renderArc()}else if(id==='arctf'){S.arc.tf=e.target.value;renderArc()}});
-function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':a.classList.contains('arc-on')?'archetypes':'players';document.querySelectorAll('.vt[data-view]').forEach(b=>{const o=b.dataset.view===v;b.classList.toggle('on',o);b.setAttribute('aria-selected',o?'true':'false')})}
+/* ===== Projeções: ritmo L10 por minuto × minutos L10 × matchup (½ do efeito vs posição); hit chance calibrada com o backtest ===== */
+const PJMK=[['pts','Pontos',['pts']],['reb','Ressaltos',['reb']],['ast','Assistências',['ast']],['tpm','Triplos',['tpm']],['pra','PRA',['pts','reb','ast']],['pr','Pts+Reb',['pts','reb']],['pa','Pts+Ast',['pts','ast']],['ra','Reb+Ast',['reb','ast']]];
+const PJPOIS={reb:1,ast:1,tpm:1,ra:1};
+// backtest 7–20 dez (8030 linhas de fecho): a confiança "crua" exagera muito → encolhe-se para o que acertou de facto
+const PJK={pts:.13,reb:.2,ast:.2,tpm:.3,pra:.05,pr:.05,pa:.05,ra:.2};
+S.pjm='all';S.pjsel=null;
+function pjLg(){if(pjLg.c)return pjLg.c;const o={};for(const pos of 'GFC'){o[pos]={};for(const st of ['pts','reb','ast','tpm']){const v=Object.values(DEF).map(D=>((D.posv||{})[pos]||{})[st]).filter(x=>x!=null);o[pos][st]=v.length?v.reduce((a,x)=>a+x,0)/v.length:null}}return pjLg.c=o}
+function pjPois(k,l){if(k<0)return 0;let t=Math.exp(-l),s=t;for(let i=1;i<=k;i++){t*=l/i;s+=t}return Math.min(s,1)}
+function pjN(x){const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x/2);return .5*(1+(x>=0?y:-y))}
+function pjProj(p,mk){const def=PJMK.find(x=>x[0]===mk),comp=def[2],gm=GAMES.find(x=>x.a===p.team||x.h===p.team),o=gm?(gm.a===p.team?gm.h:gm.a):null;if(!o||!DEF[o])return null;
+  const rows=LOG[p.team].filter(G=>G.rows[p.id]&&G.rows[p.id].min>0).map(G=>G.rows[p.id]);if(rows.length<5)return null;
+  const l=rows.slice(-10),mins=l.reduce((a,r)=>a+r.min,0),pmin=mins/l.length,pos=(p.pos||'F')[0],pv=(DEF[o].posv||{})[pos]||{},LGV=pjLg()[pos]||{};
+  let mu=0;const fac={};for(const s of comp){const rate=l.reduce((a,r)=>a+(r[s]||0),0)/mins,f=LGV[s]&&pv[s]!=null?1+.5*(pv[s]/LGV[s]-1):1;fac[s]=f;mu+=rate*pmin*f}
+  const vals=l.map(r=>comp.reduce((a,s)=>a+(r[s]||0),0)),avg=vals.reduce((a,x)=>a+x,0)/vals.length,sd=Math.max(Math.sqrt(vals.reduce((a,x)=>a+(x-avg)**2,0)/vals.length),Math.sqrt(Math.max(mu,1)));
+  const L=(p.lines||{})[mk];if(!L||L.cur==null)return null;const line=L.cur;
+  const raw=PJPOIS[mk]?1-pjPois(Math.floor(line),Math.max(mu,.05)):1-pjN((line-mu)/Math.max(sd,.5));
+  const over=raw>=.5,rc=over?raw:1-raw,I=x=>x==null?null:(x<0?-x/(-x+100):100/(x+100)),odd=over?L.o:L.u,imp=I(odd),io=I(L.o),iu=I(L.u),
+    pm=io!=null&&iu!=null?(over?io:iu)/(io+iu):.5,cal=pm+PJK[mk]*(rc-pm);  // encolhe para a probabilidade do mercado (sem margem da casa), como no backtest
+  const all=rows.map(r=>comp.reduce((a,s)=>a+(r[s]||0),0)),seasonMin=rows.reduce((a,r)=>a+r.min,0)/rows.length;
+  // linha muito longe do que ele tem feito = a casa sabe de algo (lesões, papel novo): fora das listas, para não enganar
+  const role=line>=3&&Math.abs(mu-line)>.4*line;
+  return {role,p,o,mk,name:def[1],comp,mu,line,over,raw:rc,cal,odd,imp,edge:imp!=null?cal-imp:null,pmin,seasonMin,l10:vals,all,fac,pos,pv,LGV,L}}
+function pjAll(){const out=[];for(const g of GAMES)for(const t of [g.a,g.h])for(const p of (TEAMS[t]||{p:[]}).p){const iq=injOf(p);if(iq&&/out/i.test(iq.status))continue;
+  for(const [mk] of PJMK){if(S.pjm!=='all'&&S.pjm!==mk)continue;const L=(p.lines||{})[mk];if(L&&fdSus(L))continue;const r=pjProj(p,mk);if(r)out.push(r)}}return out}
+function pjRow(r){const d=r.mu-r.line;return `<button class="pjr" data-pj="${r.p.id}|${r.mk}"><span><b>${esc(r.p.name)}</b><small>${esc(r.p.team)} vs ${esc(r.o)} · ${esc(r.name)}</small></span><span><b>${r.over?'O':'U'} ${fmt(r.line)}</b><small>${r.odd!=null?sgn(r.odd):'—'}</small></span><span class="n"><b>${r.mu.toFixed(1)}</b><small>${d>=0?'+':''}${d.toFixed(1)}</small></span><span class="n"><b>${Math.round(100*r.cal)}%</b><small>odd ${r.imp!=null?Math.round(100*r.imp)+'%':'—'}</small></span><span class="n e ${r.edge==null?'':r.edge>0?'good':'bad'}"><b>${r.edge!=null?(r.edge>0?'+':'')+(100*r.edge).toFixed(1)+'%':'—'}</b><small>margem</small></span></button>`}
+function pjCard(r){const g=GAMES.find(x=>x.a===r.p.team||x.h===r.p.team),gl=(g&&g.gl)||{},u=!r.over,side=u?'UNDER':'OVER';
+  const k10=r.l10.filter(v=>u?v<r.line:v>r.line).length,sigs=[];
+  const d=r.mu-r.line;sigs.push([(u?d<0:d>0),`Projeção <b>${r.mu.toFixed(1)}</b> — ${Math.abs(d).toFixed(1)} ${d<0?'abaixo':'acima'} da linha de ${fmt(r.line)}.`]);
+  sigs.push([k10>=6,`Ficou ${u?'abaixo':'acima'} de ${fmt(r.line)} em <b>${k10} dos últimos ${r.l10.length}</b> jogos.`]);
+  if(r.comp.length===1&&r.pv[r.comp[0]]!=null&&r.LGV[r.comp[0]]){const s0=r.comp[0],x=r.pv[s0],lg=r.LGV[s0],pc=100*(x/lg-1);if(Math.abs(pc)>=5)sigs.push([u?pc<0:pc>0,`${esc(r.o)} permite <b>${x.toFixed(1)}</b> a ${r.pos} (liga ${lg.toFixed(1)}) — matchup ${pc>0?'favorável':'difícil'}.`])}
+  const dm=r.pmin-r.seasonMin;if(Math.abs(dm)>=1.5)sigs.push([u?dm<0:dm>0,`Minutos recentes <b>${r.pmin.toFixed(1)}</b> vs ${r.seasonMin.toFixed(1)} na época — ${dm>0?'mais':'menos'} tempo em campo.`]);
+  const outs=(TEAMS[r.p.team]||{p:[]}).p.filter(q=>q.id!==r.p.id&&injOf(q)&&/out/i.test(injOf(q).status)).length;if(outs)sigs.push([!u,`<b>${outs} ${outs===1?'colega OUT':'colegas OUT'}</b> — mais bola para distribuir.`]);
+  if(r.role)sigs.push([false,`Linha muito longe da projeção — a casa deve esperar <b>outro papel hoje</b> (lesões, titularidade). Cuidado.`]);
+  const iq=injOf(r.p);if(iq&&/quest|doubt|prob/i.test(iq.status))sigs.push([false,`Listado <b>${esc(iq.status)}</b> — minutos incertos.`]);
+  const yes=sigs.filter(x=>x[0]).length;
+  const extra=r.mk==='reb'||r.mk==='ra'?['Reb chances','rc','por jogo, L10']:r.mk==='ast'||r.mk==='pa'?['Assist. potenciais','pa','por jogo, L10']:['Usage','usg','L10'];
+  const xr=LOG[r.p.team].filter(G=>G.rows[r.p.id]&&G.rows[r.p.id].min>0).slice(-10).map(G=>G.rows[r.p.id][extra[1]]).filter(v=>v!=null),xv=xr.length?xr.reduce((a,x)=>a+x,0)/xr.length:null;
+  let score='';if(g&&gl.total!=null&&gl.spread!=null){const hs=(gl.total-gl.spread)/2,as=gl.total-hs;score=`<div class="pjt"><i>Resultado esperado</i><b>${esc(g.a)} ${Math.round(as)} – ${Math.round(hs)} ${esc(g.h)}</b><small>pelo total e spread das casas</small></div>`}
+  const l5=r.l10.slice(-5),mx=Math.max(r.line,...l5,1)*1.15,col=v=>(u?v<r.line:v>r.line)?'linear-gradient(#9ef0be,#3fd07e)':'linear-gradient(#ff9cc4,#e0457f)';
+  const pv=r.comp.length===1&&r.pv[r.comp[0]]!=null?`<div class="pjt"><i>${esc(r.o)} permite</i><b>${r.pv[r.comp[0]].toFixed(1)}</b><small>a ${r.pos} · liga ${(r.LGV[r.comp[0]]||0).toFixed(1)}</small></div>`:`<div class="pjt"><i>Matchup</i><b>${Object.entries(r.fac).map(([s,f])=>`${s.toUpperCase()} ${f>=1?'+':''}${Math.round((f-1)*200)}%`).join(' · ')}</b><small>vs posição ${r.pos}, face à liga</small></div>`;
+  return `<div class="pjcard"><div class="pjtop"><div><h3>${esc(r.p.name)}</h3><small>${esc(r.name)} · ${esc(r.p.team)} vs ${esc(r.o)}</small></div><button class="hbtn" data-pjx="1" style="margin:0">✕</button></div>
+  <div class="pjpick${u?' u':''}"><div class="lb">A ESCOLHA</div><div class="pjbig"><span>${side} ${fmt(r.line)}</span><b>${esc(r.name)}</b></div>
+  <div class="pjt3"><div class="pjt"><i>Hit chance (calibrada)</i><b>${(100*r.cal).toFixed(1)}%</b><small>bruta ${(100*r.raw).toFixed(0)}%</small></div><div class="pjt"><i>Odd FanDuel</i><b>${r.odd!=null?sgn(r.odd):'—'}</b><small>${r.imp!=null?'implica '+(100*r.imp).toFixed(1)+'%':'sem odd'}</small></div><div class="pjt"><i>Projeção</i><b style="color:#7cc4ff">${r.mu.toFixed(1)}</b><small>margem ${r.edge!=null?(r.edge>0?'+':'')+(100*r.edge).toFixed(1)+'%':'—'}</small></div></div>
+  <div class="pjbar"><div style="width:${Math.round(100*r.raw)}%"></div></div>
+  <div class="lb">${yes} DE ${sigs.length} SINAIS A FAVOR DO ${side}</div><ul class="pjsig">${sigs.map(([ok,t])=>`<li><i class="${ok?'y':'n'}">${ok?'✓':'✕'}</i><span>${t}</span></li>`).join('')}</ul></div>
+  <div class="pjgrid"><div class="pjt"><i>Minutos</i><b>${r.pmin.toFixed(1)}</b><small>projeção (L10) · época ${r.seasonMin.toFixed(1)}</small></div>${pv}<div class="pjt"><i>Amostra</i><b>${r.l10.length}</b><small>jogos (ritmo por minuto)</small></div>
+  <div class="pjt"><i>${extra[0]}</i><b>${xv!=null?(extra[1]==='usg'?xv.toFixed(1)+'%':xv.toFixed(1)):'—'}</b><small>${extra[2]}</small></div>${score}<div class="pjt"><i>Média da época</i><b>${(r.all.reduce((a,x)=>a+x,0)/r.all.length).toFixed(1)}</b><small>${r.all.length} jogos · L10 ${(r.l10.reduce((a,x)=>a+x,0)/r.l10.length).toFixed(1)}</small></div></div>
+  <div class="pjt" style="margin-top:10px"><i>L5 · ${esc(r.name)} — ${l5.filter(v=>u?v<r.line:v>r.line).length}/5 ${u?'abaixo':'acima'} de ${fmt(r.line)}</i><div class="pjl5"><span class="ln" style="bottom:${100*r.line/mx}%"></span>${l5.map(v=>`<div style="height:${Math.max(4,100*v/mx)}%;background:${col(v)}"><em>${v}</em></div>`).join('')}</div></div>
+  <p class="hint" style="margin:10px 0 0"><button class="hbtn" data-p="${r.p.id}" data-hmk="${r.mk}" style="margin:0;padding:6px 12px">Abrir página do jogador</button></p></div>`}
+function renderPJ(){const el=$('#pj');if(!el)return;if(!GAMES.length){el.innerHTML='<h2>🎯 Projeções</h2><p class="hint">Sem jogos hoje.</p>';return}
+  const all=pjAll(),nrole=all.filter(r=>r.role).length,withOdd=all.filter(r=>r.edge!=null&&!r.role),ov=withOdd.filter(r=>r.over).sort((a,b)=>b.edge-a.edge||b.cal-a.cal),un=withOdd.filter(r=>!r.over).sort((a,b)=>b.edge-a.edge||b.cal-a.cal);
+  let card='';if(S.pjsel){const [id,mk]=S.pjsel.split('|');const p=Object.values(TEAMS).flatMap(T=>T.p).find(x=>String(x.id)===id);const r=p&&pjProj(p,mk);if(r)card=pjCard(r)}
+  const head='<div class="pjh"><span>Jogador</span><span>Linha</span><span class="n">Projeção</span><span class="n">Hit chance</span><span class="n">Margem</span></div>';
+  el.innerHTML=`<h2>🎯 Projeções</h2><p class="hint" style="margin:0">Ritmo por minuto nos últimos 10 jogos × minutos dos últimos 10, com metade do efeito do matchup por posição. A hit chance já vem <b>calibrada</b> com o backtest (7–20 dez, 8030 linhas de fecho): parte da probabilidade do mercado (odds sem a margem da casa) e só junta uma fração da nossa diferença — a versão "bruta" dizia 70% e acertava ~53%. Margem = hit chance − probabilidade da odd (com a margem da casa). Serve para escolher <b>por onde começar a analisar</b>, não para apostar às cegas.</p>
+  <div class="pjsel"><button data-pjm="all" aria-pressed="${S.pjm==='all'}">Todos</button>${PJMK.map(([k,n])=>`<button data-pjm="${k}" aria-pressed="${S.pjm===k}">${n}</button>`).join('')}</div>${card}
+  <div class="pjcols"><div class="pjcol o"><h3>🔥 MELHORES OVERS</h3>${head}${ov.slice(0,20).map(pjRow).join('')||'<p class="hint">Sem linhas com odds.</p>'}</div><div class="pjcol u"><h3>❄️ MELHORES UNDERS</h3>${head}${un.slice(0,20).map(pjRow).join('')||'<p class="hint">Sem linhas com odds.</p>'}</div></div>${nrole?`<p class="hint" style="margin-top:10px">⚠ ${nrole} linhas ficaram fora das listas: a linha está mais de 40% longe da projeção, o que costuma querer dizer que a casa espera outro papel hoje (lesões, titularidade). Vê esses jogadores na página deles.</p>`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pj],[data-pjm],[data-pjx]');if(!b||!b.closest('#pj'))return;
+  if(b.dataset.pjm){S.pjm=b.dataset.pjm;renderPJ();return}if(b.dataset.pjx){S.pjsel=null;renderPJ();return}S.pjsel=b.dataset.pj;renderPJ();$('#pj').scrollIntoView({behavior:'smooth'})});
+function updSportMenu(){const a=$('#app'),v=a.classList.contains('hoje-on')?'radar':a.classList.contains('oo-on')?'onoff':a.classList.contains('rot-on')?'rotations':a.classList.contains('arc-on')?'archetypes':a.classList.contains('pj-on')?'proj':'players';document.querySelectorAll('.vt[data-view]').forEach(b=>{const o=b.dataset.view===v;b.classList.toggle('on',o);b.setAttribute('aria-selected',o?'true':'false')})}
 function updSide(){const b=$('#sclose');if(!b)return;const h=$('#app').classList.contains('noside');b.textContent=h?'»':'«';b.title=b.ariaLabel=h?'Mostrar a barra lateral':'Esconder a barra lateral'}
-const VHASH={players:'jogadores',radar:'radar',onoff:'onoff',rotations:'rotations',archetypes:'archetypes'};
+const VHASH={players:'jogadores',radar:'radar',onoff:'onoff',rotations:'rotations',archetypes:'archetypes',proj:'projecoes'};
 const hashView=()=>{const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();return Object.keys(VHASH).find(k=>VHASH[k]===h)||null};
 function setHash(v){try{const u=location.pathname+location.search+(v&&v!=='players'?'#'+VHASH[v]:'');if(u!==location.pathname+location.search+location.hash)history.replaceState(null,'',u)}catch(e){}}
-function setView(v){setHash(v);const a=$('#app');a.classList.remove('hoje-on','oo-on','rot-on','arc-on');
-  if(v==='radar'){a.classList.add('hoje-on');renderHoje();renderGameMenu()}
+function setView(v){setHash(v);const a=$('#app');a.classList.remove('hoje-on','oo-on','rot-on','arc-on','pj-on');
+  if(v==='proj'){a.classList.add('pj-on');renderPJ();window.scrollTo(0,0)}
+  else if(v==='radar'){a.classList.add('hoje-on');renderHoje();renderGameMenu()}
   else if(v==='onoff'){a.classList.add('oo-on');renderOO()}
   else if(v==='rotations'){a.classList.add('rot-on');loadRot(()=>{renderRotMenu();renderRot()});window.scrollTo(0,0)}
   else if(v==='archetypes'){a.classList.add('arc-on');renderArc();window.scrollTo(0,0)}
@@ -1662,7 +1738,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.hp){S.hp=b.dataset.hp;renderHoje();return}
   if(b.dataset.mtm){S.mtm=b.dataset.mtm;renderHoje();return}
   if(b.dataset.hmk&&b.dataset.p){S.mk=b.dataset.hmk;ovDefault();renderMarkets()}
-  if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on')||$('#app').classList.contains('arc-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on','arc-on');setHash('players');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
+  if(b.dataset.p&&($('#app').classList.contains('hoje-on')||$('#app').classList.contains('oo-on')||$('#app').classList.contains('rot-on')||$('#app').classList.contains('arc-on')||$('#app').classList.contains('pj-on'))){$('#app').classList.remove('hoje-on','oo-on','rot-on','arc-on','pj-on');setHash('players');updSportMenu();requestAnimationFrame(draw);window.scrollTo(0,0)}
   if(b.dataset.gi!==undefined){const i=+b.dataset.gi;if(S.open.has(i))S.open.delete(i);else S.open.add(i);renderSide();return}
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}updSide();requestAnimationFrame(draw);return}
@@ -1744,7 +1820,7 @@ function fromReal(st,ln,hi){
     const h=hi&&hi[p.key];
     // jogo de hoje já começou: a linha sai do feed, mas o fecho ficou guardado → usa-o (marcado como fecho)
     if(h){const g=GG.find(x=>x.a===t||x.h===t);if(g&&Date.parse(g.utc)<=Date.now()){const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(g.utc));
-      for(const mk in h){const v=h[mk][d];if(v&&!p.lines[mk])p.lines[mk]={cur:v[1],open:v[0],o:null,u:null,start:g.utc,closed:true}}}}
+      for(const mk in h){const v=h[mk][d];if(v&&!p.lines[mk])p.lines[mk]={cur:v[1],open:v[0],o:v[2]??null,u:v[3]??null,start:g.utc,closed:true}}}}
     if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
   }
   const markB2B=gl=>{const ds=new Set(gl.map(G=>ymd(G.date)));for(const G of gl){const a=new Date(G.date),b=new Date(G.date);a.setDate(a.getDate()-1);b.setDate(b.getDate()+1);G.b2b2=ds.has(ymd(a));G.b2b1=ds.has(ymd(b))}};

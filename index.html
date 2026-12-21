@@ -233,6 +233,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-o
 .ooc button.on[aria-pressed=true]{background:var(--hit);color:#000}.ooc button.off[aria-pressed=true]{background:var(--miss);color:#fff}
 .ootw{overflow-x:auto}.oot{width:100%;border-collapse:collapse;font:500 12.5px "JetBrains Mono",Inter,monospace;min-width:900px}.oot th{position:sticky;top:0;background:#2b2e36;color:#fff;font:800 11px Barlow,Inter,sans-serif;text-transform:uppercase;padding:9px 6px;cursor:pointer;text-align:right;white-space:nowrap}.oot th:first-child,.oot td:first-child{text-align:left}
 .oot td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:right;font-variant-numeric:tabular-nums}.oot td:first-child button{background:none;border:0;color:#8fb0ff;font:700 13px Inter,sans-serif;cursor:pointer;padding:0}.oot tr.dim td{opacity:.45}
+.oocmp{margin-top:18px}.oocmp h3{margin:0 0 4px;font:800 16px Barlow,sans-serif;border-left:3px solid var(--hit);padding-left:9px}.oocmp td.good{color:var(--hit)}.oocmp td.bad{color:var(--miss)}
 .ooproj{background:var(--bg);border-radius:10px;padding:12px;margin-top:14px}.ooproj h3{margin:0 0 10px;font:800 15px Barlow,Inter,sans-serif;text-transform:uppercase}.oopg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
 .oopg div{background:#1c1e24;border-radius:8px;padding:8px 10px;font:500 12px Inter,sans-serif;color:var(--mut)}.oopg b{display:block;color:var(--ink);font:800 18px Inter,sans-serif}.oopg em{font-style:normal;font-weight:700}
 .bw{margin-top:10px;font:500 12px Inter,sans-serif;color:var(--mut)}.bw .t{display:inline-block;border-radius:4px;padding:2px 7px;font-weight:700;margin:0 4px}
@@ -910,7 +911,23 @@ function renderOO(){loadOO();if(!OO||OO==='a'){$('#oo').innerHTML='<h2>On/Off</h
   ${rows.map(x=>`<tr><td>${byId[x.id]?`<button data-p="${x.id}">${esc(x.nm)}</button>`:esc(x.nm)}</td>${OOK.map(([c])=>`<td>${c==='min'&&S.oo.per!=='36'?f1(x.r._t):f1(x.r[c])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="18" class="hint">Sem minutos com esta combinação.</td></tr>`}</tbody></table></div>
   <p class="hint">MIN = minutos totais nestas condições. Estatísticas ${S.oo.per==='36'?'por 36 minutos em campo':'por jogo (só os minutos que cumprem os filtros)'}; USG% = parte das posses da equipa que ele usa enquanto está em campo.</p>`;
   html+=ooProj(T,A,order,byId);
+  html+=ooCmp(T,A,order,byId);
   $('#oo').innerHTML=html}
+// tabela de comparação: cada colega com os filtros escolhidos vs a época (mesma janela), ajustado aos minutos normais dele
+function ooCmp(T,A,order,byId){const sel=Object.entries(S.oo.sel);if(!sel.length)return '';
+  const keep=S.oo.sel;S.oo.sel={};const B=ooAgg(T).A;S.oo.sel=keep;
+  const off=sel.filter(([,v])=>v==='off').map(([i])=>lastName(T.names[i]||'')),on=sel.filter(([,v])=>v==='on').map(([i])=>lastName(T.names[i]||''));
+  const ttl=[off.length?off.join(' + ')+' OFF':'',on.length?on.join(' + ')+' ON':''].filter(Boolean).join(' · ');
+  const K=OOK.filter(([c])=>c!=='min'),mn=S.oo.cmin||0;
+  const rate=(a,j)=>a.s[j]*60/a.secs,PCT={usg:1,tp:1,fg:1};
+  const rows=order.filter(i=>A[i]&&B[i]&&A[i].secs/60>=Math.max(mn,1)).map(i=>{const a=A[i],b=B[i],mpg=b.secs/60/b.g,ra=ooRowPM(a),rb=ooRowPM(b),d={};
+      for(const [c] of K)d[c]=PCT[c]?ra[c]-rb[c]:(ra[c]-rb[c])*mpg;return {i,id:T.ids[i],nm:T.names[i],m:a.secs/60,d}}).sort((x,y)=>y.m-x.m);
+  if(!rows.length)return '';
+  const cl=v=>Math.abs(v)<0.05?'':v>0?'good':'bad',f=v=>(Math.abs(v)<0.05?'0.0':(v>0?'+':'')+v.toFixed(1));
+  return `<div class="oocmp"><h3>Comparação: ${esc(ttl)} vs época</h3><p class="hint" style="margin:0 0 8px">Como cada colega rende nestas condições face à média da época (${S.oo.n?'últimos '+S.oo.n+' jogos':'época toda'}), já ajustado aos minutos normais dele por jogo. USG%, 3P% e FG% em pontos percentuais. <label>Min. minutos <input id="oocmin" type="number" min="0" step="10" value="${mn}" style="width:70px"></label></p>
+  <div class="ootw"><table class="oot"><thead><tr><th>Jogador</th><th>MIN c/</th>${K.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr><td>${byId[x.id]?`<button data-p="${x.id}">${esc(x.nm)}</button>`:esc(x.nm)}</td><td>${x.m.toFixed(1)}</td>${K.map(([c])=>`<td class="${cl(x.d[c])}">${f(x.d[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+function ooRowPM(a){const[pts,reb,ast,fgm,fga,tpm,tpa,ftm,fta,tov]=a.s,f=60/a.secs;
+  return {usg:a.tp?100*(fga+0.44*fta+tov)/a.tp:0,pts:pts*f,reb:reb*f,ast:ast*f,tpm:tpm*f,tpa:tpa*f,tp:tpa?100*tpm/tpa:0,fgm:fgm*f,fga:fga*f,fg:fga?100*fgm/fga:0,ftm:ftm*f,fta:fta*f,pra:(pts+reb+ast)*f,pr:(pts+reb)*f,pa:(pts+ast)*f,ra:(reb+ast)*f}}
 function ooDefaults(){S.oo.sel={};const T=OO&&OO.data?OO.data[S.oo.t]:null;if(!T)return;T.ids.forEach((id,i)=>{const iq=INJ[nkey(T.names[i]||'')];if(iq&&/out/i.test(iq.status)&&(T.mins[id]||0)>=20)S.oo.sel[i]='off'});S.oo.pid=null;S.oo.pmin=null}
 function ooProj(T,A,order,byId){const cand=order.filter(i=>A[i]&&A[i].secs>=300);if(!cand.length)return '';
   if(S.oo.pid==null||!cand.includes(S.oo.pid))S.oo.pid=cand[0];const i=S.oo.pid,a=A[i],id=T.ids[i],p=byId[id];
@@ -984,10 +1001,15 @@ function radarMetrics(){if(RMET)return RMET;const ms=[],D=DEF||{};
   RSH.forEach((n,i)=>{
     ms.push({id:'shf'+i,n:`${n} — % dos lançamentos permitidos`,w:'L10',v:t=>(((D[t]||{}).shx||{})['10']||[])[i]?.f,dec:1,sh:p=>((p.shot||[])[i]||{}).f,mk:'pts'});
     ms.push({id:'shm'+i,n:`${n} — cestos permitidos/j`,w:'L10',v:t=>(((D[t]||{}).shx||{})['10']||[])[i]?.m,dec:1,sh:p=>((p.shot||[])[i]||{}).f,mk:'pts'})});
-  RZN.forEach((n,i)=>{const mk=i>=3?'tpm':'pts';
-    ms.push({id:'zf'+i,n:`${n} — % dos lançamentos permitidos`,w:'L10',v:t=>(((D[t]||{}).zl||{})['10']||[])[i]?.f,dec:1,sh:p=>((p.zone||[])[i]||{}).fa,mk});
-    ms.push({id:'zm'+i,n:`${n} — cestos permitidos/j`,w:'L10',v:t=>(((D[t]||{}).zl||{})['10']||[])[i]?.m,dec:1,sh:p=>((p.zone||[])[i]||{}).fa,mk})});
+  // zonas: tentativas por jogo (= cestos ÷ FG%, como o PropsMadness) e cestos; os dois cantos juntos
+  const zl10=(t,i)=>(((D[t]||{}).zl||{})['10']||[])[i],zfga=z=>z&&z.m!=null&&z.fg?z.m*100/z.fg:(z&&z.m===0?0:null);
+  [[[0],'Zona restrita','pts'],[[1],'Garrafão (fora da RA)','pts'],[[2],'Meia-distância','pts'],[[3,4],'Triplos de canto','tpm'],[[5],'Acima do arco 3','tpm']].forEach(([ix,n,mk])=>{
+    const sum=f=>t=>{let a=0;for(const i of ix){const v=f(zl10(t,i));if(v==null)return null;a+=v}return a},sh=p=>ix.reduce((a,i)=>a+(((p.zone||[])[i]||{}).fa||0),0);
+    ms.push({id:'za'+ix.join(''),n:`${n} — tentativas permitidas/j`,w:'L10',v:sum(zfga),dec:1,sh,mk});
+    ms.push({id:'zm'+ix.join(''),n:`${n} — cestos permitidos/j`,w:'L10',v:sum(z=>z?z.m:null),dec:1,sh,mk})});
   Object.entries(RPTN).forEach(([k,n])=>ms.push({id:'pt'+k,n:`${n} — pontos permitidos/j`,w:'época',v:t=>(((D[t]||{}).ptx||{})[k]||{}).pts,dec:1,sh:p=>ptShare(p,k),mk:'pts'}));
+  ms.push({id:'opts',n:'Pontos sofridos/j',w:'L10',v:t=>((((D[t]||{}).arx||{})['10'])||{}).opts,dec:1,lines:'pts',mk:'pts'});
+  ms.push({id:'oast',n:'Assistências concedidas/j',w:'L10',v:t=>((((D[t]||{}).arx||{})['10'])||{}).oast,dec:1,lines:'ast',mk:'ast'});
   // ressaltos concedidos (L10): sem % por jogador — mostra quem tem linha de ressaltos (com a linha)
   [['rall','Ressaltos concedidos/j'],['orall','Ressaltos ofensivos concedidos/j'],['drall','Ressaltos defensivos concedidos/j']].forEach(([k,n])=>ms.push({id:'rb'+k,n,w:'L10',v:t=>((((D[t]||{}).arx||{})['10'])||{})[k],dec:1,lines:'reb',mk:'reb'}));
   ['G','F','C'].forEach(pos=>Object.entries(RMK).forEach(([st,n])=>ms.push({id:'pv'+pos+st,n:`${n} a ${pos}`,w:'época',v:t=>((((D[t]||{}).posv||{})[pos])||{})[st],dec:1,pos,mk:st})));
@@ -1680,7 +1702,7 @@ $('#ov').addEventListener('change',e=>{S.ov=e.target.value;draw()});
 $('#fsq').addEventListener('input',e=>{S.fq=e.target.value;renderFilt()});
 try{if(localStorage.getItem('bl-nof')||matchMedia('(max-width:1100px)').matches)$('#cw').classList.add('nof')}catch(e){}
 document.addEventListener('change',e=>{if(e.target.id==='hcat'){S.hcat=e.target.value;renderHoje()}});
-document.addEventListener('change',e=>{const id=e.target.id;if(id==='ooteam'){S.oo.t=e.target.value;ooDefaults();renderOO()}else if(id==='oopl'){S.oo.pid=+e.target.value;S.oo.pmin=null;renderOO()}else if(id==='oomin'){S.oo.pmin=+e.target.value;renderOO()}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='ooteam'){S.oo.t=e.target.value;ooDefaults();renderOO()}else if(id==='oopl'){S.oo.pid=+e.target.value;S.oo.pmin=null;renderOO()}else if(id==='oocmin'){S.oo.cmin=+e.target.value||0;renderOO()}else if(id==='oomin'){S.oo.pmin=+e.target.value;renderOO()}});
 document.addEventListener('click',e=>{const c=$('#cmp');if(c&&!e.target.closest('#cmp,#cmpb'))c.remove()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#cmp')?.remove()});
 document.addEventListener('click',e=>{const th=e.target.closest('th[data-oos]');if(!th)return;const k=th.dataset.oos;if(k==='nm')return;if(S.oo.sort===k)S.oo.dir*=-1;else{S.oo.sort=k;S.oo.dir=-1}renderOO()});

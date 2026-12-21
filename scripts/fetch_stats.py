@@ -703,6 +703,8 @@ def main():
             fgm_o = sum(o.get("fgm") or 0 for o in opps)
             ax = arx.setdefault(str(n), {}).setdefault(a, {})
             ax["drtg"] = round(vals["defrtg"][a], 2)
+            ax["opts"] = round(sum(o["pts"] for o in opps) / k, 1)  # pontos sofridos por jogo
+            ax["oast"] = round(vals["ast"][a], 1)  # assistências concedidas por jogo
             if fgm_o:
                 vals["astp"][a] = sum(o["ast"] or 0 for o in opps) / fgm_o
                 ax["astp"] = round(100 * vals["astp"][a], 2)

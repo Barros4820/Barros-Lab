@@ -37,6 +37,7 @@ if (picks == null) { console.log('A página não deu picks (sem jogos ou dados p
 
 const db = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { picks: {} };
 db.picks = db.picks || {};
+for (const v of Object.values(db.picks)) { delete v.fbt; delete v.zbt; }  // a Betano deixou de ser registada
 const now = new Date().toISOString();
 let novos = 0;
 for (const p of picks) {
@@ -44,8 +45,8 @@ for (const p of picks) {
   const snap = { l: p.l, o: p.o, c: p.c, e: p.e, mu: p.mu, fr: p.fr, om: p.om, rk: p.rk, ts: now };
   if (!db.picks[k]) { db.picks[k] = { d: p.d, utc: p.utc, id: p.id, key: p.key, n: p.n, t: p.t, op: p.op, mk: p.mk, s: p.s, f: snap }; novos++; }
   db.picks[k].z = snap;
-  // casas portuguesas: 1.ª vez que as vimos com este pick (entrada) e a última antes do jogo (fecho)
-  for (const [src, f, z] of [['b22', 'f22', 'z22'], ['bbt', 'fbt', 'zbt']]) {
+  // 22bet: 1.ª vez que a vimos com este pick (entrada) e a última antes do jogo (fecho)
+  for (const [src, f, z] of [['b22', 'f22', 'z22']]) {
     const b = p[src]; if (!b || b.l == null) continue;
     const s2 = { ...b, ts: now };
     if (!db.picks[k][f]) db.picks[k][f] = s2;

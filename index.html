@@ -988,6 +988,8 @@ function radarMetrics(){if(RMET)return RMET;const ms=[],D=DEF||{};
     ms.push({id:'zf'+i,n:`${n} — % dos lançamentos permitidos`,w:'L10',v:t=>(((D[t]||{}).zl||{})['10']||[])[i]?.f,dec:1,sh:p=>((p.zone||[])[i]||{}).fa,mk});
     ms.push({id:'zm'+i,n:`${n} — cestos permitidos/j`,w:'L10',v:t=>(((D[t]||{}).zl||{})['10']||[])[i]?.m,dec:1,sh:p=>((p.zone||[])[i]||{}).fa,mk})});
   Object.entries(RPTN).forEach(([k,n])=>ms.push({id:'pt'+k,n:`${n} — pontos permitidos/j`,w:'época',v:t=>(((D[t]||{}).ptx||{})[k]||{}).pts,dec:1,sh:p=>ptShare(p,k),mk:'pts'}));
+  // ressaltos concedidos (L10): sem % por jogador — mostra quem tem linha de ressaltos (com a linha)
+  [['rall','Ressaltos concedidos/j'],['orall','Ressaltos ofensivos concedidos/j'],['drall','Ressaltos defensivos concedidos/j']].forEach(([k,n])=>ms.push({id:'rb'+k,n,w:'L10',v:t=>((((D[t]||{}).arx||{})['10'])||{})[k],dec:1,lines:'reb',mk:'reb'}));
   ['G','F','C'].forEach(pos=>Object.entries(RMK).forEach(([st,n])=>ms.push({id:'pv'+pos+st,n:`${n} a ${pos}`,w:'época',v:t=>((((D[t]||{}).posv||{})[pos])||{})[st],dec:1,pos,mk:st})));
   for(const m of ms){const vals=Object.keys(TEAMS).map(t=>[t,m.v(t)]).filter(x=>x[1]!=null&&!isNaN(x[1]));if(vals.length<10){m.skip=true;continue}
     const so=vals.map(x=>x[1]).sort((a,b)=>a-b),mid=so.length>>1;m.med=so.length%2?so[mid]:(so[mid-1]+so[mid])/2;
@@ -999,7 +1001,8 @@ function radarSide(def,att,under){const out=[],ps=radarPlayers(att);
   for(const m of radarMetrics()){const v=m.val[def];if(v==null||!m.med)continue;const ri=m.desc.indexOf(def),rank=under?m.n30-ri:ri+1;if(rank>5)continue;
     const pct=100*(v-m.med)/m.med;if(under?pct>-3:pct<3)continue;
     let chips;
-    if(m.pos)chips=ps.filter(p=>p.pos===m.pos&&p.lines&&p.lines[m.mk]).map(p=>({p,txt:fmt(p.lines[m.mk].cur),s:p.lines[m.mk].cur}));
+    if(m.lines)chips=ps.filter(p=>p.lines&&p.lines[m.lines]).map(p=>({p,txt:fmt(p.lines[m.lines].cur),s:p.lines[m.lines].cur}));
+    else if(m.pos)chips=ps.filter(p=>p.pos===m.pos&&p.lines&&p.lines[m.mk]).map(p=>({p,txt:fmt(p.lines[m.mk].cur),s:p.lines[m.mk].cur}));
     else chips=ps.map(p=>({p,s:m.sh(p)||0})).filter(x=>x.s>=15).map(x=>({...x,txt:Math.round(x.s)+'%'}));
     chips.sort((a,b)=>b.s-a.s);if(!chips.length)continue;
     out.push({m,v,rank,pct,chips:chips.slice(0,4)})}

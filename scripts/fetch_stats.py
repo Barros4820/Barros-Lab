@@ -725,6 +725,7 @@ def main():
                 vals["rall"][a] = (o_orb + o_drb) / len(gl)
                 vals["orall"][a] = o_orb / len(gl)
                 vals["drall"][a] = o_drb / len(gl)
+                ax["rall"], ax["orall"], ax["drall"] = round(vals["rall"][a], 1), round(vals["orall"][a], 1), round(vals["drall"][a], 1)
         try:
             for r in rows(call(leaguedashteamstats.LeagueDashTeamStats, season=season, measure_type_detailed_defense="Misc",
                                last_n_games=n, per_mode_detailed="PerGame")):

@@ -1,0 +1,50 @@
+// Regista os picks das listas de Projeções em data/picks.json.
+// Corre no GitHub Actions a seguir à recolha das linhas: abre o site (servido localmente) num Chrome sem janela
+// e lê window.BLpicks(), que aplica exatamente os mesmos filtros que as listas da página.
+// Cada pick guarda a 1.ª vez que apareceu (f = entrada) e a última vez antes do jogo (z).
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const OUT = path.join(ROOT, 'data', 'picks.json');
+const TYPES = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css' };
+
+const server = http.createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const f = path.join(ROOT, u === '/' ? 'index.html' : u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(8765, r));
+
+let picks = null;
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+try {
+  const page = await browser.newPage();
+  await page.route(u => !u.href.startsWith('http://localhost:8765/'), r => r.abort());  // só o próprio site (sem fotos nem fontes)
+  page.on('pageerror', e => console.log('erro na página:', e.message));
+  await page.goto('http://localhost:8765/index.html#projecoes', { waitUntil: 'domcontentloaded' });
+  for (let i = 0; i < 60 && picks == null; i++) {
+    await page.waitForTimeout(500);
+    picks = await page.evaluate(() => (window.BLpicks ? window.BLpicks() : null));
+  }
+} finally { await browser.close(); server.close(); }
+
+if (picks == null) { console.log('A página não deu picks (sem jogos ou dados por carregar).'); process.exit(0); }
+
+const db = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { picks: {} };
+db.picks = db.picks || {};
+const now = new Date().toISOString();
+let novos = 0;
+for (const p of picks) {
+  const k = `${p.d}|${p.id}|${p.mk}|${p.s}`;
+  const snap = { l: p.l, o: p.o, c: p.c, e: p.e, mu: p.mu, fr: p.fr, om: p.om, rk: p.rk, ts: now };
+  if (!db.picks[k]) { db.picks[k] = { d: p.d, utc: p.utc, id: p.id, key: p.key, n: p.n, t: p.t, op: p.op, mk: p.mk, s: p.s, f: snap }; novos++; }
+  db.picks[k].z = snap;
+}
+db.updated = now;
+fs.writeFileSync(OUT, JSON.stringify(db));
+console.log(`picks nas listas agora: ${picks.length} · novos: ${novos} · total registado: ${Object.keys(db.picks).length}`);

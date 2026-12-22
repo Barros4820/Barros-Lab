@@ -1151,6 +1151,7 @@ const PJPOIS={reb:1,ast:1,tpm:1,ra:1};
 // backtest 7–20 dez (8030 linhas de fecho): a confiança "crua" exagera muito → encolhe-se para o que acertou de facto
 const PJK0={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38};  // pesos usados no registo de picks desde 21 dez: não mudar, para a amostra do Histórico ser sempre a mesma
 const PJK=Object.fromEntries(Object.entries(PJK0).map(([k,v])=>[k,v/2]));  // metade (22 dez): com os pesos inteiros as listas previam 57.3% e acertavam 55.0%; com metade 53.6% e 55.5% (7–20 dez)
+const PJVER='2026-12-22';  // versão do modelo, gravada com cada projeção em data/proj: mudar esta data sempre que mudar a projeção ou os pesos
 const PJ_LG3=.357,PJ_LGA=.549;  // liga 26/27: % de 3 e conversão de assistências potenciais (para 'almofadar' amostras pequenas)
 S.pjm='all';S.pjsel=null;S.pjfresh=false;S.pjh=false;S.pj22=false;try{S.pj22=localStorage.getItem('bl-pj22')==='1'}catch(e){}var HIS={},PKS=null;S.pjmin={};  // minutos escolhidos à mão, por jogador
 function pjLg(){if(pjLg.c)return pjLg.c;const o={};for(const pos of 'GFC'){o[pos]={};for(const st of ['pts','reb','ast','tpm']){const v=Object.values(DEF).map(D=>((D.posv||{})[pos]||{})[st]).filter(x=>x!=null);o[pos][st]=v.length?v.reduce((a,x)=>a+x,0)/v.length:null}}return pjLg.c=o}
@@ -1202,6 +1203,14 @@ window.BLpicks=()=>{if(!LG||LG==='a'||!GAMES.length)return null;const sv=S.pjmin
     for(const sd of ['o','u'])q.filter(r=>(r.over?'o':'u')===sd).sort((a,b)=>b.edgeR-a.edgeR||b.calR-a.calR).forEach((r,i)=>rk[r.p.id+'|'+r.mk+'|'+sd]=i+1);
     return q.map(r=>{const g=GAMES.find(x=>x.a===r.p.team||x.h===r.p.team);if(!g||!g.utc||new Date(g.utc).getTime()<=now)return null;const sd=r.over?'o':'u',bk=b=>{const x=bkLine(r.p,b,r.mk);if(!x)return null;const a=x.alt&&x.l!==r.line&&x.alt[String(r.line)],o={l:x.l,o:sd==='o'?x.o:x.u,at:BK[b].at};if(a)o.fo=sd==='o'?a[0]:a[1];return o};
       return {b22:bk('22bet'),d:etDate(g.utc),utc:g.utc,id:r.p.id,key:r.p.key||null,n:r.p.name,t:r.p.team,op:r.o,mk:r.mk,s:sd,l:r.line,o:r.odd,c:+r.calR.toFixed(4),e:+r.edgeR.toFixed(4),cn:+r.cal.toFixed(4),en:+r.edge.toFixed(4),eb:r.b22&&r.b22.edge!=null?+r.b22.edge.toFixed(4):null,mu:+r.mu.toFixed(2),fr:r.fresh?1:0,om:r.addMin>=2?1:0,rk:rk[r.p.id+'|'+r.mk+'|'+sd]}}).filter(Boolean)}finally{S.pjmin=sv}};
+/* registo de TODAS as projeções com linha (também as que ficam fora das listas), para data/proj/AAAA-MM-DD.json; as regras de gravação estão em scripts/proj_store.mjs
+   p = [nome, equipa, adversário, início UTC, chave]; s = colunas PROJ_COLS, sem os minutos que faltam para o jogo */
+window.BLproj=()=>{if(!LG||LG==='a'||!GAMES.length)return null;const sv=S.pjmin;S.pjmin={};
+  try{const now=Date.now(),n=(x,d)=>x==null||!isFinite(x)?null:+x.toFixed(d);
+    return pjAll(true).map(r=>{const g=GAMES.find(x=>x.a===r.p.team||x.h===r.p.team);if(!g||!g.utc||new Date(g.utc).getTime()<=now)return null;
+      const L=r.L,b=bkLine(r.p,'22bet',r.mk),q=b?(b.l===r.line?[b.o,b.u]:(b.alt||{})[String(r.line)]):null,ov=x=>r.over?x:1-x,sh=pjShort(r);
+      return {d:etDate(g.utc),id:String(r.p.id),mk:r.mk,p:[r.p.name,r.p.team,r.o,g.utc,r.p.key||null],
+        s:[r.line,L.o??null,L.u??null,n(r.mu,2),n(r.pmin,1),n(ov(r.raw),3),n(ov(r.cal),3),n(r.addMin,1),b?b.l:null,b?b.o??null:null,b?b.u??null:null,b&&b.l!==r.line&&q?q[0]??null:null,b&&b.l!==r.line&&q?q[1]??null:null,(r.role?1:0)+(sh?2:0)+(r.edgeR!=null&&r.edgeR>0&&!r.role&&!sh?4:0),PJVER]}}).filter(Boolean)}finally{S.pjmin=sv}};
 function pjHist(el){if(!PKS){PKS='a';fetch('data/picks.json',{cache:'no-store'}).then(r=>r.ok?r.json():{picks:{}}).then(j=>{PKS=j||{picks:{}};renderPJ()}).catch(()=>{PKS={picks:{}};renderPJ()})}
   if(PKS==='a'||!LG||LG==='a')return '<p class="hint">A carregar o histórico…</p>';
   const C=LG.cols_p,ix=k=>C.indexOf(k),iP=ix('pid'),iD=ix('date'),iM=ix('min'),iT=ix('team'),RW={},TG=new Set();for(const r of LG.cur.p){RW[r[iP]+'|'+r[iD]]=r;TG.add(r[iT]+'|'+r[iD])}

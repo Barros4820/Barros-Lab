@@ -6,6 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { mergeProj } from './proj_store.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'data', 'picks.json');
@@ -20,7 +21,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(8765, r));
 
-let picks = null;
+let picks = null, proj = null;
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 try {
   const page = await browser.newPage();
@@ -31,6 +32,8 @@ try {
     await page.waitForTimeout(500);
     picks = await page.evaluate(() => (window.BLpicks ? window.BLpicks() : null));
   }
+  // todas as projeções; se falhar, os picks gravam-se na mesma
+  try { if (picks != null) proj = await page.evaluate(() => window.BLproj()); } catch (e) { console.log('projeções: erro na página:', e.message); }
 } finally { await browser.close(); server.close(); }
 
 if (picks == null) { console.log('A página não deu picks (sem jogos ou dados por carregar).'); process.exit(0); }
@@ -56,3 +59,16 @@ for (const p of picks) {
 db.updated = now;
 fs.writeFileSync(OUT, JSON.stringify(db));
 console.log(`picks nas listas agora: ${picks.length} · novos: ${novos} · total registado: ${Object.keys(db.picks).length}`);
+
+// todas as projeções, um ficheiro por dia de jogos (só se escreve quando há algo novo a guardar)
+try {
+  const DIR = path.join(ROOT, 'data', 'proj');
+  const days = {};
+  for (const r of proj || []) (days[r.d] = days[r.d] || []).push(r);
+  for (const [d, rows] of Object.entries(days)) {
+    const f = path.join(DIR, `${d}.json`);
+    const { db: out, n } = mergeProj(fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null, d, rows, Date.parse(now));
+    if (n) { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(f, JSON.stringify(out)); }
+    console.log(`projeções ${d}: ${rows.length} com linha · ${n} gravadas agora · ${Object.keys(out.r).length} no ficheiro`);
+  }
+} catch (e) { console.log('projeções: não gravadas:', e.message); }

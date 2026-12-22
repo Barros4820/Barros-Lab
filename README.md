@@ -13,3 +13,7 @@ Pesquisa de player props da NBA, para uso pessoal.
 1. **Chave da SharpAPI:** em Settings → Secrets and variables → Actions → New repository secret, crie `SHARPAPI_KEY` com a sua chave.
 2. **Site:** em Settings → Pages → Source, escolha "Deploy from a branch", depois `main` / `(root)`.
 3. **Primeira recolha:** em Actions, abra cada workflow e carregue em **Run workflow** para os correr pela primeira vez.
+
+## Registo de todas as projeções (`data/proj/AAAA-MM-DD.json`)
+
+Um ficheiro por dia de jogos, com todas as projeções que têm linha, incluindo as que ficam fora das listas. O robô das linhas guarda três momentos: a 1.ª vez, a 1.ª recolha a 10h ou menos do jogo e a última antes do jogo. As regras e o significado das colunas estão em `scripts/proj_store.mjs`. Os picks das listas continuam à parte, em `data/picks.json`. Sempre que a projeção ou os pesos mudarem, mudar também `PJVER` no `index.html`.

@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(8765, r));
 
-let picks = null, proj = null;
+let picks = null, proj = null, games = [];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 try {
   const page = await browser.newPage();
@@ -32,6 +32,7 @@ try {
     await page.waitForTimeout(500);
     picks = await page.evaluate(() => (window.BLpicks ? window.BLpicks() : null));
   }
+  try { if (picks != null) games = await page.evaluate(() => window.BLday()); } catch (e) { console.log('jogos do dia: erro na página:', e.message); }
   // todas as projeções; se falhar, os picks gravam-se na mesma
   try { if (picks != null) proj = await page.evaluate(() => window.BLproj()); } catch (e) { console.log('projeções: erro na página:', e.message); }
 } finally { await browser.close(); server.close(); }
@@ -56,8 +57,8 @@ for (const p of picks) {
     db.picks[k][z] = s2;
   }
 }
-// recomendados em teste (só acrescenta k.rec); se falhar, os picks gravam-se na mesma
-try { const { lockRec } = await import('./rec_store.mjs'); console.log(`recomendados em teste: ${lockRec(db.picks, picks, now)} novos`); } catch (e) { console.log('recomendados: não gravados:', e.message); }
+// Top do dia em teste (só acrescenta k.rec e db.top); se falhar, os picks gravam-se na mesma
+try { const { lockRec } = await import('./rec_store.mjs'); const r = lockRec(db, picks, games, now); console.log(`top do dia: ${r.top} escolhidos · ${r.novos} novos desde então`); } catch (e) { console.log('top do dia: não gravado:', e.message); }
 db.updated = now;
 fs.writeFileSync(OUT, JSON.stringify(db));
 console.log(`picks nas listas agora: ${picks.length} · novos: ${novos} · total registado: ${Object.keys(db.picks).length}`);

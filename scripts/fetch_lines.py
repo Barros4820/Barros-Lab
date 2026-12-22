@@ -5,7 +5,7 @@ guardada como abertura; quando o jogo começa, a última linha fica como fecho e
 Precisa da variável de ambiente SHARPAPI_KEY (guardada nos Secrets do repositório).
 """
 import json, os, re, sys, time, unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import requests
@@ -100,6 +100,32 @@ def load(path, default):
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         return default
+
+
+def fix_starts(props, cand, starts, now):
+    """Às vezes a SharpAPI não manda a hora do jogo. Usa a que vier depois, ou a de outra linha do mesmo jogo.
+    starts = {jogo: hora}, guardado em lines.json durante uns dias. Uma linha sem hora que só apareceu com o jogo a decorrer é apagada: não é abertura nem fecho."""
+    ts = lambda x: datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+    for k, x in [*props.items(), *cand.items()]:
+        if x.get("start"):
+            starts[k.split("|")[0]] = x["start"]
+    for k in list(props):
+        p, st = props[k], starts.get(k.split("|")[0])
+        if not p.get("start") and st:
+            p["start"] = st
+            if ts(p["open_at"]) >= ts(st):
+                del props[k]
+    return {e: t for e, t in starts.items() if now - ts(t) < timedelta(days=3)}
+
+
+def closed_day(k, p, now):
+    """Dia do jogo (hora de Nova Iorque) se ele já começou; None se ainda não. Sem hora, vale a data do código (..._2026-12-20_b3), quando esse dia já passou."""
+    try:
+        start = datetime.fromisoformat(str(p.get("start")).replace("Z", "+00:00"))
+        return start.astimezone(ET).date().isoformat() if start <= now else None
+    except ValueError:
+        m = re.search(r"_(\d{4}-\d\d-\d\d)(?:_|$)", k.split("|")[0])
+        return m[1] if m and m[1] < now.astimezone(ET).date().isoformat() else None
 
 
 def main():
@@ -201,23 +227,22 @@ def main():
         pass
 
     # Jogos que já começaram: a última linha passa a ser o fecho.
+    starts = fix_starts(props, cand, state.get("starts") or {}, now)
     for k in list(props):
         p = props[k]
-        try:
-            start = datetime.fromisoformat(str(p["start"]).replace("Z", "+00:00"))
-        except ValueError:
-            continue
-        if start <= now:
-            d = start.astimezone(ET).date().isoformat()
+        d = closed_day(k, p, now)
+        if d:
             if p["key"] == "_game":
                 hist.setdefault("_games", {}).setdefault(f'{p["away"]}|{p["home"]}', {}).setdefault(d, {})[p["mk"]] = [p["open"], p["cur"]]
             else:
-                hist.setdefault(p["key"], {}).setdefault(p["mk"], {})[d] = [p["open"], p["cur"], p.get("o"), p.get("u"), p.get("oo"), p.get("ou")]  # + odds de fecho e de abertura (over, under)
+                D = hist.setdefault(p["key"], {}).setdefault(p["mk"], {})
+                if p.get("start") or d not in D:  # sem hora, não substitui um fecho que já lá esteja
+                    D[d] = [p["open"], p["cur"], p.get("o"), p.get("u"), p.get("oo"), p.get("ou")]  # + odds de fecho e de abertura (over, under)
             del props[k]
 
     os.makedirs(DATA, exist_ok=True)
     with open(LINES, "w") as f:
-        json.dump({"updated": stamp, "book": BOOK, "props": props}, f, separators=(",", ":"))
+        json.dump({"updated": stamp, "book": BOOK, "starts": starts, "props": props}, f, separators=(",", ":"))
     with open(HIST, "w") as f:
         json.dump(hist, f, separators=(",", ":"))
     print(f"OK: {seen} linhas lidas, {len(props)} props abertas.")

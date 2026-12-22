@@ -1003,7 +1003,7 @@ function radarMetrics(){if(RMET)return RMET;const ms=[],D=DEF||{};
   // ressaltos concedidos (L10): sem % por jogador — mostra quem tem linha de ressaltos (com a linha)
   [['rall','Ressaltos concedidos/j'],['orall','Ressaltos ofensivos concedidos/j'],['drall','Ressaltos defensivos concedidos/j']].forEach(([k,n])=>ms.push({id:'rb'+k,n,w:'L10',v:t=>((((D[t]||{}).arx||{})['10'])||{})[k],dec:1,lines:'reb',mk:'reb'}));
   ['G','F','C'].forEach(pos=>Object.entries(RMK).forEach(([st,n])=>ms.push({id:'pv'+pos+st,n:`${n} a ${pos}`,w:'época',v:t=>((((D[t]||{}).posv||{})[pos])||{})[st],dec:1,pos,mk:st})));
-  for(const m of ms){const vals=Object.keys(TEAMS).map(t=>[t,m.v(t)]).filter(x=>x[1]!=null&&!isNaN(x[1]));if(vals.length<10){m.skip=true;continue}
+  for(const m of ms){const vals=Object.keys(D).map(t=>[t,m.v(t)]).filter(x=>x[1]!=null&&!isNaN(x[1]));if(vals.length<10){m.skip=true;continue}
     const so=vals.map(x=>x[1]).sort((a,b)=>a-b),mid=so.length>>1;m.med=so.length%2?so[mid]:(so[mid-1]+so[mid])/2;
     m.desc=[...vals].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);m.val=Object.fromEntries(vals);m.n30=vals.length}
   return RMET=ms.filter(m=>!m.skip)}

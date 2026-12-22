@@ -1,0 +1,78 @@
+# Handoff — Barros Lab
+
+## Objetivo
+Clone pessoal do PropsMadness/TheLAB para **props de jogadores da NBA**, com um modelo próprio de **projeções** que escolhe overs/unders com valor face às casas (FanDuel como referência, 22bet como casa onde se aposta).
+
+- Site: um único `index.html` estático no GitHub Pages — https://barros4820.github.io/Barros-Lab/
+- Repositório público: `Barros4820/Barros-Lab`
+- Páginas (separadores no topo, cada uma com hash próprio): Jogadores `#jogadores`, Radar `#radar`, On/Off `#onoff`, Rotations `#rotations`, Archetypes `#archetypes`, **Projeções `#projecoes`**.
+
+### Recolha de dados
+| O quê | Onde corre | Quando |
+|---|---|---|
+| Estatísticas NBA (jogos, minutos, tracking, defesa) → `stats.json`, `league.json`, `rebch.json`… | PC Windows / Mac do utilizador (`scripts/local_run.py`, faz commit e push sozinho) | Mac: launchd `com.barroslab.stats` de hora a hora; manual: `python3 scripts/local_run.py --force` |
+| Linhas FanDuel (SharpAPI) → `lines.json`, `history.json`; lesões → `injuries.json`; **registo de picks → `picks.json`** | GitHub Actions `lines.yml` | de 15 em 15 min, **24h** |
+| Linhas 22bet / Betano (OddsPapi) → `books.json` | GitHub Actions `books.yml`, disparado pelo cron-job.org | 22bet 8h30, 14h, 17h, 20h, 22h30 · Betano 16h, 20h, 22h30 |
+
+Comandos de recolha forçada:
+- Windows: `cd %USERPROFILE%\Barros-Lab && git pull && python scripts\local_run.py --force`
+- Mac: `cd ~/Barros-Lab && git pull && python3 scripts/local_run.py --force` (ou `launchctl kickstart -k gui/$(id -u)/com.barroslab.stats`; log em `~/Barros-Lab/local.log`)
+
+### Regras combinadas com o utilizador
+- **Não fazer alterações sem discutir primeiro** e dar opinião honesta (salvo pedido direto ou "avança").
+- Antes de adicionar melhorias ao modelo: **testar e reportar** se há mudança significativa.
+- Nunca pôr chaves/tokens no chat nem em ficheiros do repo (ficam nos GitHub Secrets `SHARPAPI_KEY`, `ODDSPAPI_KEY` e no header do cron-job.org). Não fazer scraping da Betano/Betclic (usar OddsPapi).
+- Respostas em português de Portugal.
+
+## Estado atual
+- Projeções a funcionar e publicadas, com **registo de picks e Histórico** ativos desde 21 dez. Os primeiros ~70 picks (jogos de 21 dez) estão à espera de resultado — aparecem avaliados depois da próxima recolha de estatísticas no PC/Mac.
+- Modelo atual (`pjProj` em `index.html`):
+  - minutos: média ponderada (meia-vida 5 jogos) + minutos extra por colega habitual OUT (por par, encolhido k=6) − blowout (−1.5%/ponto de spread acima de 7, para ≥24 min);
+  - ritmo por minuto ponderado (meia-vida 20) × ritmo do jogo (posses de `league.json`);
+  - matchup por posição a **25%**;
+  - triplos = tentativas × %3 almofadada `(Σ3PM + 250·0.357)/(Σ3PA + 250)`;
+  - assistências = assistências potenciais × conversão almofadada `(Σast + 60·0.549)/(Σpa + 60)`;
+  - binomial negativa para reb/ast/tpm/ra, normal para pts e combinados;
+  - hit chance calibrada para a probabilidade sem margem do mercado: `cal = pm + PJK[mk]·(raw − pm)`, `PJK={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38}`.
+- Filtros das listas (iguais no registo): margem > 0 (no registo), sem linhas FanDuel suspeitas, sem linhas "role" (|proj − linha| > 40% da linha, linha ≥ 3), **sem margem curta** (|proj − linha| < max(20% da linha, 0.3)).
+- Página mostra abertura vs linha atual, "⏳ por mexer" e botão "Só linhas por mexer".
+- Backtest (8842 linhas de fecho, 5 nov–20 dez): acerto ≥60% ≈ 55%; com distância ≥20% ≈ 59%.
+
+## Ficheiros
+- `index.html` — todo o site (HTML/CSS/JS). Zonas principais das Projeções: `PJMK`, `PJK`, `pjProj`, `pjAll(allMk)`, `pjShort`, `window.BLpicks` (export para o registo), `pjHist` (Histórico), `pjRow`, `pjCard`, `renderPJ`.
+- `scripts/record_picks.mjs` — abre o site num Chrome sem janela (playwright-core, Chrome do runner), lê `window.BLpicks()` e junta em `data/picks.json` (`f` = entrada, `z` = última antes do jogo, `f22`/`z22` = 22bet). Teste local: `CHROME_PATH=/caminho/chrome node scripts/record_picks.mjs`.
+- `.github/workflows/lines.yml` — linhas FanDuel + lesões + registo de picks (cron `*/15 * * * *`).
+- `scripts/fetch_lines.py` — FanDuel via SharpAPI; escolhe a linha mais equilibrada; histórico `[abertura, fecho, odd over, odd under]` (odds de fecho só desde 21 dez). A abertura só passa para `history.json` quando o jogo começa; antes disso está em `lines.json` (`open`, `open_at`).
+- `scripts/fetch_books.py`, `.github/workflows/books.yml` — 22bet/Betano via OddsPapi (`SLOTS`).
+- `scripts/fetch_stats.py`, `scripts/local_run.py` — estatísticas (corre no PC/Mac).
+- `data/*.json` — dados (`stats.json` só tem as equipas que jogam hoje; `league.json` tem a época toda).
+- Backtests (fora do repo, na sessão): `/tmp/bt/eval9.py` … `eval13.py`, snapshots em `/tmp/bt/snap/`. Se se perderem, reconstruir a partir de `league.json` + `history.json` + snapshots de `stats.json` tirados dos commits do git.
+
+## O que mudou (últimos commits)
+- `116414f`… `eb0d2ea` — página Projeções, minutos ponderados, lesões por par, minutos editáveis, blowout, ritmo, binomial negativa.
+- `b982187` — matchup 25%, triplos por tentativas, assistências por potenciais, recalibração, abertura e "⏳ por mexer".
+- `364cf07` — fora das listas as linhas com margem curta.
+- `5c17c89` — registo de picks (`picks.json`) e botão 📒 Histórico.
+- `b06d85b` — acerto na entrada, na abertura e no fecho; lucro no fecho.
+- `81f5513` / `38ee023` — linha e odd da 22bet no registo e no Histórico (Betano retirada do registo).
+- `61109f2` — abertura visível antes do jogo (lida de `lines.json`).
+- `73cbc24` — recolha de linhas FanDuel 24h.
+
+## Tentativas falhadas (testadas e não melhoram)
+- Matchup a 50% (0% ≈ 25% > 50%).
+- Redistribuição genérica de minutos por lesão e "usage boost" (pioram); filtro de minutos mínimos (piora).
+- Ressaltos por rebound chances × conversão (pior do que o ritmo normal).
+- Back-to-back: titulares não perdem minutos; somar minutos a suplentes no B2B não melhora. Casa/fora sem efeito útil.
+- Distribuição assimétrica (binomial negativa) nos pontos e combinados (pior em acerto e log-loss).
+- Baixar o corte das linhas "role" para 30% (fica igual/pior). As linhas >40% até acertaram mais no teste, mas são poucas e o teste é otimista (sabe quem não jogou).
+- Distância mínima de 15% (quase não muda); 20% é que funciona.
+- Viés para o under na NBA: não existe em geral (50.9%); só ressaltos 53.5% (no limite do vig).
+- Score de matchup da tabela Matchups: nenhuma versão bate as linhas de fecho.
+- 22bet: faltam props porque o feed às vezes não traz um jogo inteiro (ex.: MIL@SAS a 21 dez) e a 22bet tem menos mercados por jogador. O utilizador **não quis** recolha extra às 23h45 nem diagnóstico por jogo.
+
+## Próximo passo
+1. Depois da recolha de estatísticas de 22 dez, abrir Projeções → 📒 Histórico e confirmar que os picks de 21 dez ficam avaliados (ganhou/perdeu/anulado, abertura, fecho, 22bet).
+2. Deixar acumular 1–2 semanas (~300–600 picks) e analisar: CLV, acerto entrada vs abertura vs fecho, lucro na 22bet, grupos (⏳ por mexer, margem, top 20, 🩹 colega OUT).
+3. Ideia aprovada em princípio mas por fazer: **selo "🩹 colega OUT"** quando o ajuste de lesões sobe os minutos ≥2 (no teste, overs ≥60% acertaram 60.3% vs 52.3%), só com jogadores confirmados OUT. Já é registado no campo `om` dos picks.
+4. Refazer a calibração (`PJK`) e o teste do CLV com as odds de fecho que agora ficam guardadas.
+5. Opcional: tirar a Betano também da "Diferença de linhas"/recolha, se o utilizador quiser.

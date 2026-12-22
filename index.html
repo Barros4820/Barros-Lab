@@ -1202,7 +1202,9 @@ function pjHist(el){if(!PKS){PKS='a';fetch('data/picks.json',{cache:'no-store'})
   if(PKS==='a'||!LG||LG==='a')return '<p class="hint">A carregar o histórico…</p>';
   const C=LG.cols_p,ix=k=>C.indexOf(k),iP=ix('pid'),iD=ix('date'),iM=ix('min'),iT=ix('team'),RW={},TG=new Set();for(const r of LG.cur.p){RW[r[iP]+'|'+r[iD]]=r;TG.add(r[iT]+'|'+r[iD])}
   const I=x=>x==null?null:(x<0?-x/(-x+100):100/(x+100)),pay=o=>o==null?.909:(o>0?o/100:100/-o),CM=Object.fromEntries(PJMK.map(x=>[x[0],x[2]])),NM=Object.fromEntries(PJMK.map(x=>[x[0],x[1]]));
+  const PIDX={};for(const T of Object.values(TEAMS))for(const q of T.p)PIDX[String(q.id)]=q;
   const G=Object.values((PKS.picks)||{}).map(k=>{const f=k.f||{},out={...k,l:f.l,o:f.o,e:f.e,c:f.c,fr:f.fr,rk:f.rk,res:'pend'};const r=RW[k.id+'|'+k.d];
+    const h0=(((HIS||{})[k.key]||{})[k.mk]||{})[k.d];if(h0)out.op0=h0[0];else{const pl=PIDX[String(k.id)],lo=pl&&pl.lines&&pl.lines[k.mk];if(lo&&lo.open!=null&&pl.team===k.t)out.op0=lo.open}  // antes do jogo a abertura ainda está em lines.json; só passa para o histórico quando o jogo começa
     const gr=(y,l)=>l==null?null:y===l?'push':((y>l)===(k.s==='o')?'win':'loss');
     if(r&&r[iM]>0){const y=CM[k.mk].reduce((a,s)=>a+(r[ix(s)]||0),0);out.y=y;const hh=(((HIS||{})[k.key]||{})[k.mk]||{})[k.d];if(hh){out.op0=hh[0];out.rO=gr(y,hh[0]);out.rC=gr(y,hh[1]);const co=k.s==='o'?hh[2]:hh[3];out.uC=out.rC==='win'?pay(co):out.rC==='loss'?-1:0}out.res=y===f.l?'push':((y>f.l)===(k.s==='o')?'win':'loss');out.u=out.res==='win'?pay(f.o):out.res==='loss'?-1:0}
     else if(r||TG.has(k.t+'|'+k.d))out.res='void';

@@ -56,6 +56,8 @@ for (const p of picks) {
     db.picks[k][z] = s2;
   }
 }
+// recomendados em teste (só acrescenta k.rec); se falhar, os picks gravam-se na mesma
+try { const { lockRec } = await import('./rec_store.mjs'); console.log(`recomendados em teste: ${lockRec(db.picks, picks, now)} novos`); } catch (e) { console.log('recomendados: não gravados:', e.message); }
 db.updated = now;
 fs.writeFileSync(OUT, JSON.stringify(db));
 console.log(`picks nas listas agora: ${picks.length} · novos: ${novos} · total registado: ${Object.keys(db.picks).length}`);

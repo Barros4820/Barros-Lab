@@ -8,19 +8,19 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install requests tzdata
-      - run: python scripts/recolha_historico.py
+      - run: python scripts/teste_draftkings.py
         env:
-          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          SHARPAPI_KEY: ${{ secrets.SHARPAPI_KEY }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: historico-teste
-          path: historico.json.gz
+          name: draftkings-teste
+          path: draftkings.json
           retention-days: 7

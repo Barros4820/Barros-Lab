@@ -21,3 +21,5 @@ Um ficheiro por dia de jogos, com todas as projeções que têm linha, incluindo
 ## Top do dia em teste (`rec` e `top` em `data/picks.json`)
 
 Uma vez por dia, na primeira recolha a partir das 14h45 de Lisboa e só se nenhum jogo tiver começado, o robô escolhe até 20 picks com margem positiva, 1 por jogador, em duas ordens paralelas: `m` (vantagem do modelo) e `e` (margem). Essa lista não muda mais. Os que só passam a cumprir as regras depois ficam marcados com `nov` e contam à parte. É só para comparar: não muda as listas nem os outros campos dos picks. As regras estão em `scripts/rec_store.mjs`.
+
+Na mesma altura é escolhido o **extra** (`extra` em `data/picks.json`): os picks que só cumprem as regras com o matchup a 50% nos pontos e ressaltos, em vez dos 25% do site. Serve só para comparar os dois pesos; o modelo do site não muda.

@@ -33,3 +33,28 @@ export function lockRec(db, list, games, ts) {
   }
   return res;
 }
+
+// Extra EM TESTE: versão com o matchup a 50% (em vez de 25%) nos pontos e ressaltos, à parte do modelo do site.
+// Escolhido na mesma recolha do Top do dia e uma só vez: picks que cumprem as regras a 50% e não a 25%, de jogadores que não estão no Top (ordem m); 1 por jogador, até 20.
+// Guarda-se em db.extra = { 'dia|id|mercado|lado': { ..., f: momento da escolha, z22?: última 22bet enquanto ainda cumpre } }; não toca em db.picks. db.top[dia].x = quantos.
+export const EXTRA_V = 1;
+export function lockExtra(db, alt, list, ts) {
+  const now = Date.parse(ts), key = p => `${p.d}|${p.id}|${p.mk}|${p.s}`, ok = p => p.en > 0 && p.g > 0 && (p.mu > p.l) === (p.s === 'o') && Date.parse(p.utc) > now;
+  const X = db.extra = db.extra || {}, base = new Set(list.filter(ok).map(key));
+  let n = 0;
+  for (const [d, T] of Object.entries(db.top || {})) {
+    if (T.ts !== ts || T.late || T.x != null) continue;
+    const who = new Set(Object.values(db.picks).filter(k => k.d === d && k.rec && k.rec.m && k.rec.m.v === REC_V && !k.rec.m.nov).map(k => k.id));
+    let c = 0;
+    for (const p of alt.filter(p => p.d === d && ok(p) && !base.has(key(p))).sort((a, b) => b.g - a.g || b.cn - a.cn)) {
+      if (c >= REC_MAX) break;
+      if (who.has(p.id)) continue;
+      who.add(p.id);
+      X[key(p)] = { d, utc: p.utc, id: p.id, key: p.key, n: p.n, t: p.t, op: p.op, mk: p.mk, s: p.s, f: { l: p.l, o: p.o, c: p.cn, e: p.en, mu: p.mu, g: p.g, fr: p.fr, om: p.om, rk: ++c, ts, v: EXTRA_V, ...(p.b22 && p.b22.l != null ? { b22: { ...p.b22, ts } } : {}) } };
+      n++;
+    }
+    T.x = c;
+  }
+  for (const p of alt) { const k = X[key(p)]; if (k && p.b22 && p.b22.l != null && Date.parse(p.utc) > now) k.z22 = { ...p.b22, ts }; }
+  return n;
+}

@@ -1,6 +1,99 @@
 {
- "at": "2026-12-22T04:01+00:00",
- "types": {},
+ "at": "2026-12-22T04:30+00:00",
+ "types": {
+  "player_assists | -": 42,
+  "player_blocks | -": 10,
+  "player_double_double | -": 20,
+  "player_made_threes | -": 42,
+  "player_points | -": 58,
+  "player_points_+_assists | -": 47,
+  "player_points_+_rebounds | -": 56,
+  "player_points_+_rebounds_+_assists | -": 47,
+  "player_rebounds | -": 54,
+  "player_rebounds_+_assists | -": 41,
+  "player_steals | -": 19,
+  "player_triple_double | -": 5,
+  "point_spread | -": 4,
+  "total_points | -": 4
+ },
  "varias_linhas": 0,
- "sample": {}
+ "sample": {
+  "id": "172757160899286",
+  "sportsbook": "fanduel",
+  "event_id": "nba_raptors_wizards_2026-12-22_b3",
+  "event_uuid": "699cd8aa39738d57",
+  "sport": "basketball",
+  "league": "nba",
+  "home_team": "Washington Wizards",
+  "away_team": "Toronto Raptors",
+  "market_type": "player_assists",
+  "selection": "Under",
+  "selection_type": "under",
+  "odds_american": -154,
+  "odds_decimal": 1.649,
+  "odds_probability": 0.6063,
+  "line": 8.5,
+  "event_start_time": "2026-12-23T00:00Z",
+  "is_live": false,
+  "is_active": true,
+  "season_type": "Regular Season",
+  "timestamp": "2026-12-22T04:30:56.306807757Z",
+  "price_updated_at": "2026-12-22T04:29:26.772261Z",
+  "player_name": "Trae Young",
+  "player_id": "basketball_nba_trae_young",
+  "stat_category": "assists",
+  "deep_link": "https://api.sharpapi.io/api/v1/deeplink/172757160899286",
+  "market_id": "720.203685142",
+  "selection_id": "21175416",
+  "external_market_id": "42.636176441",
+  "is_alternate_line": false,
+  "is_main_line": true,
+  "is_stale_pregame_price": false,
+  "is_player_prop": true,
+  "is_impossible_scoreline": false,
+  "home": {
+   "id": "washington_wizards",
+   "numerical_id": 449,
+   "name": "Washington Wizards",
+   "abbreviation": "WAS",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/449.png",
+   "city": "Washington",
+   "mascot": "Wizards",
+   "conference": "Eastern",
+   "division": "Southeast Division"
+  },
+  "away": {
+   "id": "toronto_raptors",
+   "numerical_id": 400,
+   "name": "Toronto Raptors",
+   "abbreviation": "TOR",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/400.png",
+   "city": "Toronto",
+   "mascot": "Raptors",
+   "conference": "Eastern",
+   "division": "Atlantic Division"
+  },
+  "sport_ref": {
+   "id": "basketball",
+   "name": "Basketball",
+   "numerical_id": 4
+  },
+  "league_ref": {
+   "id": "nba",
+   "label": "NBA",
+   "numerical_id": 364
+  },
+  "market_ref": {
+   "id": "player_assists",
+   "label": "Player Assists",
+   "numerical_id": 906
+  },
+  "sportsbook_ref": {
+   "id": "fanduel",
+   "label": "FanDuel",
+   "numerical_id": 19
+  },
+  "external_event_id": "36457683",
+  "grouping_key": "trae_young:8.5"
+ }
 }

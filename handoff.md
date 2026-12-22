@@ -12,7 +12,7 @@ Clone pessoal do PropsMadness/TheLAB para **props de jogadores da NBA**, com um 
 |---|---|---|
 | Estatísticas NBA (jogos, minutos, tracking, defesa) → `stats.json`, `league.json`, `rebch.json`… | PC Windows / Mac do utilizador (`scripts/local_run.py`, faz commit e push sozinho) | Mac: launchd `com.barroslab.stats` de hora a hora; manual: `python3 scripts/local_run.py --force` |
 | Linhas FanDuel (SharpAPI) → `lines.json`, `history.json`; lesões → `injuries.json`; **registo de picks → `picks.json`** | GitHub Actions `lines.yml` | cerca de 30 em 30 min, **24h** (cron-job.org) |
-| Linhas 22bet (OddsPapi) → `books.json` | dentro do `lines.yml` (`fetch_books.py` decide quando gastar um pedido) | 2h30, 6h, 10h, 17h, 22h30 e alarmes a partir das 12h; máx. 8/dia e 245/mês. A Betano já não é recolhida |
+| Linhas 22bet (OddsPapi) → `books.json` | dentro do `lines.yml` (`fetch_books.py` decide quando gastar um pedido) | 6h, 10h, 12h, 17h, 22h30 e alarmes a partir das 12h; máx. 8/dia e 245/mês. A Betano já não é recolhida |
 
 Comandos de recolha forçada:
 - Windows: `cd %USERPROFILE%\Barros-Lab && git pull && python scripts\local_run.py --force`

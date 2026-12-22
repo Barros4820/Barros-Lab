@@ -1,7 +1,7 @@
 """Linhas da 22bet via OddsPapi -> data/books.json.
 
 Um pedido traz a NBA inteira. Corre a seguir a cada recolha da FanDuel (lines.yml) e decide se vale a pena gastar um:
-  - horas fixas (SLOTS): apanhar a abertura de madrugada e acompanhar o dia;
+  - horas fixas (SLOTS): apanhar as aberturas da manhã e acompanhar o dia;
   - alarme: a linha da FanDuel mexeu em picks das listas, ou um jogador habitual passou a OUT (ou deixou de estar).
 Nunca passa de MAX_DAY pedidos por dia (plano grátis: 250 por mês). Precisa de ODDSPAPI_KEY (Secrets). Nunca grava a chave.
 """
@@ -21,7 +21,7 @@ OUT, MKF, LINES, INJ, STATS, PICKS = (os.path.join(DATA, f) for f in (
     "books.json", "oddspapi_markets.json", "lines.json", "injuries.json", "stats.json", "picks.json"))
 NOW = datetime.now(timezone.utc)
 LX = ZoneInfo("Europe/Lisbon")  # decidimos pela hora LOCAL: muda sozinho com a hora de verão/inverno
-SLOTS = [(2, 30), (6, 0), (10, 0), (17, 0), (22, 30)]  # a 22bet abre quase tudo entre a 1h e as 10h
+SLOTS = [(6, 0), (10, 0), (12, 0), (17, 0), (22, 30)]  # às 2h30 só 39% das props estavam abertas; as 12h foram a melhor troca (105 jogos, 6–21 dez; rever em janeiro)
 MAX_DAY, MAX_MONTH = 8, 245
 EVENT_FROM, EVENT_GAP, MOVED = 12, 75, 3  # alarmes: só das 12h à meia-noite, com 75 min de intervalo, e com 3+ jogadores das listas a mexer
 

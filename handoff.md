@@ -5,14 +5,14 @@ Clone pessoal do PropsMadness/TheLAB para **props de jogadores da NBA**, com um 
 
 - Site: um único `index.html` estático no GitHub Pages — https://barros4820.github.io/Barros-Lab/
 - Repositório público: `Barros4820/Barros-Lab`
-- Páginas (separadores no topo, cada uma com hash próprio): Jogadores `#jogadores`, Radar `#radar`, On/Off `#onoff`, Rotations `#rotations`, Archetypes `#archetypes`, **Projeções `#projecoes`**.
+- Páginas (separadores no topo, cada uma com hash próprio): Jogadores `#jogadores`, Radar `#radar`, On/Off `#onoff`, Rotações `#rotations`, Arquétipos `#archetypes`, **Projeções `#projecoes`**.
 
 ### Recolha de dados
 | O quê | Onde corre | Quando |
 |---|---|---|
 | Estatísticas NBA (jogos, minutos, tracking, defesa) → `stats.json`, `league.json`, `rebch.json`… | PC Windows / Mac do utilizador (`scripts/local_run.py`, faz commit e push sozinho) | Mac: launchd `com.barroslab.stats` de hora a hora; manual: `python3 scripts/local_run.py --force` |
-| Linhas FanDuel (SharpAPI) → `lines.json`, `history.json`; lesões → `injuries.json`; **registo de picks → `picks.json`** | GitHub Actions `lines.yml` | de 15 em 15 min, **24h** |
-| Linhas 22bet / Betano (OddsPapi) → `books.json` | GitHub Actions `books.yml`, disparado pelo cron-job.org | 22bet 8h30, 14h, 17h, 20h, 22h30 · Betano 16h, 20h, 22h30 |
+| Linhas FanDuel (SharpAPI) → `lines.json`, `history.json`; lesões → `injuries.json`; **registo de picks → `picks.json`** | GitHub Actions `lines.yml` | cerca de 30 em 30 min, **24h** (cron-job.org) |
+| Linhas 22bet (OddsPapi) → `books.json` | dentro do `lines.yml` (`fetch_books.py` decide quando gastar um pedido) | 2h30, 6h, 10h, 17h, 22h30 e alarmes a partir das 12h; máx. 8/dia e 245/mês. A Betano já não é recolhida |
 
 Comandos de recolha forçada:
 - Windows: `cd %USERPROFILE%\Barros-Lab && git pull && python scripts\local_run.py --force`
@@ -33,8 +33,9 @@ Comandos de recolha forçada:
   - triplos = tentativas × %3 almofadada `(Σ3PM + 250·0.357)/(Σ3PA + 250)`;
   - assistências = assistências potenciais × conversão almofadada `(Σast + 60·0.549)/(Σpa + 60)`;
   - binomial negativa para reb/ast/tpm/ra, normal para pts e combinados;
-  - hit chance calibrada para a probabilidade sem margem do mercado: `cal = pm + PJK[mk]·(raw − pm)`, `PJK={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38}`.
+  - hit chance calibrada para a probabilidade sem margem do mercado: `cal = pm + PJK[mk]·(raw − pm)`, `PJK` = metade de `PJK0={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38}` (`PJK0` não muda: é o do registo). Mudar `PJVER` sempre que a projeção ou os pesos mudarem.
 - Filtros das listas (iguais no registo): margem > 0 (no registo), sem linhas FanDuel suspeitas, sem linhas "role" (|proj − linha| > 40% da linha, linha ≥ 3), **sem margem curta** (|proj − linha| < max(20% da linha, 0.3)).
+- **Em teste desde 22 dez** (`scripts/rec_store.mjs`): Top modelo e Top 22bet, escolhidos uma vez por dia a partir das 13h; "novos" à parte; extra com o matchup a 50% nos pontos e ressaltos. Não mudar as regras a meio; rever em meados de janeiro.
 - Página mostra abertura vs linha atual, "⏳ por mexer" e botão "Só linhas por mexer".
 - Backtest (8842 linhas de fecho, 5 nov–20 dez): acerto ≥60% ≈ 55%; com distância ≥20% ≈ 59%.
 
@@ -43,7 +44,7 @@ Comandos de recolha forçada:
 - `scripts/record_picks.mjs` — abre o site num Chrome sem janela (playwright-core, Chrome do runner), lê `window.BLpicks()` e junta em `data/picks.json` (`f` = entrada, `z` = última antes do jogo, `f22`/`z22` = 22bet). Teste local: `CHROME_PATH=/caminho/chrome node scripts/record_picks.mjs`.
 - `.github/workflows/lines.yml` — linhas FanDuel + lesões + registo de picks (cron `*/15 * * * *`).
 - `scripts/fetch_lines.py` — FanDuel via SharpAPI; escolhe a linha mais equilibrada; histórico `[abertura, fecho, odd over, odd under]` (odds de fecho só desde 21 dez). A abertura só passa para `history.json` quando o jogo começa; antes disso está em `lines.json` (`open`, `open_at`).
-- `scripts/fetch_books.py`, `.github/workflows/books.yml` — 22bet/Betano via OddsPapi (`SLOTS`).
+- `scripts/fetch_books.py` — 22bet via OddsPapi (`SLOTS`, `decide`); `books.yml` só serve para pedir uma recolha à mão.
 - `scripts/fetch_stats.py`, `scripts/local_run.py` — estatísticas (corre no PC/Mac).
 - `data/*.json` — dados (`stats.json` só tem as equipas que jogam hoje; `league.json` tem a época toda).
 - Backtests (fora do repo, na sessão): `/tmp/bt/eval9.py` … `eval13.py`, snapshots em `/tmp/bt/snap/`. Se se perderem, reconstruir a partir de `league.json` + `history.json` + snapshots de `stats.json` tirados dos commits do git.
@@ -61,6 +62,7 @@ Comandos de recolha forçada:
 ## Tentativas falhadas (testadas e não melhoram)
 - Matchup a 50% (0% ≈ 25% > 50%).
 - Redistribuição genérica de minutos por lesão e "usage boost" (pioram); filtro de minutos mínimos (piora).
+- Testadas a 22 dez contra 7151 linhas de fecho, sem melhoria clara: época passada no ritmo, minutos por regressão, total esperado da equipa, probabilidades pelos erros passados. A vigiar: unders do modelo com spread ≥10 (20-8, só 10 jogos).
 - Ressaltos por rebound chances × conversão (pior do que o ritmo normal).
 - Back-to-back: titulares não perdem minutos; somar minutos a suplentes no B2B não melhora. Casa/fora sem efeito útil.
 - Distribuição assimétrica (binomial negativa) nos pontos e combinados (pior em acerto e log-loss).
@@ -75,4 +77,4 @@ Comandos de recolha forçada:
 2. Deixar acumular 1–2 semanas (~300–600 picks) e analisar: CLV, acerto entrada vs abertura vs fecho, lucro na 22bet, grupos (⏳ por mexer, margem, top 20, 🩹 colega OUT).
 3. Ideia aprovada em princípio mas por fazer: **selo "🩹 colega OUT"** quando o ajuste de lesões sobe os minutos ≥2 (no teste, overs ≥60% acertaram 60.3% vs 52.3%), só com jogadores confirmados OUT. Já é registado no campo `om` dos picks.
 4. Refazer a calibração (`PJK`) e o teste do CLV com as odds de fecho que agora ficam guardadas.
-5. Opcional: tirar a Betano também da "Diferença de linhas"/recolha, se o utilizador quiser.
+5. Meados de janeiro: rever o Top, o extra e os unders com spread ≥10.

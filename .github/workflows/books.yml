@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # o estado mais recente, e não o de quando foi pedido: se outra recolha acabou de gravar, evita conflito e um pedido repetido à 22bet
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

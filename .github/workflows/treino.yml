@@ -26,5 +26,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           f=$(ls "$RUNNER_TEMP"/treino/treino-*.md)
+          if grep -q "Não mudar nada" "$f"; then r="nada a mudar"; else r="há uma mudança para ver"; fi
           cat "$f" >> "$GITHUB_STEP_SUMMARY"
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "Treino mensal $(date -u +%Y-%m-%d)" --body-file "$f" --assignee "$GITHUB_REPOSITORY_OWNER"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Barros Lab · treino mensal do modelo ($(date -u +%d/%m/%Y)): $r" --body-file "$f" --assignee "$GITHUB_REPOSITORY_OWNER"

@@ -210,7 +210,9 @@ def main():
     res = {(str(r["pid"]), r["date"]): r for r in (dict(zip(C, x)) for x in L["cur"]["p"]) if r["min"] and r["min"] > 0}
     hoje = datetime.date.today().isoformat()
     A, r1 = pesos(linhas_proj(o.dados, res), K, ver, o.teste); B, r2 = pecas(pecas_dados(L), o.teste); rec = r1 + r2
-    T = [f"# Treino mensal · {hoje}", "", f"Modelo atual: versão {ver}. **Este relatório não mudou nada.**", "", "## Conclusão", ""]
+    ajuda = ["**O que é isto?** Uma vez por mês, o robô do Barros Lab (o teu site de props da NBA) vê se o modelo das projeções pode melhorar com os jogos que já aconteceram. É só um relatório: não mudou nada.", "",
+             "**O que tens de fazer:** " + ("há uma mudança para ver. Abre o Claude Code no projeto e escreve **\"vê o treino mensal\"**. Nada muda sem o teu OK." if rec else "nada. Se quiseres que te explique os números, abre o Claude Code no projeto e escreve **\"vê o treino mensal\"**."), ""]
+    T = [f"# Treino mensal · {hoje}", "", *ajuda, f"Modelo atual: versão {ver}.", "", "## Conclusão", ""]
     T += [f"- {x}" for x in rec] + ["", "Antes de mudar: confirmar no modelo completo, discutir, e subir `PJVER`."] if rec else ["**Não mudar nada.** Nenhum candidato ganhou com folga suficiente."]
     T += [""] + A + B
     os.makedirs(o.saida, exist_ok=True); f = os.path.join(o.saida, f"treino-{hoje}.md")

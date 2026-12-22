@@ -2,11 +2,11 @@
 //   m = pela vantagem do modelo (hipótese do modelo menos a do mercado sem margem) · e = pela margem (hit chance menos a que a odd exige)
 //   b = Top 22bet: só os que têm margem positiva à odd da 22bet, na mesma linha da FanDuel, pela maior margem lá (e = margem na 22bet)
 // Filtro: está nas listas, margem positiva (m e e: na FanDuel; b: na 22bet), projeção do lado da aposta. Em cada lista, 1 por jogador.
-//   Top do dia: escolhido UMA vez, na 1.ª recolha a partir das 13h de Lisboa com todos os jogos do dia por começar, até 20. Não muda mais.
+//   Top do dia: escolhido UMA vez, na 1.ª recolha a partir das 11h de Lisboa com todos os jogos do dia por começar, até 20. Não muda mais.
 //   Novos (nov: 1): os que só passaram a cumprir as regras depois disso, até 20, contados à parte.
 // Só acrescenta k.rec = { m?: momento, e?: momento } aos picks e db.top = { dia: { ts, m, e, late? } } (late = já havia jogos a decorrer, por isso não houve Top).
 // v = versão da regra (1 = a de 22 dez às 3h, que ia acrescentando; não conta). Não mudar a regra a meio do teste; se mudar, subir REC_V.
-export const REC_MAX = 20, REC_V = 2, REC_AT = '13:00';
+export const REC_MAX = 20, REC_V = 2, REC_AT = '11:00';
 const ORD = { m: p => p.g, e: p => p.en, b: p => p.eb }, MG = (w, p) => w === 'b' ? p.eb : p.en;
 const lx = t => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map(x => [x.type, x.value])); return `${o.year}-${o.month}-${o.day} ${o.hour}:${o.minute}`; };
 

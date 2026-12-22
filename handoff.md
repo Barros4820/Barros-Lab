@@ -35,7 +35,7 @@ Comandos de recolha forçada:
   - binomial negativa para reb/ast/tpm/ra, normal para pts e combinados;
   - hit chance calibrada para a probabilidade sem margem do mercado: `cal = pm + PJK[mk]·(raw − pm)`, `PJK` = metade de `PJK0={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38}` (`PJK0` não muda: é o do registo). Mudar `PJVER` sempre que a projeção ou os pesos mudarem.
 - Filtros das listas (iguais no registo): margem > 0 (no registo), sem linhas FanDuel suspeitas, sem linhas "role" (|proj − linha| > 40% da linha, linha ≥ 3), **sem margem curta** (|proj − linha| < max(20% da linha, 0.3)).
-- **Em teste desde 22 dez** (`scripts/rec_store.mjs`): Top modelo e Top 22bet, escolhidos uma vez por dia a partir das 13h; "novos" à parte; extra com o matchup a 50% nos pontos e ressaltos. Não mudar as regras a meio; rever em meados de janeiro.
+- **Em teste desde 22 dez** (`scripts/rec_store.mjs`): Top modelo e Top 22bet, escolhidos uma vez por dia a partir das 11h; "novos" à parte; extra com o matchup a 50% nos pontos e ressaltos. Não mudar as regras a meio; rever em meados de janeiro.
 - Página mostra abertura vs linha atual, "⏳ por mexer" e botão "Só linhas por mexer".
 - Backtest (8842 linhas de fecho, 5 nov–20 dez): acerto ≥60% ≈ 55%; com distância ≥20% ≈ 59%.
 

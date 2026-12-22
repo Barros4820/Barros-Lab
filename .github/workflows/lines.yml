@@ -1,9 +1,8 @@
 name: Linhas FanDuel 
 on:
   schedule:
-    # de 15 em 15 min, das 12:00 às 05:45 UTC (quando há props da NBA)
-    - cron: "*/15 12-23 * * *"
-    - cron: "*/15 0-5 * * *"
+    # de 15 em 15 min, o dia todo (as 6h–12h também, para apanhar as aberturas lançadas de manhã)
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions:
   contents: write

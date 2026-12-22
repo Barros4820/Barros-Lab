@@ -21,7 +21,8 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(8765, r));
 
-let picks = null, proj = null, games = [], alt = [];
+let picks = null, proj = null, games = [], alt = [], cons = [];
+const readJ = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')); } catch { return null; } };
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 try {
   const page = await browser.newPage();
@@ -34,6 +35,11 @@ try {
   }
   try { if (picks != null) games = await page.evaluate(() => window.BLday()); } catch (e) { console.log('jogos do dia: erro na página:', e.message); }
   try { if (picks != null) alt = await page.evaluate(() => window.BLalt()) || []; } catch (e) { console.log('extra: erro na página:', e.message); }
+  // consenso FanDuel + DraftKings contra a 22bet: só quando as três foram recolhidas nesta corrida
+  try {
+    const { consFresh } = await import('./cons_store.mjs'), dk = readJ('dk.json'), bk = readJ('books.json'), ln = readJ('lines.json');
+    if (picks != null && dk && consFresh(Date.now(), dk.updated, bk?.books?.['22bet']?.at, ln?.updated)) cons = await page.evaluate(d => window.BLcons(d), dk.props) || [];
+  } catch (e) { console.log('consenso: erro na página:', e.message); }
   // todas as projeções; se falhar, os picks gravam-se na mesma
   try { if (picks != null) proj = await page.evaluate(() => window.BLproj()); } catch (e) { console.log('projeções: erro na página:', e.message); }
 } finally { await browser.close(); server.close(); }
@@ -61,6 +67,7 @@ for (const p of picks) {
 // Top do dia em teste (só acrescenta k.rec e db.top); se falhar, os picks gravam-se na mesma
 try { const { lockRec } = await import('./rec_store.mjs'); const r = lockRec(db, picks, games, now); console.log(`top do dia: ${r.top} escolhidos · ${r.novos} novos desde então`); } catch (e) { console.log('top do dia: não gravado:', e.message); }
 try { const { lockExtra } = await import('./rec_store.mjs'); console.log(`extra (matchup 50%): ${lockExtra(db, alt, picks, now)} escolhidos`); } catch (e) { console.log('extra: não gravado:', e.message); }
+try { const { lockCons } = await import('./cons_store.mjs'); if (cons.length) console.log(`consenso: ${cons.length} linhas comparadas · ${lockCons(db, cons, now)} picks novos`); } catch (e) { console.log('consenso: não gravado:', e.message); }
 db.updated = now;
 fs.writeFileSync(OUT, JSON.stringify(db));
 console.log(`picks nas listas agora: ${picks.length} · novos: ${novos} · total registado: ${Object.keys(db.picks).length}`);

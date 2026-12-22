@@ -29,6 +29,12 @@ jobs:
         continue-on-error: true
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+      # DraftKings (plano grátis da SharpAPI): só quando a 22bet acabou de ser recolhida; serve só a lista Consenso, em teste
+      - run: python scripts/fetch_dk.py
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          SHARPAPI_KEY: ${{ secrets.SHARPAPI_KEY }}
       # registo dos picks das Projeções (abre o site num Chrome sem janela; o Chrome já vem no runner)
       - name: Registar picks
         run: npm install --no-save --no-package-lock playwright-core@1 && node scripts/record_picks.mjs
@@ -37,5 +43,5 @@ jobs:
         run: |
           git config user.name "props-bot"
           git config user.email "props-bot@users.noreply.github.com"
-          git add data/lines.json data/history.json; git add data/markets_seen.json 2>/dev/null || true; git add data/injuries.json 2>/dev/null || true; git add data/picks.json 2>/dev/null || true; git add data/proj 2>/dev/null || true; git add data/books.json data/oddspapi_markets.json 2>/dev/null || true
+          git add data/lines.json data/history.json; git add data/markets_seen.json 2>/dev/null || true; git add data/injuries.json 2>/dev/null || true; git add data/picks.json 2>/dev/null || true; git add data/proj 2>/dev/null || true; git add data/books.json data/oddspapi_markets.json 2>/dev/null || true; git add data/dk.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "linhas $(date -u +%H:%M)" && git pull --rebase && git push)

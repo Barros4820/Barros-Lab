@@ -1,16 +1,14 @@
-name: Linhas 22bet e Betano
+name: Linhas 22bet (à mão)
 on:
-  # Disparado só pelo cron-job.org (à hora de Lisboa, 8h30/14h/16h/17h/20h/22h30), que é fiável.
-  # O script decide a casa pela hora. Para repor o agendamento do GitHub como reserva, voltar
-  # a pôr aqui um bloco "schedule:" com os crons das duas estações.
+  # A recolha normal da 22bet corre dentro do workflow "Linhas FanDuel". Este serve só para pedir uma à mão.
   workflow_dispatch:
     inputs:
-      books:
-        description: "Casas (ex.: 22bet ou 22bet,betano.pt). Vazio = decide pela hora de Lisboa."
-        default: ""
       force:
-        description: "Ignorar o filtro de jogos (só para testes)"
+        description: "true = recolher já (gasta 1 pedido; respeita o máximo diário)"
         default: "false"
+      books:
+        description: "Já não é usado (só para não dar erro em agendamentos antigos)"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -29,10 +27,7 @@ jobs:
       - run: python scripts/fetch_books.py
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
-          # O cron-job.org (ou o cron do GitHub) passa as casas em BOOKS; vazio = o script decide pela hora de Lisboa.
-          BOOKS: ${{ github.event_name == 'workflow_dispatch' && inputs.books || '' }}
-          # FORCE só ignora o filtro de jogos — apenas quando pedido à mão com force=true.
-          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == 'true' && '1' || '0' }}
+          FORCE: ${{ inputs.force == 'true' && '1' || '0' }}
       - name: Guardar
         run: |
           git config user.name "props-bot"

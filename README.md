@@ -6,6 +6,7 @@ Pesquisa de player props da NBA, para uso pessoal.
 - **Estatísticas:** `scripts/fetch_stats.py`. Vai buscar ao NBA.com os game logs, as zonas de lançamento, os tipos de lançamento e as defesas. O NBA.com bloqueia o GitHub, por isso corre nos computadores de casa através de `scripts/local_run.py`: ao iniciar sessão e de hora a hora. Recolhe se ainda não houve recolha hoje, ou outra vez depois das 14h (Lisboa) se a de hoje foi de manhã.
 - **Instalar num computador:** Windows: `instalar-windows.bat`. Mac: `instalar-mac.command`.
 - **Linhas:** `scripts/fetch_lines.py`. Vai buscar as linhas da FanDuel à SharpAPI de 15 em 15 minutos, através do workflow *Linhas FanDuel*. A primeira linha que encontra fica como abertura e a última antes do jogo fica como fecho.
+- **22bet:** `scripts/fetch_books.py`, no mesmo workflow. Vai à OddsPapi às 2h30, 6h, 10h, 17h e 22h30 (Lisboa) e até mais 3 vezes por dia quando há lesões ou linhas a mexer (máximo de 8 pedidos por dia).
 
 ## Configuração (uma vez)
 

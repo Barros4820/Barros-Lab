@@ -42,7 +42,7 @@ const now = new Date().toISOString();
 let novos = 0;
 for (const p of picks) {
   const k = `${p.d}|${p.id}|${p.mk}|${p.s}`;
-  const snap = { l: p.l, o: p.o, c: p.c, e: p.e, mu: p.mu, fr: p.fr, om: p.om, rk: p.rk, ts: now };
+  const snap = { l: p.l, o: p.o, c: p.c, e: p.e, mu: p.mu, fr: p.fr, om: p.om, rk: p.rk, cn: p.cn, en: p.en, eb: p.eb, ts: now };
   if (!db.picks[k]) { db.picks[k] = { d: p.d, utc: p.utc, id: p.id, key: p.key, n: p.n, t: p.t, op: p.op, mk: p.mk, s: p.s, f: snap }; novos++; }
   db.picks[k].z = snap;
   // 22bet: 1.ª vez que a vimos com este pick (entrada) e a última antes do jogo (fecho)

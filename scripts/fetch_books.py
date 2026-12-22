@@ -1,8 +1,9 @@
-"""Linhas de outras casas (22bet, Betano PT) via OddsPapi -> data/books.json.
+"""Linhas da 22bet via OddsPapi -> data/books.json.
 
-Um pedido por casa (odds-by-tournaments, a NBA inteira). Corre a horas fixas (books.yml).
-Só gasta pedidos se houver jogos nas próximas 20 h (vê data/lines.json da FanDuel).
-Precisa de ODDSPAPI_KEY (Secrets). Nunca grava a chave.
+Um pedido traz a NBA inteira. Corre a seguir a cada recolha da FanDuel (lines.yml) e decide se vale a pena gastar um:
+  - horas fixas (SLOTS): apanhar a abertura de madrugada e acompanhar o dia;
+  - alarme: a linha da FanDuel mexeu em picks das listas, ou um jogador habitual passou a OUT (ou deixou de estar).
+Nunca passa de MAX_DAY pedidos por dia (plano grátis: 250 por mês). Precisa de ODDSPAPI_KEY (Secrets). Nunca grava a chave.
 """
 import json, os, re, sys, time, unicodedata
 from collections import Counter
@@ -13,23 +14,89 @@ import requests
 
 API = "https://api.oddspapi.io/v4"
 KEY = os.environ.get("ODDSPAPI_KEY", "")
-BOOKS = [b.strip() for b in (os.environ.get("BOOKS") or "").split(",") if b.strip()]
+BOOK = "22bet"
 NBA, SPORT = 132, 11
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
-OUT, MKF, LINES = (os.path.join(DATA, f) for f in ("books.json", "oddspapi_markets.json", "lines.json"))
+OUT, MKF, LINES, INJ, STATS, PICKS = (os.path.join(DATA, f) for f in (
+    "books.json", "oddspapi_markets.json", "lines.json", "injuries.json", "stats.json", "picks.json"))
 NOW = datetime.now(timezone.utc)
-LISBON = NOW.astimezone(ZoneInfo("Europe/Lisbon"))
-# Horário de Lisboa e casas a recolher em cada um. Muda sozinho com a hora de verão/inverno,
-# porque decidimos pela hora LOCAL, não pelo UTC do cron.
-SLOTS = [(8, 30, ["22bet"]), (14, 0, ["22bet"]), (16, 0, ["betano.pt"]), (17, 0, ["22bet"]),
-         (20, 0, ["22bet", "betano.pt"]), (22, 30, ["22bet", "betano.pt"])]
+LX = ZoneInfo("Europe/Lisbon")  # decidimos pela hora LOCAL: muda sozinho com a hora de verão/inverno
+SLOTS = [(2, 30), (6, 0), (10, 0), (17, 0), (22, 30)]  # a 22bet abre quase tudo entre a 1h e as 10h
+MAX_DAY, MAX_MONTH = 8, 245
+EVENT_FROM, EVENT_GAP, MOVED = 12, 75, 3  # alarmes: só das 12h à meia-noite, com 75 min de intervalo, e com 3+ jogadores das listas a mexer
 
 
-def slot_books(now):
-    m = now.hour * 60 + now.minute
-    for h, mm, books in SLOTS:
-        if -15 <= m - (h * 60 + mm) < 35:  # apanha o atraso do GitHub (dispara às :55, corre depois)
-            return books
+def when(s):
+    try:
+        t = datetime.fromisoformat((s or "").replace("Z", "+00:00"))
+        return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def used(res, now):
+    """Pedidos já gastos hoje e este mês (hora de Lisboa)."""
+    q, d = res.get("_quota") or {}, now.astimezone(LX).strftime("%Y-%m-%d")
+    return (q.get("n", 0) if q.get("d") == d else 0), (q.get("nm", 0) if (q.get("d") or "")[:7] == d[:7] else 0)
+
+
+def spend(res, now):
+    n, nm = used(res, now)
+    res["_quota"] = {"d": now.astimezone(LX).strftime("%Y-%m-%d"), "n": n + 1, "nm": nm + 1}
+
+
+def outs(inj):
+    return sorted(k for k, v in (inj.get("players") or {}).items() if re.search("out", v.get("status") or "", re.I))
+
+
+def regulars(stats, now):
+    """Jogadores habituais (15+ min em 3 dos últimos 5 jogos) das equipas que ainda vão jogar."""
+    teams = {t for g in stats.get("games") or [] if (when(g.get("utc")) or now) > now for t in (g["a"], g["h"])}
+    out = set()
+    for t in teams:
+        T = (stats.get("teams") or {}).get(t) or {}
+        last = (T.get("games") or [])[-5:]
+        for p in T.get("players") or []:
+            if sum(((g["rows"].get(str(p["id"])) or {}).get("min") or 0) >= 15 for g in last) >= 3:
+                out.add(norm(p["name"]))
+    return out
+
+
+def decide(now, res, lines, inj, stats, picks):
+    """Razão para gastar um pedido agora, ou None."""
+    loc = now.astimezone(LX)
+    n, nm = used(res, now)
+    if n >= MAX_DAY or nm >= MAX_MONTH:
+        return None
+    last = when((res.get("books", {}).get(BOOK) or {}).get("at")) or now - timedelta(days=9)
+    tried = max(last, when(res.get("_try")) or last)
+    starts = [t for t in (when(x.get("start")) for x in (lines.get("props") or {}).values()) if t]
+    if now - tried < timedelta(minutes=25):
+        return None
+    # horas fixas: fica por fazer até haver recolha (a FanDuel serve de sinal de que os jogos já abriram)
+    slots = [loc.replace(hour=h, minute=m, second=0, microsecond=0) for h, m in SLOTS]
+    past = [t for t in slots if t <= loc]
+    left = len(slots) - len(past)
+    if past and last < past[-1]:
+        lo = timedelta(hours=8) if past[-1].hour < 12 else timedelta(0)  # de madrugada interessam os jogos do dia seguinte, não os que estão a decorrer
+        if any(lo < t - now < timedelta(hours=28) for t in starts):
+            return f"hora fixa {past[-1]:%H:%M}"
+    # alarmes: sem gastar os pedidos reservados para as horas fixas que faltam hoje
+    if loc.hour < EVENT_FROM or n + left + 1 > MAX_DAY or now - tried < timedelta(minutes=EVENT_GAP):
+        return None
+    if "_out" in res:
+        ch = sorted((set(res["_out"]) ^ set(outs(inj))) & regulars(stats, now))
+        if ch:
+            return "lesões: " + ", ".join(ch[:5])
+    live = {}
+    for k in (picks.get("picks") or {}).values():
+        z, u = when((k.get("z") or {}).get("ts")), when(k.get("utc"))
+        if z and u and u > now and now - z < timedelta(minutes=100):  # ainda estava nas listas na última recolha
+            live[k.get("key"), k["mk"]] = u
+    moved = {x["key"] for x in (lines.get("props") or {}).values() if (x["key"], x["mk"]) in live
+             and any((when(h[0]) or last) > last for h in (x.get("hist") or [])[1:])}
+    if len(moved) >= MOVED:
+        return "linhas a mexer: " + ", ".join(sorted(moved)[:5])
     return None
 
 
@@ -168,70 +235,32 @@ def parse(body, M, unk):
 def main():
     if not KEY:
         sys.exit("falta ODDSPAPI_KEY")
-    force = os.environ.get("FORCE") == "1"  # ignora o filtro de jogos (só para testes à mão)
-    books = BOOKS or slot_books(LISBON)  # casas explícitas (cron-job.org) ou pela hora de Lisboa
-    if not books:
-        print(f"fora de horário de recolha (Lisboa {LISBON:%H:%M}) — nada a fazer")
-        return
-    ln = load(LINES, {})
-    soon = [x for x in (ln.get("props") or {}).values() if x.get("start")]
-    ok = False
-    for x in soon:
-        try:
-            s = datetime.fromisoformat(x["start"].replace("Z", "+00:00"))
-        except ValueError:
-            continue
-        if NOW - timedelta(hours=1) < s < NOW + timedelta(hours=20):
-            ok = True
-            break
-    if not ok and os.environ.get("FORCE") != "1":
-        print("sem jogos nas próximas 20 h — não gasto pedidos")
-        return
-    M = markets()
     res = load(OUT, {"books": {}})
     res.setdefault("books", {})
-    unk = Counter()
-    for i, b in enumerate(books):
-        prev = (res["books"].get(b) or {}).get("at")
-        if prev and not force:  # já recolhido há pouco? salta (não gasta pedido duas vezes no mesmo horário)
-            try:
-                dt = datetime.strptime(prev, "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
-                if (NOW - dt).total_seconds() < 40 * 60:
-                    print(b, "recolhido há <40min — salto")
-                    continue
-            except ValueError:
-                pass
-        if i:
-            time.sleep(1.5)
-        st, body = get("odds-by-tournaments", bookmaker=b, tournamentIds=NBA, oddsFormat="american")
-        if st != 200:
-            print(b, "erro", st, str(body)[:300])
-            continue
-        props = parse(body, M, unk)
-        # diagnóstico: quantos jogos vieram, quantos na janela, quantos com odds desta casa
-        n_fx = len(body) if isinstance(body, list) else 0
-        in_win = with_book = total_mk = prop_mk = 0
-        sample_mk = {}
-        starts = sorted({fx.get("startTime") or "?" for fx in body} if isinstance(body, list) else [])  # quando são os jogos que vieram (para ver se o feed está parado)
-        for fx in body if isinstance(body, list) else []:
-            try:
-                start = datetime.fromisoformat(fx["startTime"].replace("Z", "+00:00"))
-            except (KeyError, ValueError):
-                continue
-            if NOW - timedelta(hours=1) < start < NOW + timedelta(hours=30):
-                in_win += 1
-                mks = (fx.get("bookmakerOdds") or {}).get(b, {}).get("markets") or {}
-                if mks:
-                    with_book += 1
-                    total_mk += len(mks)
-                    prop_mk += sum(1 for mid in mks if mid in M)  # mercados que são props de jogador (na nossa cache)
-                    if not sample_mk:
-                        sample_mk = {mid: {"n": M.get(mid, {}).get("n", "?"), "nout": len((m or {}).get("outcomes") or {})} for mid, m in list(mks.items())[:8]}
-        res.setdefault("_diag", {})[b] = {"status": st, "jogos": n_fx, "na_janela": in_win, "com_odds": with_book, "mercados": total_mk, "mercados_prop": prop_mk, "amostra": sample_mk, "inicios": starts[:12], "props": len(props)}
-        res["books"][b] = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "props": props}
-        print(b, len(props), "props", f"(jogos={n_fx} janela={in_win} com_odds={with_book})")
-    res["updated"] = NOW.strftime("%Y-%m-%dT%H:%MZ")
-    res["_unmapped"] = dict(unk.most_common(40))  # para afinar o mapeamento
+    lines, inj = load(LINES, {}), load(INJ, {})
+    n, nm = used(res, NOW)
+    if os.environ.get("FORCE") == "1":  # pedido à mão: ignora horas e alarmes, mas não o limite
+        why = "à mão" if n < MAX_DAY and nm < MAX_MONTH else None
+    else:
+        why = decide(NOW, res, lines, inj, load(STATS, {}), load(PICKS, {}))
+    if not why:
+        print(f"22bet: nada a fazer (Lisboa {NOW.astimezone(LX):%H:%M}, pedidos hoje {n}/{MAX_DAY}, mês {nm})")
+        return
+    M = markets()
+    spend(res, NOW)
+    st, body = get("odds-by-tournaments", bookmaker=BOOK, tournamentIds=NBA, oddsFormat="american")
+    unk, stamp = Counter(), NOW.strftime("%Y-%m-%dT%H:%MZ")
+    res["_try"] = stamp
+    props = parse(body, M, unk) if st == 200 else {}
+    old = (res["books"].get(BOOK) or {}).get("props") or {}
+    if props or (st == 200 and not any((when(x.get("start")) or NOW) > NOW for x in old.values())):
+        res["books"] = {BOOK: {"at": stamp, "props": props}}  # só a 22bet: a Betano deixou de ser recolhida
+        res["_out"], res["updated"], res["_unmapped"] = outs(inj), stamp, dict(unk.most_common(40))
+        res["_diag"] = {BOOK: {"status": st, "porque": why, "jogos": len(body), "props": len(props),
+                               "inicios": sorted({x["start"] for x in props.values()})}}
+    else:
+        print("22bet: resposta sem props, fico com as anteriores", st, str(body)[:300] if st != 200 else "")
+    print(f"22bet: {why} -> {len(props)} props (pedidos hoje {n + 1}/{MAX_DAY})")
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
 

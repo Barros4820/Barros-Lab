@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T09:30+00:00",
+ "at": "2026-12-22T10:01+00:00",
  "types": {
   "player_assists | -": 104,
   "player_blocks | -": 14,
@@ -37,7 +37,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-22T09:30:57.601487344Z",
+  "timestamp": "2026-12-22T10:01:07.160860965Z",
   "price_updated_at": "2026-12-22T08:19:51.181130Z",
   "player_name": "Trae Young",
   "player_id": "basketball_nba_trae_young",

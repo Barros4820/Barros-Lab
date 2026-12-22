@@ -27,4 +27,4 @@ jobs:
         run: |
           f=$(ls "$RUNNER_TEMP"/treino/treino-*.md)
           cat "$f" >> "$GITHUB_STEP_SUMMARY"
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "Treino mensal $(date -u +%Y-%m-%d)" --body-file "$f"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Treino mensal $(date -u +%Y-%m-%d)" --body-file "$f" --assignee "$GITHUB_REPOSITORY_OWNER"

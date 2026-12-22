@@ -192,6 +192,8 @@ def main():
             p["hist"] = (p["hist"] + [[stamp, best]])[-40:]
         props[k]["o"] = c["ov"].get(best)
         props[k]["u"] = c["un"].get(best)  # None se não houver under nesta linha (antes ficava o under antigo)
+        if not p:  # odds da abertura, para se poder calcular o lucro de quem entrasse logo
+            props[k]["oo"], props[k]["ou"] = props[k]["o"], props[k]["u"]
     try:  # registo dos tipos de mercado devolvidos (para descobrir os do 1.º período)
         with open(os.path.join(os.path.dirname(LINES), "markets_seen.json"), "w") as f:
             json.dump({"at": stamp, "types": dict(sorted(types.items())), "varias_linhas": multi, "sample": sample}, f, indent=1, default=str)
@@ -210,7 +212,7 @@ def main():
             if p["key"] == "_game":
                 hist.setdefault("_games", {}).setdefault(f'{p["away"]}|{p["home"]}', {}).setdefault(d, {})[p["mk"]] = [p["open"], p["cur"]]
             else:
-                hist.setdefault(p["key"], {}).setdefault(p["mk"], {})[d] = [p["open"], p["cur"], p.get("o"), p.get("u")]  # + odds de fecho (over, under)
+                hist.setdefault(p["key"], {}).setdefault(p["mk"], {})[d] = [p["open"], p["cur"], p.get("o"), p.get("u"), p.get("oo"), p.get("ou")]  # + odds de fecho e de abertura (over, under)
             del props[k]
 
     os.makedirs(DATA, exist_ok=True)

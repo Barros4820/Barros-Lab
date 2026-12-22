@@ -254,6 +254,10 @@ def main():
     props = parse(body, M, unk) if st == 200 else {}
     old = (res["books"].get(BOOK) or {}).get("props") or {}
     if props or (st == 200 and not any((when(x.get("start")) or NOW) > NOW for x in old.values())):
+        for k, x in props.items():  # op = [linha, over, under] da 1.ª vez que vimos esta linha para este jogo
+            y = old.get(k) or {}
+            same = when(y.get("start")) and when(x["start"]) and abs((when(x["start"]) - when(y["start"])).total_seconds()) < 12 * 3600
+            x["op"] = (y.get("op") or [y["l"], y["o"], y["u"]]) if same else [x["l"], x["o"], x["u"]]
         res["books"] = {BOOK: {"at": stamp, "props": props}}  # só a 22bet: a Betano deixou de ser recolhida
         res["_out"], res["updated"], res["_unmapped"] = outs(inj), stamp, dict(unk.most_common(40))
         res["_diag"] = {BOOK: {"status": st, "porque": why, "jogos": len(body), "props": len(props),

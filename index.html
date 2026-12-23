@@ -1154,7 +1154,7 @@ const PJPOIS={reb:1,ast:1,tpm:1,ra:1};
 // backtest 7–20 dez (8030 linhas de fecho): a confiança "crua" exagera muito → encolhe-se para o que acertou de facto
 const PJK0={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38};  // pesos usados no registo de picks desde 21 dez: não mudar, para a amostra do Histórico ser sempre a mesma
 const PJK=Object.fromEntries(Object.entries(PJK0).map(([k,v])=>[k,v/2]));  // metade (22 dez): com os pesos inteiros as listas previam 57.3% e acertavam 55.0%; com metade 53.6% e 55.5% (7–20 dez)
-const PJVER='2026-12-23b';  // versão do modelo, gravada com cada projeção em data/proj: mudar esta data sempre que mudar a projeção ou os pesos
+const PJVER='2026-12-23d';  // versão do modelo, gravada com cada projeção em data/proj: mudar esta data sempre que mudar a projeção ou os pesos
 const PJ_LG3=.357,PJ_LGA=.549;  // liga 26/27: % de 3 e conversão de assistências potenciais (para 'almofadar' amostras pequenas)
 S.pjm='all';S.pjsel=null;S.pjfresh=false;S.pjh=false;S.pjq='';S.pjg='';S.pjlive=false;S.pjneg=false;try{S.pjneg=localStorage.getItem('bl-pjneg')==='1'}catch(e){}S.pjd='';S.pjcal=false;S.pjcm='';S.pjn=20;S.pjst=false;S.pjdisp=false;S.pjrec='';S.pjtop='m';S.pj22=false;try{S.pj22=localStorage.getItem('bl-pj22')==='1'}catch(e){}var HIS={},PKS=null;S.pjmin={};  // minutos escolhidos à mão, por jogador
 function pjLg(){if(pjLg.c)return pjLg.c;const o={};for(const pos of 'GFC'){o[pos]={};for(const st of ['pts','reb','ast','tpm']){const v=Object.values(DEF).map(D=>((D.posv||{})[pos]||{})[st]).filter(x=>x!=null);o[pos][st]=v.length?v.reduce((a,x)=>a+x,0)/v.length:null}}return pjLg.c=o}
@@ -1167,6 +1167,36 @@ function pjN(x){const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),y=1-(((((1.0614054
 let PJX=false;const pjAlt=f=>{PJX=true;try{return f()}finally{PJX=false}};
 // minutos que um colega OUT da mesma posição passa, por cada minuto que ele costuma jogar, conforme os minutos de quem fica (<14, 14–22, 22–30, 30+); aprendido em 2025-26 e confirmado em 2026-27
 const PJSM=[.116,.064,.032,0],pjSm=m=>PJSM[m<14?0:m<22?1:m<30?2:3];
+// role: ritmo ∝ (bola que ele e os outros quatro costumam usar por minuto)^-g. Com criadores em campo sobra menos bola, sem eles sobra mais. g e h aprendidos em 2025-26, confirmados em 2026-27 e contra as linhas de dezembro
+let PJV0=false;  // true = modelo de antes da role (até 23 dez), só para o registo diário em data/proj
+const PJRO={pts:['use',1.5,.2],reb:['reb',.5,0],ast:['ast',1,.1]},PJRP={use:.40,reb:.18,ast:.105};
+function pjTeam(t){const c=pjTeam.c=pjTeam.c||{};if(c[t]&&c[t].L===LOG[t]&&c[t].I===INJ)return c[t];const TG=LOG[t],T={},th={use:{},reb:{},ast:{}},avg={};
+  for(const G of TG)for(const q in G.rows){const r=G.rows[q];if(!(r.min>0))continue;const x=T[q]=T[q]||{n:0,min:0,use:0,reb:0,ast:0};x.n++;x.min+=r.min;x.use+=(r.fga||0)+.44*(r.fta||0);x.reb+=r.reb||0;x.ast+=r.ast||0}
+  for(const q in T){avg[q]=T[q].min/T[q].n;for(const k in th)th[k][q]=(T[q][k]+150*PJRP[k])/(T[q].min+150)}
+  // probabilidade de jogar (medida em dezembro): quem falhou os últimos jogos e não está na lista só joga em ~60% das vezes, um questionable em metade
+  const miss=q=>{let i=0;while(i<TG.length&&!(TG[TG.length-1-i].rows[q.id]&&TG[TG.length-1-i].rows[q.id].min>0))i++;return i},pj=q=>{const i=injOf(q);if(i){const s=((i.detail||'')+' '+i.status).toLowerCase();return /doubtful/.test(s)?.05:/questionable/.test(s)?.5:/probable/.test(s)?.7:.4}const m=miss(q);return m===0?.96:m<=3?.62:.5};
+  const on=(TEAMS[t]||{p:[]}).p.filter(q=>T[q.id]&&!(injOf(q)&&/out/i.test(injOf(q).status))&&(avg[q.id]>=20||TG.slice(-3).some(G=>G.rows[q.id]&&G.rows[q.id].min>0)));
+  return c[t]={L:TG,I:INJ,T,th,avg,on,pr:Object.fromEntries(on.map(q=>[q.id,pj(q)])),R:{}}}
+function pjRole(p,s,TGs){const R=PJRO[s];if(!R)return 1;const X=pjTeam(p.team),[k,g,h]=R,me=X.th[k][p.id],ck=p.id+s;if(me==null)return 1;if(X.R[ck])return X.R[ck];
+  const D=v=>{let a=0,m=0;for(const [q,x] of v)if(String(q)!==String(p.id)){m+=x;a+=x*(X.th[k][q]??PJRP[k])}return m?4*a/m:4*PJRP[k]},now=D(X.on.map(q=>[q.id,X.avg[q.id]*X.pr[q.id]])),G=TGs.filter(G=>G.rows[p.id]&&G.rows[p.id].min>0);
+  let v0=0,m0=0,v1=0,m1=0;G.forEach((x,i)=>{const r=x.rows[p.id],w=Math.pow(.5,(G.length-1-i)/20),d=D(Object.entries(x.rows).filter(([,z])=>z.min>0).map(([q,z])=>[q,z.min])),w1=w*(h?.25+.75*Math.exp(-.5*((d-now)/h)**2):1);
+    v0+=w*(r[s]||0);m0+=w*r.min;v1+=w1*(r[s]||0);m1+=w1*r.min*Math.pow(me+d,-g)});
+  return X.R[ck]=v0>0&&m1>0?(v1/m1*Math.pow(me+now,-g))/(v0/m0):1}
+// minutos: regressão treinada em 2023-24 a 2025-26 (69 748 jogos). Desconta os jogos em que ele jogou mais por faltar alguém que hoje deve jogar. base = minutos recentes, add = extra por colegas OUT, outs = ids dos OUT habituais
+const PJMC=[-.3721617,-.844876,.513922,-.100464,-.084303,.140406,.108344,-.206096,.059005,.035284,.037349,-.085836,-.079274,-.042884];
+function pjMinAdj(p,TGs,base,add,outs){if(!LG||LG==='a')return 0;const X=pjTeam(p.team);if(X.R['m'+p.id]!==undefined)return X.R['m'+p.id];
+  const P=id=>(LG.pos||{})[id]||'F',G=TGs.filter(G=>G.rows[p.id]&&G.rows[p.id].min>0),n=G.length,mi=G.map(G=>G.rows[p.id].min),w5=mi.map((_,i)=>Math.pow(.5,(n-1-i)/5)),sw=w5.reduce((a,x)=>a+x,0),ls=mi.map(()=>1);let rs=0,ro=0,as=0,ao=0,rd=0;
+  for(const q in X.T){const v=X.avg[q];if(q===String(p.id)||X.T[q].n<5||v<12)continue;const o=G.map(g=>!(g.rows[q]&&g.rows[q].min>0)),fr=o.reduce((a,x,i)=>a+(x?w5[i]:0),0)/sw,same=P(q)===P(p.id),inn=X.pr[q]!==undefined,pr=X.pr[q]||0;
+    if(inn&&fr){if(same)rs+=pr*fr*v;else ro+=pr*fr*v}if(fr<1&&pr<.9){if(same)as+=(1-pr)*(1-fr)*v;else ao+=(1-pr)*(1-fr)*v}
+    if(v>=25)o.forEach((x,i)=>{if(inn){if(x)ls[i]*=1-.6*pr}else if(outs.has(q)&&!x)ls[i]*=.4});
+    if(inn&&v>=20){let a=0,na=0,b=0,nb=0;mi.forEach((m,i)=>{if(m>=.5*base){if(o[i]){a+=m;na++}else{b+=m;nb++}}});const f=na>0&&nb>=3,k=f?na/2:0;rd+=pr*fr*((f?(a/na-b/nb)*k:0)/(k+6)+(same?6*pjSm(base)*v/(k+6):0))}}
+  let a=0,d=0;mi.forEach((m,i)=>{a+=w5[i]*ls[i]*m;d+=w5[i]*ls[i]});const cur=Math.max(0,Math.min(42,base+add)),x=[1,cur-base,a/d-base,rs,ro,as,ao,rd,base,rs*base/30,ro*base/30,as*base/30,ao*base/30,base*base/30];
+  return X.R['m'+p.id]=PJMC.reduce((s,c,i)=>s+c*x[i],0)}
+// aviso: titulares (28+ min) que hoje jogam e que faltaram a 3 ou mais jogos dele. O que ele fez com todos em campo, quando foge mais de 20% da linha à projeção. Só informação, não entra na conta
+function pjCom(r){const X=pjTeam(r.p.team),G=LOG[r.p.team].filter(G=>G.rows[r.p.id]&&G.rows[r.p.id].min>0),in_=(G,q)=>G.rows[q.id]&&G.rows[q.id].min>0;
+  const Q=X.on.filter(q=>q.id!==r.p.id&&X.pr[q.id]>.6&&X.T[q.id].n>=5&&X.avg[q.id]>=28&&G.filter(g=>!in_(g,q)).length>=3),W=G.filter(g=>Q.every(q=>in_(g,q)));if(!Q.length||W.length<5)return null;
+  const av=f=>W.reduce((a,g)=>a+f(g.rows[r.p.id]),0)/W.length,v=av(x=>r.comp.reduce((a,s)=>a+(x[s]||0),0));if(Math.abs(v-r.mu)<=.2*r.line)return null;
+  const N=Q.map(q=>esc(lastName(q.name)));return {n:W.length,v,min:av(x=>x.min),who:N.length>1?N.slice(0,-1).join(', ')+' e '+N[N.length-1]:N[0]}}
 function pjProj(p,mk){const def=PJMK.find(x=>x[0]===mk),comp=def[2],gm=GAMES.find(x=>x.a===p.team||x.h===p.team),o=gm?(gm.a===p.team?gm.h:gm.a):null;if(!o||!DEF[o])return null;
   const TGs=LOG[p.team],rows=TGs.filter(G=>G.rows[p.id]&&G.rows[p.id].min>0).map(G=>G.rows[p.id]);if(rows.length<5)return null;
   // teste com a época toda (6172 jogos): minutos com meia-vida de 5 jogos e ritmo com meia-vida de 20 erram menos do que a média simples dos últimos 10
@@ -1180,7 +1210,7 @@ function pjProj(p,mk){const def=PJMK.find(x=>x[0]===mk),comp=def[2],gm=GAMES.fin
     const qa=last5.map(G=>G.rows[q.id]).filter(r=>r&&r.min>0),va=qa.reduce((a,x)=>a+(x.ast||0),0)/qa.length;if(va>=5)mAst+=va;  // criador de jogo fora: os colegas fazem mais assistências por minuto
     if(ok||same){const ad=((ok?av(wi)-av(wo):0)*n+(same?6*pjSm(baseMin)*av(qm):0))/(n+6);addMin+=ad;outNames.push([q.name,ad,wi.length])}}
   // blowout: spread grande tira minutos aos titulares (−1.5% por ponto acima de 7; melhorou o acerto contra as linhas)
-  const gsp=gm&&gm.gl&&gm.gl.spread!=null?(gm.h===p.team?gm.gl.spread:-gm.gl.spread):null,pre=Math.max(0,Math.min(42,baseMin+addMin)),blow=gsp!=null&&pre>=24?-pre*.015*Math.max(0,Math.abs(gsp)-7):0;
+  const gsp=gm&&gm.gl&&gm.gl.spread!=null?(gm.h===p.team?gm.gl.spread:-gm.gl.spread):null,pr0=Math.max(0,Math.min(42,baseMin+addMin)),adjMin=PJV0?0:pjMinAdj(p,TGs,baseMin,addMin,new Set(regs.map(q=>String(q.id)))),pre=Math.max(0,Math.min(42,pr0+adjMin)),blow=gsp!=null&&pre>=24?-pre*.015*Math.max(0,Math.abs(gsp)-7):0;
   // ritmo do jogo: média das posses das duas equipas face às posses normais da equipa dele
   const ptm=pjPace(p.team),pop=pjPace(o),pf=ptm&&pop?((ptm+pop)/2)/ptm:1;
   const autoMin=Math.max(0,Math.min(42,pre+blow)),manMin=S.pjmin[p.id],pmin=manMin!=null?manMin:autoMin,pos=(p.pos||'F')[0],pv=(DEF[o].posv||{})[pos]||{},LGV=pjLg()[pos]||{};
@@ -1189,7 +1219,7 @@ function pjProj(p,mk){const def=PJMK.find(x=>x[0]===mk),comp=def[2],gm=GAMES.fin
   const RT={};for(const s of comp){let rate=W(20,r=>r[s]||0,r=>r.min);
     if(s==='tpm'&&t3r.length>=5){const a3=t3r.reduce((a,r)=>a+r.tpa,0),m3=t3r.reduce((a,r)=>a+(r.tpm||0),0);rate=Wr(t3r,20,r=>r.tpa,r=>r.min)*(m3+250*PJ_LG3)/(a3+250)}
     if(s==='ast'&&par.length>=5){const pa=par.reduce((a,r)=>a+r.pa,0),aa=par.reduce((a,r)=>a+(r.ast||0),0);rate=Wr(par,20,r=>r.pa,r=>r.min)*(aa+60*PJ_LGA)/(pa+60)}
-    RT[s]=rate*pf*(s==='ast'?1+.015*mAst:1)}
+    RT[s]=rate*pf*(s==='ast'?1+.015*mAst:1)*(PJV0?1:pjRole(p,s,TGs))}
   let mu=0;const fac={};for(const s of comp){const f=LGV[s]&&pv[s]!=null?1+(PJX&&(s==='pts'||s==='reb')?.5:.25)*(pv[s]/LGV[s]-1):1;fac[s]=f;mu+=RT[s]*pmin*f}  // matchup por posição só a 25% (mais do que isso acrescentava ruído)
   const vals=l.map(r=>comp.reduce((a,s)=>a+(r[s]||0),0)),avg=vals.reduce((a,x)=>a+x,0)/vals.length,sd=Math.max(Math.sqrt(vals.reduce((a,x)=>a+(x-avg)**2,0)/vals.length),Math.sqrt(Math.max(mu,1)));
   const L=(p.lines||{})[mk];if(!L||L.cur==null)return null;const line=L.cur;
@@ -1202,7 +1232,7 @@ function pjProj(p,mk){const def=PJMK.find(x=>x[0]===mk),comp=def[2],gm=GAMES.fin
   const all=rows.map(r=>comp.reduce((a,s)=>a+(r[s]||0),0)),seasonMin=rows.reduce((a,r)=>a+r.min,0)/rows.length;
   // linha muito longe do que ele tem feito = a casa sabe de algo (lesões, papel novo): fora das listas, para não enganar
   const role=line>=3&&Math.abs(mu-line)>.4*line;
-  return {role,po:x=>PJPOIS[mk]?1-pjNB(Math.floor(x),Math.max(mu,.05),vr):1-pjN((x-mu)/Math.max(sd,.5)),p,o,mk,name:def[1],comp,mu,line,over,raw:rc,pm,cal,odd,imp,edge:imp!=null?cal-imp:null,calR,edgeR:imp!=null?calR-imp:null,b22,open:L.open,fresh:L.open!=null&&L.cur===L.open,pmin,autoMin,manMin,baseMin,addMin,outNames,blow,gsp,pf,ptm,pop,seasonMin,l10:vals,all,fac,pos,pv,LGV,L}}
+  return {role,po:x=>PJPOIS[mk]?1-pjNB(Math.floor(x),Math.max(mu,.05),vr):1-pjN((x-mu)/Math.max(sd,.5)),p,o,mk,name:def[1],comp,mu,line,over,raw:rc,pm,cal,odd,imp,edge:imp!=null?cal-imp:null,calR,edgeR:imp!=null?calR-imp:null,b22,open:L.open,fresh:L.open!=null&&L.cur===L.open,pmin,autoMin,manMin,baseMin,addMin,adjMin,outNames,blow,gsp,pf,ptm,pop,seasonMin,l10:vals,all,fac,pos,pv,LGV,L}}
 function pjAll(allMk){const out=[];for(const g of GAMES)for(const t of [g.a,g.h])for(const p of (TEAMS[t]||{p:[]}).p){const iq=injOf(p);if(iq&&/out/i.test(iq.status))continue;
   for(const [mk] of PJMK){if(!allMk&&S.pjm!=='all'&&S.pjm!==mk)continue;const L=(p.lines||{})[mk];if(L&&fdSus(L))continue;const r=pjProj(p,mk);if(r)out.push(r)}}return out}
 const pjShort=r=>Math.abs(r.mu-r.line)<Math.max(.2*r.line,.3);
@@ -1233,11 +1263,11 @@ window.BLcons=D=>{if(!LG||LG==='a'||!GAMES.length)return null;const sv=S.pjmin;S
 /* registo de TODAS as projeções com linha (também as que ficam fora das listas), para data/proj/AAAA-MM-DD.json; as regras de gravação estão em scripts/proj_store.mjs
    p = [nome, equipa, adversário, início UTC, chave]; s = colunas PROJ_COLS, sem os minutos que faltam para o jogo */
 window.BLproj=()=>{if(!LG||LG==='a'||!GAMES.length)return null;const sv=S.pjmin;S.pjmin={};
-  try{const now=Date.now(),n=(x,d)=>x==null||!isFinite(x)?null:+x.toFixed(d);
+  try{PJV0=true;const V0={};try{for(const r of pjAll(true))V0[r.p.id+'|'+r.mk]=r}finally{PJV0=false}const now=Date.now(),n=(x,d)=>x==null||!isFinite(x)?null:+x.toFixed(d);
     return pjAll(true).map(r=>{const g=GAMES.find(x=>x.a===r.p.team||x.h===r.p.team);if(!g||!g.utc||new Date(g.utc).getTime()<=now)return null;
       const L=r.L,b=bkLine(r.p,'22bet',r.mk),q=b?(b.l===r.line?[b.o,b.u]:(b.alt||{})[String(r.line)]):null,ov=x=>r.over?x:1-x,sh=pjShort(r);
       return {d:etDate(g.utc),id:String(r.p.id),mk:r.mk,p:[r.p.name,r.p.team,r.o,g.utc,r.p.key||null],
-        s:[r.line,L.o??null,L.u??null,n(r.mu,2),n(r.pmin,1),n(ov(r.raw),3),n(ov(r.cal),3),n(r.addMin,1),b?b.l:null,b?b.o??null:null,b?b.u??null:null,b&&b.l!==r.line&&q?q[0]??null:null,b&&b.l!==r.line&&q?q[1]??null:null,(r.role?1:0)+(sh?2:0)+(r.edgeR!=null&&r.edgeR>0&&!r.role&&!sh?4:0),PJVER]}}).filter(Boolean)}finally{S.pjmin=sv}};
+        s:[r.line,L.o??null,L.u??null,n(r.mu,2),n(r.pmin,1),n(ov(r.raw),3),n(ov(r.cal),3),n(r.addMin,1),b?b.l:null,b?b.o??null:null,b?b.u??null:null,b&&b.l!==r.line&&q?q[0]??null:null,b&&b.l!==r.line&&q?q[1]??null:null,(r.role?1:0)+(sh?2:0)+(r.edgeR!=null&&r.edgeR>0&&!r.role&&!sh?4:0),PJVER,...(z=>z?[n(z.mu,2),n(z.pmin,1),n(z.over?z.raw:1-z.raw,3)]:[null,null,null])(V0[r.p.id+'|'+r.mk])]}}).filter(Boolean)}finally{S.pjmin=sv}};
 // picks que o Histórico mostra: todos (por defeito), o Top do dia ('m' modelo, 'e' margem) ou os que só apareceram depois dele ('mn', 'en'), com a linha e a odd de quando foram escolhidos. v 1 = regra antiga, não conta
 const pjRec=(k,w,nov)=>{const f=k.rec&&k.rec[w];return f&&f.v>=2&&!!f.nov===!!nov?f:null};
 const pjView=()=>{const v=Object.values((PKS&&PKS!=='a'&&PKS.picks)||{}),w=S.pjrec[0],nov=S.pjrec[1]==='n';if(w==='c')return Object.values((PKS&&PKS!=='a'&&PKS.cons)||{}).map(k=>({...k,f22:{l:k.f.l,o:k.f.o,ts:k.f.ts}}));if(w==='x'||w==='d')return Object.values((PKS&&PKS!=='a'&&PKS[w==='d'?'disp':'extra'])||{}).map(k=>({...k,f22:k.f.b22||null}));const wh=k=>pjRec(k,w,nov)?w:nov&&pjRec(k,'b',nov)?'b':'';return w?v.filter(wh).map(k=>{const q=wh(k),f=k.rec[q];return {...k,f,f22:q==='b'&&f.b22&&f.b22.l!==f.l?{...f.b22,l:f.l,o:f.b22.fo}:f.b22||(k.f22&&k.f22.ts>=f.ts?k.f22:null)}}):v};
@@ -1328,7 +1358,7 @@ function lxAfter(){lxMerge();for(const l of document.querySelectorAll('#pj .lxl'
   const h=document.createElement('div');h.className='tbh';h.innerHTML=LXH.map(([k,t,c])=>k?`<button class="${c}" data-lxs="${k}" aria-pressed="${LXS===k}">${t}${LXS===k?(LXA?' ↑':' ↓'):''}</button>`:`<span class="${c}">${t}</span>`).join('');l.prepend(h)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lxs]');if(!b)return;const k=b.dataset.lxs,a=['n','g','k'].includes(k);if(LXS!==k){LXS=k;LXA=a}else if(LXA===a)LXA=!a;else LXS=null;renderPJ()});
 const lxClean=t=>t.replace(/^[^\p{L}\d]+/u,'');
-function pjRow(r,nt){const g=pjG(r),b=pjB(r);return lxRow({id:r.p.id,mk:r.mk,n:r.p.name,t:r.p.team,op:r.o,h:pjOn(g)?'já começou':g&&g.t||'',s:r.over?'o':'u',l:r.line,mu:r.mu,L:r.l10,c:r.cal,need:r.imp!=null?(b?r.cal-r.b22.edge:r.imp):null,m:r.edge!=null?pjM(r):null,bk:b?'22bet '+sgn(r.b22.odd):'FanDuel '+(r.odd!=null?sgn(r.odd):''),st:typeof nt==='string'?['mid',lxClean(nt)]:r.addMin>=2?['','colega fora, +'+r.addMin.toFixed(0)+' min']:null})}
+function pjRow(r,nt){const g=pjG(r),b=pjB(r);return lxRow({id:r.p.id,mk:r.mk,n:r.p.name,t:r.p.team,op:r.o,h:pjOn(g)?'já começou':g&&g.t||'',s:r.over?'o':'u',l:r.line,mu:r.mu,L:r.l10,c:r.cal,need:r.imp!=null?(b?r.cal-r.b22.edge:r.imp):null,m:r.edge!=null?pjM(r):null,bk:b?'22bet '+sgn(r.b22.odd):'FanDuel '+(r.odd!=null?sgn(r.odd):''),st:typeof nt==='string'?['mid',lxClean(nt)]:r.addMin>=2?['','colega fora, +'+r.addMin.toFixed(0)+' min']:(c=>c?['mid',`${c.v.toFixed(1)} com ${c.who}`]:null)(pjCom(r))})}
 // projeções disparadas (a mais de 40% da linha): ficam fora do Top; mostram-se com aviso e registam-se à parte (scripts/disp_store.mjs), 1 por jogador (a mais distante)
 const pjDist=r=>Math.abs(r.mu/r.line-1);
 function pjDisp(all,head){const v=[],ids=new Set();for(const r of all.filter(r=>r.role&&r.odd!=null).sort((a,b)=>pjDist(b)-pjDist(a)))if(!ids.has(r.p.id)){ids.add(r.p.id);v.push(r)}if(!v.length)return '';
@@ -1342,6 +1372,7 @@ function pjCard(r){const g=GAMES.find(x=>x.a===r.p.team||x.h===r.p.team),gl=(g&&
   const outs=(TEAMS[r.p.team]||{p:[]}).p.filter(q=>q.id!==r.p.id&&injOf(q)&&/out/i.test(injOf(q).status)).length;if(outs)sigs.push([!u,`<b>${outs} ${outs===1?'colega OUT':'colegas OUT'}</b> — mais bola para distribuir.`]);
   if(r.open!=null){const mv=r.line-r.open;if(mv)sigs.push([u?mv<0:mv>0,`A linha abriu em <b>${fmt(r.open)}</b> e já está em ${fmt(r.line)} — o mercado ${(u?mv<0:mv>0)?'já se está a mexer para o nosso lado (parte do valor já foi)':'está a ir contra a projeção'}.`]);else if(Math.abs(r.mu-r.line)>1)sigs.push([true,`A linha <b>ainda não mexeu</b> desde a abertura (${fmt(r.open)}) e a projeção discorda por ${Math.abs(r.mu-r.line).toFixed(1)} — no teste, a linha foi para o lado da projeção em ~70% dos casos.`])}
   if(r.role)sigs.push([false,`Linha muito longe da projeção — a casa deve esperar <b>outro papel hoje</b> (lesões, titularidade). Cuidado.`]);
+  const cm=pjCom(r);if(cm)sigs.push([u?cm.v<r.line:cm.v>r.line,`Com ${cm.who}: <b>${cm.v.toFixed(1)}</b> em ${cm.n} jogos (${cm.min.toFixed(0)} min).`]);
   const iq=injOf(r.p);if(iq&&/quest|doubt|prob/i.test(iq.status))sigs.push([false,`Listado <b>${esc(iq.status)}</b> — minutos incertos.`]);
   const yes=sigs.filter(x=>x[0]).length;
   const extra=r.mk==='reb'||r.mk==='ra'?['Reb chances','rc','por jogo, L10']:r.mk==='ast'||r.mk==='pa'?['Assist. potenciais','pa','por jogo, L10']:['Usage','usg','L10'];
@@ -1354,7 +1385,7 @@ function pjCard(r){const g=GAMES.find(x=>x.a===r.p.team||x.h===r.p.team),gl=(g&&
   <div class="pjt3"><div class="pjt"><i>Hit chance (calibrada)</i><b>${(100*r.cal).toFixed(1)}%</b><small>bruta ${(100*r.raw).toFixed(0)}%</small></div><div class="pjt"><i>Odd FanDuel</i><b>${r.odd!=null?sgn(r.odd):'—'}</b><small>${r.imp!=null?'implica '+(100*r.imp).toFixed(1)+'%':'sem odd'}</small></div><div class="pjt"><i>Projeção</i><b style="color:#7cc4ff">${r.mu.toFixed(1)}</b><small>margem ${r.edge!=null?pjPc(r.edge)+' na FanDuel':'—'}</small></div></div>
   <div class="pjbar"><div style="width:${Math.round(100*r.raw)}%"></div></div>
   <div class="lb">${yes} DE ${sigs.length} SINAIS A FAVOR DO ${side}</div><ul class="pjsig">${sigs.map(([ok,t])=>`<li><i class="${ok?'y':'n'}">${ok?'✓':'✕'}</i><span>${t}</span></li>`).join('')}</ul></div>
-  <div class="pjgrid"><div class="pjt"><i>22bet</i><b class="${pjB(r)?(r.b22.edge>0?'good':'bad'):''}">${pjB(r)?sgn(r.b22.odd):'—'}</b><small>${pjB(r)?'margem '+pjPc(r.b22.edge)+' na linha '+fmt(r.line):r.b22?'só tem a linha '+fmt(r.b22.l)+', não comparável':'sem linha na última recolha'}</small></div><div class="pjt"><i>Minutos esperados</i><b><input class="pjmin" id="pjmin" data-pid="${r.p.id}" type="number" min="0" max="48" step="0.5" value="${Math.round(r.pmin*10)/10}">${r.manMin!=null?` <button class="pjrst" data-pjrst="${r.p.id}" title="Voltar ao valor calculado (${r.autoMin.toFixed(1)})">↺</button>`:''}</b><small>${r.manMin!=null?`escolhido por ti · calculado ${r.autoMin.toFixed(1)} · `:''}${Math.abs(r.addMin)>=.3?`base ${r.baseMin.toFixed(1)} ${r.addMin>0?'+':''}${r.addMin.toFixed(1)} sem ${r.outNames.map(x=>esc(lastName(x[0]))).join(', ')}`:'recentes pesam mais'}${r.blow<-.05?` · blowout ${r.blow.toFixed(1)} (spread ${r.gsp>0?'+':''}${r.gsp})`:''} · época ${r.seasonMin.toFixed(1)}</small></div>${pv}<div class="pjt"><i>Ritmo do jogo</i><b>${r.ptm&&r.pop?((r.ptm+r.pop)/2).toFixed(1):'—'}</b><small>${r.ptm?`posses · normal ${r.ptm.toFixed(1)} (${r.pf>=1?'+':''}${((r.pf-1)*100).toFixed(1)}%)`:'sem dados de posses'}</small></div>
+  <div class="pjgrid"><div class="pjt"><i>22bet</i><b class="${pjB(r)?(r.b22.edge>0?'good':'bad'):''}">${pjB(r)?sgn(r.b22.odd):'—'}</b><small>${pjB(r)?'margem '+pjPc(r.b22.edge)+' na linha '+fmt(r.line):r.b22?'só tem a linha '+fmt(r.b22.l)+', não comparável':'sem linha na última recolha'}</small></div><div class="pjt"><i>Minutos esperados</i><b><input class="pjmin" id="pjmin" data-pid="${r.p.id}" type="number" min="0" max="48" step="0.5" value="${Math.round(r.pmin*10)/10}">${r.manMin!=null?` <button class="pjrst" data-pjrst="${r.p.id}" title="Voltar ao valor calculado (${r.autoMin.toFixed(1)})">↺</button>`:''}</b><small>${r.manMin!=null?`escolhido por ti · calculado ${r.autoMin.toFixed(1)} · `:''}${Math.abs(r.addMin)>=.3?`base ${r.baseMin.toFixed(1)} ${r.addMin>0?'+':''}${r.addMin.toFixed(1)} sem ${r.outNames.map(x=>esc(lastName(x[0]))).join(', ')}`:'recentes pesam mais'}${Math.abs(r.adjMin)>=.3?` · papel de hoje ${r.adjMin>0?'+':''}${r.adjMin.toFixed(1)}`:''}${r.blow<-.05?` · blowout ${r.blow.toFixed(1)} (spread ${r.gsp>0?'+':''}${r.gsp})`:''} · época ${r.seasonMin.toFixed(1)}</small></div>${pv}<div class="pjt"><i>Ritmo do jogo</i><b>${r.ptm&&r.pop?((r.ptm+r.pop)/2).toFixed(1):'—'}</b><small>${r.ptm?`posses · normal ${r.ptm.toFixed(1)} (${r.pf>=1?'+':''}${((r.pf-1)*100).toFixed(1)}%)`:'sem dados de posses'}</small></div>
   <div class="pjt"><i>${extra[0]}</i><b>${xv!=null?(extra[1]==='usg'?xv.toFixed(1)+'%':xv.toFixed(1)):'—'}</b><small>${extra[2]}</small></div>${score}<div class="pjt"><i>Média da época</i><b>${(r.all.reduce((a,x)=>a+x,0)/r.all.length).toFixed(1)}</b><small>${r.all.length} jogos · L10 ${(r.l10.reduce((a,x)=>a+x,0)/r.l10.length).toFixed(1)}</small></div></div>
   <div class="pjt" style="margin-top:10px"><i>L5 · ${esc(r.name)} — ${l5.filter(v=>u?v<r.line:v>r.line).length}/5 ${u?'abaixo':'acima'} de ${fmt(r.line)}</i><div class="pjl5"><span class="ln" style="bottom:${100*r.line/mx}%"></span>${l5.map(v=>`<div style="height:${Math.max(4,100*v/mx)}%;background:${col(v)}"><em>${v}</em></div>`).join('')}</div></div>
   <p class="hint" style="margin:10px 0 0"><button class="hbtn" data-p="${r.p.id}" data-hmk="${r.mk}" style="margin:0;padding:6px 12px">Abrir página do jogador</button></p></div>`}

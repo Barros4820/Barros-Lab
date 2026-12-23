@@ -4,12 +4,14 @@
 // Formato: p = { id: [nome, equipa, adversário, início UTC, chave] }, r = { 'id|mercado': [momento, momento, momento] }, colunas em cols.
 // falta = minutos que faltavam para o jogo; pover/cover = probabilidade de over do modelo e a mostrada no site;
 // l22/oo22/ou22 = linha principal da 22bet; oo22f/ou22f = odds da 22bet na linha da FanDuel, quando a principal dela é outra;
-// fora: 1 = linha muito longe (outro papel), 2 = muito perto da linha, 4 = estava nas listas (somam-se); v = versão do modelo.
-export const PROJ_COLS = ['falta', 'l', 'oo', 'ou', 'mu', 'min', 'pover', 'cover', 'minOut', 'l22', 'oo22', 'ou22', 'oo22f', 'ou22f', 'fora', 'v'];
+// fora: 1 = linha muito longe (outro papel), 2 = muito perto da linha, 4 = estava nas listas (somam-se); v = versão do modelo;
+// mu0/min0/pover0 = o mesmo com o modelo de antes da role (até 23 dez), para comparar os dois em jogos que nenhum viu.
+export const PROJ_COLS = ['falta', 'l', 'oo', 'ou', 'mu', 'min', 'pover', 'cover', 'minOut', 'l22', 'oo22', 'ou22', 'oo22f', 'ou22f', 'fora', 'v', 'mu0', 'min0', 'pover0'];
 export const MID = 600, LAST = 90;
 
 export function mergeProj(db, d, rows, now) {
   db = db || { d, cols: PROJ_COLS, p: {}, r: {} };
+  db.cols = PROJ_COLS;  // colunas novas só se acrescentam no fim
   let n = 0;
   for (const x of rows) {
     const left = Math.round((Date.parse(x.p[3]) - now) / 60000);

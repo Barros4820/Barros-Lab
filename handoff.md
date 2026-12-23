@@ -27,7 +27,10 @@ Comandos de recolha forçada:
 ## Estado atual
 - Projeções a funcionar e publicadas, com **registo de picks e Histórico** ativos desde 21 dez. Os primeiros ~70 picks (jogos de 21 dez) estão à espera de resultado — aparecem avaliados depois da próxima recolha de estatísticas no PC/Mac.
 - Modelo atual (`pjProj` em `index.html`):
-  - minutos: média ponderada (meia-vida 5 jogos) + minutos extra por colega habitual OUT (por par, encolhido k=6; se for da mesma posição, encolhe para o normal dessa situação em vez de zero: `PJSM`, desde 23 dez; jogos com menos de metade dos minutos normais não contam na comparação) − blowout (−1.5%/ponto de spread acima de 7, para ≥24 min);
+  - minutos: média ponderada (meia-vida 5 jogos) + minutos extra por colega habitual OUT (por par, encolhido k=6; se for da mesma posição, encolhe para o normal dessa situação em vez de zero: `PJSM`, desde 23 dez; jogos com menos de metade dos minutos normais não contam na comparação) − blowout (−1.5%/ponto de spread acima de 7, para ≥24 min); desde 23 dez (`2026-12-23d`) também uma regressão treinada em 2023-24 a 2025-26 (`pjMinAdj`, `PJMC`), que desconta os jogos em que ele jogou mais por faltar alguém que hoje deve jogar;
+  - **role** (`pjRole`, `PJRO`, desde 23 dez): o ritmo de pts/ast/reb é ∝ (bola que os colegas costumam usar)^−g; compara cada jogo passado com o cinco esperado hoje. Cada colega conta pela probabilidade de jogar (`pr` em `pjTeam`): limpo 96%, limpo mas falhou os últimos jogos 50–62%, questionable 50%, doubtful 5%. Testado época a época (2023-24 a 2026-27) e contra 13 dias de linhas: erro da projeção 1.158 → 1.141; o acerto das picks ainda não prova nada;
+  - aviso "7.6 com Dončić e Reaves" (`pjCom`): só informação, não entra na conta (sozinha, essa média erra mais do que a projeção);
+  - `data/proj` grava também o modelo de antes (`mu0`, `min0`, `pover0`), para comparar os dois em janeiro;
   - ritmo por minuto ponderado (meia-vida 20) × ritmo do jogo (posses de `league.json`);
   - matchup por posição a **25%**;
   - triplos = tentativas × %3 almofadada `(Σ3PM + 250·0.357)/(Σ3PA + 250)`;

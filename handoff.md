@@ -27,11 +27,11 @@ Comandos de recolha forçada:
 ## Estado atual
 - Projeções a funcionar e publicadas, com **registo de picks e Histórico** ativos desde 21 dez. Os primeiros ~70 picks (jogos de 21 dez) estão à espera de resultado — aparecem avaliados depois da próxima recolha de estatísticas no PC/Mac.
 - Modelo atual (`pjProj` em `index.html`):
-  - minutos: média ponderada (meia-vida 5 jogos) + minutos extra por colega habitual OUT (por par, encolhido k=6; se for da mesma posição, encolhe para o normal dessa situação em vez de zero: `PJSM`, desde 23 dez) − blowout (−1.5%/ponto de spread acima de 7, para ≥24 min);
+  - minutos: média ponderada (meia-vida 5 jogos) + minutos extra por colega habitual OUT (por par, encolhido k=6; se for da mesma posição, encolhe para o normal dessa situação em vez de zero: `PJSM`, desde 23 dez; jogos com menos de metade dos minutos normais não contam na comparação) − blowout (−1.5%/ponto de spread acima de 7, para ≥24 min);
   - ritmo por minuto ponderado (meia-vida 20) × ritmo do jogo (posses de `league.json`);
   - matchup por posição a **25%**;
   - triplos = tentativas × %3 almofadada `(Σ3PM + 250·0.357)/(Σ3PA + 250)`;
-  - assistências = assistências potenciais × conversão almofadada `(Σast + 60·0.549)/(Σpa + 60)`;
+  - assistências = assistências potenciais × conversão almofadada `(Σast + 60·0.549)/(Σpa + 60)`; com colegas habituais OUT que fazem 5+ assistências, +1.5% por cada assistência deles (`mAst`, desde 23 dez);
   - binomial negativa para reb/ast/tpm/ra, normal para pts e combinados;
   - hit chance calibrada para a probabilidade sem margem do mercado: `cal = pm + PJK[mk]·(raw − pm)`, `PJK` = metade de `PJK0={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38}` (`PJK0` não muda: é o do registo). Mudar `PJVER` sempre que a projeção ou os pesos mudarem.
 - Filtros das listas (iguais no registo): margem > 0 (no registo), sem linhas FanDuel suspeitas, sem linhas "role" (|proj − linha| > 40% da linha, linha ≥ 3), **sem margem curta** (|proj − linha| < max(20% da linha, 0.3)).
@@ -65,6 +65,7 @@ Comandos de recolha forçada:
 ## Tentativas falhadas (testadas e não melhoram)
 - Matchup a 50% (0% ≈ 25% > 50%).
 - Minutos do colega OUT, testado a 23 dez: usar os jogos da época passada sem ele não ajuda; passar minutos também a outras posições não é melhor do que só à mesma posição (esta ficou no modelo).
+- Testado a 23 dez: mais ressaltos por minuto quando falta um ressaltador (efeito de 2–6% em 2025-26, não confirmado em 2026-27) e aviso "sem X, média Y" contra a pick (as picks com aviso acertaram mais, 62.8% em 43, por isso não foi posto; rever em janeiro).
 - Redistribuição genérica de minutos por lesão e "usage boost" (pioram); filtro de minutos mínimos (piora).
 - Testadas a 22 dez contra 7151 linhas de fecho, sem melhoria clara: época passada no ritmo, minutos por regressão, total esperado da equipa, probabilidades pelos erros passados. A vigiar: unders do modelo com spread ≥10 (20-8, só 10 jogos).
 - Ressaltos por rebound chances × conversão (pior do que o ritmo normal).

@@ -752,6 +752,11 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 @media(max-width:700px){.oolt .onm{display:none}.oo .oolt .oomi{width:50px;font-size:16px;padding:5px 4px;-moz-appearance:textfield;appearance:textfield}.oomi::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}}
 .pjcalb{margin-top:16px;max-width:820px}.pjcalb h3{margin:0 0 6px;font-size:15px}.pjcalb th[colspan]{text-align:center}.pjcalb td:nth-child(5),.pjcalb tr:last-child th:nth-child(5),.pjcalb tr:first-child th:nth-child(3){border-left:1px solid var(--bd)}.pjcalb td small{display:inline;margin-left:3px}
 @media(max-width:700px){.pjcalb .pjht{font-size:11.5px}.pjcalb .pjht th,.pjcalb .pjht td{padding:5px 3px}.pjcalb td small{display:block;margin:0}.pjcalb .pjht td:first-child{white-space:normal}}
+/* gráfico do jogador e filtros */
+#chart .bv{font-family:Inter,sans-serif;font-weight:600;stroke:none;letter-spacing:-.02em}#chart .bv.in{fill:#fff}
+#chart .ax,#chart .ovax{font-family:Barlow,sans-serif;font-size:13px}#chart .lnt{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:16px}
+#chart .ovl{stroke-width:2;stroke-opacity:.75}
+.filt .fc{font-size:14.5px;font-weight:500}.filt .fc b{font-weight:600}#freset,#fseas button,#fgames button,#ftabs button{font-size:14.5px}.filt .num{font-family:Barlow,sans-serif;font-weight:600;letter-spacing:0;font-size:15px}.filt .dl{font-family:Barlow,sans-serif}
 </style>
 <script>
 {
@@ -1589,7 +1594,7 @@ function draw(){
     const v=vals[i],x=x0+slot*i+(slot-bw)/2,h=Math.max(3,ih*v/top),c=v>L?'hit':v<L?'miss':'push';
     out+=`<rect x="${x}" y="${pt+ih-h}" width="${bw}" height="${h}" rx="5" class="b ${c}${G.n===S.sel?' sel':''}"/>`;
     const cl=((G.ln||{})[p.id]||{})[S.mk];if(cl)out+=`<line x1="${x}" x2="${x+bw}" y1="${y(cl.c)}" y2="${y(cl.c)}" class="clt"><title>Fecho FanDuel ${fmt(cl.c)}</title></line>`;
-    if(bw>=13){out+=`<text x="${x+bw/2}" y="${pt+ih-8}" text-anchor="middle" class="bv in">${v}</text>`}
+    if(bw>=13){out+=`<text x="${x+bw/2}" y="${pt+ih-8}" text-anchor="middle" class="bv in ${c}" style="font-size:${Math.min(12,bw*(String(v).length>2?.5:.68)).toFixed(1)}px">${v}</text>`}
     out+=axis(x+bw/2,G.opp,`${G.date.getDate()} ${MES[G.date.getMonth()]}`,i%every===0&&(every===1||i<gl.length-1));
   });
   {const k=gl.findIndex(G=>!G.prev);if(k>0){const xd=x0+slot*k;out+=`<line x1="${xd}" x2="${xd}" y1="${pt}" y2="${pt+ih}" class="sdiv"/><text x="${xd-6}" y="${pt+10}" text-anchor="end" class="ax">época passada</text><text x="${xd+6}" y="${pt+10}" class="ax">esta época</text>`}}

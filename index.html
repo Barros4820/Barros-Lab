@@ -344,7 +344,8 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 .rgr .st{position:absolute;top:1px;bottom:1px;background:#4a4d56;border:1px solid #5c606b;border-radius:3px;display:flex;align-items:center;justify-content:center;font:600 11px Inter,sans-serif;color:#fff;overflow:hidden;cursor:pointer;white-space:nowrap}
 .rgr .st.pos{background:#1e6e45;border-color:#2fa866}.rgr .st.neg{background:#6e1f2e;border-color:#8a2740}.rgr .st.zero{background:#42454e;border-color:#585c66}
 .rgr .st:hover{filter:brightness(1.3);z-index:2}
-.rgr .st b{font-weight:800;color:#fff}
+.rgr .st b{font-weight:800;color:#fff}.rgr .st{container-type:inline-size;gap:8px}.rgr .st i{font-style:normal}@container (max-width:62px){.rgr .st i{display:none}}@container (max-width:21px){.rgr .st b.w{display:none}}@container (max-width:12px){.rgr .st b{display:none}}.arc .lead{margin-bottom:16px}.arc .ex{margin-bottom:14px}
+.nt{margin:14px 0 0;color:var(--mut);font:500 15px/1.5 Barlow,sans-serif}.nt summary{cursor:pointer;width:max-content;max-width:100%;padding:8px 0}.nt summary:hover{color:var(--ink)}.nt ul{margin:4px 0 0;padding:0;list-style:none;max-width:70ch}.nt li{padding:3px 0}.nt li b{color:var(--ink);font-weight:600;margin-right:6px}
 .rgr .num{text-align:right;font:600 12px Inter,sans-serif;padding-right:4px}.rgr .num.b{font-weight:800;color:var(--ink)}
 .rgr .pm.pos{color:var(--hit)}.rgr .pm.neg{color:#ff5a6a}
 #rottip{position:fixed;z-index:200;display:none;background:#0c0d10;border:1px solid var(--bd);border-radius:9px;padding:8px 11px;font:600 12px Inter,sans-serif;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap;line-height:1.5}
@@ -912,8 +913,8 @@ function ooAgg(T){const g=S.oo.n?T.games.slice(-S.oo.n):T.games,on=[],off=[];for
   for(const G of g){const seen=new Set();for(const[secs,mask,st,tm] of G[3]){if(on.some(i=>!bit(mask,i))||off.some(i=>bit(mask,i)))continue;tot+=secs;
     const tp=tm[0]+0.44*tm[1]+tm[2];for(let i=0;i<T.ids.length;i++)if(bit(mask,i)){const a=A[i]||(A[i]={secs:0,s:Array(10).fill(0),tp:0,g:0});a.secs+=secs;a.tp+=tp;const x=st[i];if(x)for(let j=0;j<10;j++)a.s[j]+=x[j];if(!seen.has(i)){seen.add(i);a.g++}}}}
   return {A,tot,ng:g.length}}
-function ooRow(a){const[pts,reb,ast,fgm,fga,tpm,tpa,ftm,fta,tov]=a.s,f=S.oo.per==='36'?2160/a.secs:1/a.g;
-  return {gp:a.g,min:a.secs/60/a.g,usg:a.tp?100*(fga+0.44*fta+tov)/a.tp:0,pts:pts*f,reb:reb*f,ast:ast*f,tpm:tpm*f,tpa:tpa*f,tp:tpa?100*tpm/tpa:0,fgm:fgm*f,fga:fga*f,fg:fga?100*fgm/fga:0,ftm:ftm*f,fta:fta*f,pra:(pts+reb+ast)*f,pr:(pts+reb)*f,pa:(pts+ast)*f,ra:(reb+ast)*f,_t:a.secs/60}}
+function ooRow(a,nm){const[pts,reb,ast,fgm,fga,tpm,tpa,ftm,fta,tov]=a.s,mj=nm||a.secs/60/a.g,f=S.oo.per==='36'?2160/a.secs:mj*60/a.secs;
+  return {gp:a.secs/60,min:mj,usg:a.tp?100*(fga+0.44*fta+tov)/a.tp:0,pts:pts*f,reb:reb*f,ast:ast*f,tpm:tpm*f,tpa:tpa*f,tp:tpa?100*tpm/tpa:0,fgm:fgm*f,fga:fga*f,fg:fga?100*fgm/fga:0,ftm:ftm*f,fta:fta*f,pra:(pts+reb+ast)*f,pr:(pts+reb)*f,pa:(pts+ast)*f,ra:(reb+ast)*f,_t:a.secs/60}}
 function renderOO(){loadOO();if(!OO||OO==='a'){$('#oo').innerHTML='<h2>On/Off</h2><p class="hint">A carregar…</p>';return}
   const today=new Set(GAMES.flatMap(g=>[g.a,g.h])),teams=[...OO.ix].sort((a,b)=>(today.has(b)-today.has(a))||tName(a).localeCompare(tName(b)));if(!teams.length){$('#oo').innerHTML='<h2>On/Off</h2><p class="hint">Sem dados.</p>';return}
   if(!S.oo.t||!teams.includes(S.oo.t)){S.oo.t=teams.includes(player().team)?player().team:teams[0];S.oo.sel={}}
@@ -921,7 +922,8 @@ function renderOO(){loadOO();if(!OO||OO==='a'){$('#oo').innerHTML='<h2>On/Off</h
   const P=(TEAMS[S.oo.t]||{p:[]}).p,byId=Object.fromEntries(P.map(p=>[p.id,p]));
   const order=T.ids.map((id,i)=>i).sort((a,b)=>(T.mins[T.ids[b]]||0)-(T.mins[T.ids[a]]||0)).filter(i=>(T.mins[T.ids[i]]||0)>=20);
   const {A,tot,ng}=ooAgg(T);
-  const rows=order.filter(i=>A[i]&&A[i].secs>=60).map(i=>({i,id:T.ids[i],nm:T.names[i]||(byId[T.ids[i]]||{}).name||T.ids[i],r:ooRow(A[i])}));
+  const sel=S.oo.sel;S.oo.sel={};const N=ooAgg(T).A;S.oo.sel=sel;
+  const rows=order.filter(i=>A[i]&&A[i].secs>=60).map(i=>({i,id:T.ids[i],nm:T.names[i]||(byId[T.ids[i]]||{}).name||T.ids[i],r:ooRow(A[i],N[i]&&N[i].secs/60/N[i].g)}));
   const k=S.oo.sort;rows.sort((a,b)=>S.oo.dir*((a.r[k]||0)-(b.r[k]||0)));
   const outs=Object.entries(S.oo.sel).filter(([,v])=>v==='off').map(([i])=>T.names[i]),ons=Object.entries(S.oo.sel).filter(([,v])=>v==='on').map(([i])=>T.names[i]);
   const f1=v=>v.toFixed(1);
@@ -930,12 +932,12 @@ function renderOO(){loadOO();if(!OO||OO==='a'){$('#oo').innerHTML='<h2>On/Off</h
   <div class="seg">${[[0,'Época'],[20,'L20'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-oon="${n}" aria-pressed="${S.oo.n===n}">${l}</button>`).join('')}</div>
   <span class="hint">${ng} jogos · ${Math.round(tot/60)} min com estes filtros</span><button class="hbtn" data-ooreset="1" style="margin:0 0 0 auto;padding:6px 12px">Repor</button></div>
   <div class="oochips">${order.map(i=>{const v=S.oo.sel[i];return `<span class="ooc"><button class="on" data-ooc="${i}" data-oov="on" aria-pressed="${v==='on'}">${esc(lastName(T.names[i]||''))}</button><button class="off" data-ooc="${i}" data-oov="off" aria-pressed="${v==='off'}">OFF</button></span>`}).join('')}</div>
-  <p class="hint" style="margin:-4px 0 10px">Nome = só minutos com ele EM campo · OFF = só minutos com ele FORA de campo. Os OUT de hoje já vêm em OFF.${outs.length?` Agora: fora ${outs.map(esc).join(', ')}.`:''}${ons.length?` Dentro: ${ons.map(esc).join(', ')}.`:''}</p>`;
+  <p class="hint" style="margin:-4px 0 10px">Nome = com ele em campo. OFF = sem ele. Quem está OUT hoje já vem em OFF.</p>`;
   html+=ooCmp(T,A,order,byId);
   html+=`<div class="oocmp"><h3>Todos os números com estes filtros</h3><div class="row" style="margin-top:10px"><div class="seg">${[['36','Por 36 min'],['g','Por jogo']].map(([v,l])=>`<button data-oop="${v}" aria-pressed="${S.oo.per===v}">${l}</button>`).join('')}</div></div>
-  <div class="ootw"><table class="oot"><thead><tr><th data-oos="nm">Jogador</th><th data-oos="gp">Jogos${S.oo.sort==='gp'?(S.oo.dir<0?' ▼':' ▲'):''}</th>${OOK.map(([c,l])=>`<th data-oos="${c}">${c==='min'?'Min/jogo':l}${S.oo.sort===c?(S.oo.dir<0?' ▼':' ▲'):''}</th>`).join('')}</tr></thead><tbody>
-  ${rows.map(x=>`<tr class="${x.r._t<OOLOW?'dim':''}"><td>${byId[x.id]?`<button data-p="${x.id}">${esc(x.nm)}</button>`:esc(x.nm)}</td><td>${x.r.gp}</td>${OOK.map(([c])=>`<td>${f1(x.r[c])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="19" class="hint">Sem minutos com esta combinação.</td></tr>`}</tbody></table></div>
-  <p class="hint">Jogos e Min/jogo contam só os minutos que cumprem os filtros. O resto está ${S.oo.per==='36'?'por 36 minutos em campo, para comparar jogadores com minutos diferentes':'por jogo, só nesses minutos: por isso os números são baixos'}. USG% = parte das posses da equipa que ele usa enquanto está em campo. A cinzento: menos de ${OOLOW} min.</p></div>`;
+  <div class="ootw"><table class="oot"><thead><tr><th data-oos="nm">Jogador</th><th data-oos="gp">Min filtros${S.oo.sort==='gp'?(S.oo.dir<0?' ▼':' ▲'):''}</th>${OOK.map(([c,l])=>`<th data-oos="${c}">${c==='min'?'Min/jogo':l}${S.oo.sort===c?(S.oo.dir<0?' ▼':' ▲'):''}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(x=>`<tr class="${x.r._t<OOLOW?'dim':''}"><td>${byId[x.id]?`<button data-p="${x.id}">${esc(x.nm)}</button>`:esc(x.nm)}</td><td>${Math.round(x.r.gp)}</td>${OOK.map(([c])=>`<td>${f1(x.r[c])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="19" class="hint">Sem minutos com esta combinação.</td></tr>`}</tbody></table></div>
+  <details class="nt"><summary>Como ler estes números</summary><ul><li><b>Min filtros</b> total de minutos que ele jogou com estes filtros, no período escolhido em cima.</li><li><b>Min/jogo</b> os que joga normalmente.</li><li><b>O resto</b> ${S.oo.per==='36'?'o que faz por 36 minutos com estes filtros':'o que faria num jogo normal dele, ao ritmo que tem com estes filtros'}.</li><li><b>USG%</b> parte das posses da equipa que ele usa em campo.</li><li><b>A cinzento</b> menos de ${OOLOW} min.</li></ul></details></div>`;
   $('#oo').innerHTML=html}
 // tabela de comparação: cada colega com os filtros escolhidos vs a época (mesma janela), ajustado aos minutos normais dele
 // linhas da comparação: média normal e nas condições escolhidas (mesmos minutos), linha FanDuel e projeção do modelo
@@ -957,7 +959,7 @@ function ooCmp(T,A,order,byId){const sel=Object.entries(S.oo.sel),any=sel.length
   <div class="pjsel oomk">${PJMK.map(([k,l])=>`<button data-oomk="${k}" aria-pressed="${k===mk}">${esc(l)}</button>`).join('')}</div>${Object.keys(S.oo.pm).length?'<button class="hbtn" data-oominr="1" style="margin:0 0 10px;padding:6px 12px">Repor os minutos do modelo</button>':''}
   <div class="oosc"><table class="oot oolt"><thead><tr><th>Jogador</th><th class="onm">Normal<small>${win}</small></th><th>Minutos<small>muda aqui</small></th><th>Assim<small>${any?'com os filtros':'nesses minutos'}</small></th><th>Linha<small>FanDuel</small></th><th>Diferença<small>para a linha</small></th><th>Modelo<small>projeção</small></th></tr></thead><tbody>
   ${rows.map(x=>`<tr class="${x.low?'dim':''}"><td>${byId[x.id]?`<button data-p="${x.id}" data-hmk="${mk}">${esc(x.nm)}</button>`:esc(x.nm)}<small>${Math.round(x.m)} min${x.low?' · poucos':''}</small></td><td class="onm">${f(x.n)}</td><td><input class="oomi${x.man?' on':''}" type="number" inputmode="decimal" min="0" max="48" step="1" value="${x.mins}" data-oomin="${x.id}" data-def="${x.def}" aria-label="Minutos de ${esc(x.nm)}"><small>${x.man?(x.mdl?'modelo ':'média ')+x.def:x.mdl?'modelo':'média'}</small></td><td><b>${f(x.c)}</b><small class="${cl(x.c-x.n)}">${sg(x.c-x.n)}</small></td><td>${x.line!=null?fmt(x.line):'—'}</td><td class="${cl(x.d)}">${x.d!=null?`<b>${sg(x.d)}</b>`:'—'}</td><td class="${x.mu!=null?cl(x.mu-x.line):''}">${x.mu!=null?f(x.mu):'—'}</td></tr>`).join('')}</tbody></table></div>
-  <p class="hint"><b>Minutos</b> = os que o modelo prevê para hoje (ou a média dele, se não tiver linha). Muda-os e as outras colunas acompanham. <b>Assim</b> = o ritmo dele nesses minutos${any?', misturando o ritmo com estes filtros e o normal: quanto menos minutos com os filtros, mais conta o normal':''}; por baixo, a diferença para a média normal. <b>Diferença</b> = Assim menos a linha. <b>Modelo</b> = a nossa projeção, que também conta com o adversário. A linha pode já contar com as ausências: a diferença sozinha não é uma aposta. A cinzento: menos de ${OOLOW} min.</p></div>`}
+  <details class="nt"><summary>O que quer dizer cada coluna</summary><ul><li><b>Normal</b> média da época.</li><li><b>Minutos</b> os previstos para hoje. Podes mudá-los.</li><li><b>Assim</b> o que faria nesses minutos, com estes filtros.</li><li><b>Diferença</b> Assim menos a linha. Sozinha não é uma aposta: a linha pode já contar com as ausências.</li><li><b>Modelo</b> a nossa projeção, que também conta com o adversário.</li><li><b>A cinzento</b> menos de ${OOLOW} min com estes filtros.</li></ul></details></div>`}
 function ooRowPM(a){const[pts,reb,ast,fgm,fga,tpm,tpa,ftm,fta,tov]=a.s,f=60/a.secs;
   return {usg:a.tp?100*(fga+0.44*fta+tov)/a.tp:0,pts:pts*f,reb:reb*f,ast:ast*f,tpm:tpm*f,tpa:tpa*f,tp:tpa?100*tpm/tpa:0,fgm:fgm*f,fga:fga*f,fg:fga?100*fgm/fga:0,ftm:ftm*f,fta:fta*f,pra:(pts+reb+ast)*f,pr:(pts+reb)*f,pa:(pts+ast)*f,ra:(reb+ast)*f}}
 function ooDefaults(){S.oo.sel={};const T=OO&&OO.data?OO.data[S.oo.t]:null;if(!T)return;T.ids.forEach((id,i)=>{const iq=INJ[nkey(T.names[i]||'')];if(iq&&/out/i.test(iq.status)&&(T.mins[id]||0)>=20)S.oo.sel[i]='off'});S.oo.pm={}}
@@ -980,7 +982,7 @@ function bkDiffs(under){const X=BK['22bet'],out=[],hid=[];if(!X||!X.props||!Obje
   const by=(a,b)=>b.edge-a.edge;return {out:out.sort(by),hid:hid.sort(by),matched}}
 const RDT=[['g','Por jogo'],['j','Por jogador'],['mt','Matchups'],['bk','22bet vs FanDuel']];
 Object.assign(S,{rv:'',rs:'o',rg:-1,rgm:'',rmk:'',rbm:'',rba:false,rbo:false});
-const rdNm=t=>esc((TEAMS[t]||{}).name||t),rdLg=t=>TID[t]?`<img class="rdl" src="${logoUrl(t).replace('/L/','/D/')}" alt="" onerror="this.onerror=null;this.src='${logoUrl(t)}'">`:'';
+const rdNm=t=>esc((TEAMS[t]||{}).name||t),rdLg=t=>TID[t]?`<img class="rdl" src="${logoUrl(t)}" alt="" onerror="this.remove()">`:'';
 const rdN=m=>m.n.split(' — ')[0].replace(/ (permitid|concedid|sofrid)[oa]s(\/j)?/,'').replace('PnR ball-handler','Bloqueio direto (com bola)').replace('PnR roll man','Bloqueio direto (a cortar)').replace('< 10 pés','Perto do cesto').replace('Catch & shoot','Receber e lançar').replace('Pull-up','Lançar após drible').replace('Garrafão (fora da RA)','Garrafão');
 const rdKey=m=>m.id.replace(/^sh[fm]/,'sh').replace(/^z[am]/,'z'),rdPc=p=>(p>0?'+':'−')+Math.abs(Math.round(p))+'%';
 // a mesma zona ou lançamento aparece uma só vez (tentativas e cestos mostravam os mesmos jogadores): fica a maior diferença
@@ -1123,25 +1125,22 @@ function renderArc(){const el=$('#arc');if(!el)return;
     const rk=arcRanks(Object.fromEntries(rows.map(r=>[r.t,r.v.grade])));rows.forEach(r=>r.rank=rk[r.t]);
     const cols=[['grade','Nota'],['rating','Avaliação'],...ar.w.map(([k],i)=>[k,ACOMP[k]+(k==='sc'&&P.astpProxy?'*':''),i===0])];
     body=`<div class="actl"><select id="arcsel" aria-label="Tipo de jogador">${ARCH.map(x=>`<option value="${x.id}"${x.id===ar.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select>${tfSel}</div>
-      <p class="ttl">Equipas ordenadas pelo matchup ${esc(ar.n)}, ${tfs}. Clica numa coluna para ordenar.</p>
-      <p class="ex"><b>Exemplos de jogadores:</b> ${esc(ar.ex)}</p>
-      <p class="gf">Nota: ${ar.w.map(([k,w])=>`${Math.round(w*100)}% ${ACOMP[k]}`).join(', ')}.</p>
-      ${arcTable(rows,cols,'grade')}${proxy}`;
+      <p class="ttl">${esc(ar.n)}, ${tfs}</p>
+      <p class="ex">Por exemplo ${esc(ar.ex)}</p>
+      ${arcTable(rows,cols,'grade')}${proxy}<details class="nt"><summary>Como é feita a nota</summary><ul><li><b>Nota</b> ${ar.w.map(([k,w])=>`${Math.round(w*100)}% ${ACOMP[k]}`).join(', ')}.</li><li><b>Escala</b> de 0 a 1. 1 = a defesa que mais concede nessa área.</li><li><b>Spot-up e PnR</b> são sempre da época toda.</li></ul></details>`;
   }else{
     const keys=['su','cs','astp','u10','pu','pu2','pu3','c3','atb'];
     const rows=T.map(t=>{const v={sc:P.sc[t]??null};keys.forEach(k=>v[k]=P[k]?.[t]??null);return{t,v}});
     const rk=arcRanks(Object.fromEntries(rows.map(r=>[r.t,r.v.sc])));rows.forEach(r=>r.rank=rk[r.t]);
     const sv=rows.map(r=>r.v.sc).filter(x=>x!=null),avg=sv.length?sv.reduce((a,b)=>a+b,0)/sv.length:null;
     const cols=[['sc','Defesa 1x1'],...keys.map((k,i)=>[k,ACOMP[k]+(k==='astp'&&P.astpProxy?'*':''),i===0])];
-    body=`<p class="fine">A frequência de Spot-up é sempre da época toda (a Synergy da NBA.com não tem filtro por últimos jogos). C&S e AST% mudam com a janela. Defesa 1x1 = 50% (1 − Spot-up) + 25% (1 − C&S) + 25% (1 − AST%): alto = a defesa ajuda pouco e deixa o criador em 1x1.</p>
-      <div class="actl">${tfSel}</div>
-      <p class="ttl">Equipas ordenadas pela defesa 1x1, ${tfs}. Clica numa coluna para ordenar.</p>
+    body=`<div class="actl">${tfSel}</div>
+      <p class="ttl">Defesa 1x1, ${tfs}</p>
       ${avg!=null?`<div class="lavg">Média da liga: <b>${avg.toFixed(3)}</b></div>`:''}
-      ${arcTable(rows,cols,'sc')}${proxy}`;
+      ${arcTable(rows,cols,'sc')}${proxy}<details class="nt"><summary>Como é feita a nota</summary><ul><li><b>Defesa 1x1</b> 50% (1 − Spot-up) + 25% (1 − C&amp;S) + 25% (1 − AST%).</li><li><b>Nota alta</b> a defesa ajuda pouco e deixa o criador em 1x1.</li><li><b>Spot-up</b> é sempre da época toda.</li></ul></details>`;
   }
   el.innerHTML=`<h1>Arquétipos <span>NBA</span></h1>
-    <p class="lead">Escolhe um tipo de jogador para veres que defesas lhe dão o melhor matchup. Nota mais alta = a defesa concede mais do que esse jogador precisa.</p>
-    <p class="fine">Spot-up e PnR são sempre da época toda porque a NBA.com não os dá por últimos jogos. Os valores vão de 0.000 a 1.000; 1.000 = a defesa que mais concede nessa área.</p>
+    <p class="lead">Que defesas dão o melhor matchup a cada tipo de jogador. Nota mais alta = concede mais.</p>
     <div class="atabs"><button data-atab="arch" class="${A.tab==='arch'?'on':''}">Tipos de jogador</button><button data-atab="sc" class="${A.tab==='sc'?'on':''}">Defesa 1x1</button></div>${body}`;renderArcMenu()}
 document.addEventListener('change',e=>{if(!S.arc)return;const id=e.target.id;if(id==='arcsel'){S.arc.id=e.target.value;S.arc.sk=null;S.arc.sd=-1;renderArc()}else if(id==='arctf'){S.arc.tf=e.target.value;renderArc()}});
 /* ===== Projeções: ritmo L10 por minuto × minutos L10 × matchup (½ do efeito vs posição); hit chance calibrada com o backtest ===== */
@@ -1457,7 +1456,7 @@ function rotChart(gid,team){const g=ROT.games[gid];if(!g||!g.teams[team])return'
   const rows=pls.map(p=>{
     let cf=0;const bars=(p.s||[]).map(s=>{const[i,o,pt,rb,as,tp,fl,pm]=s;const w=o-i;cf+=fl;
       const tip=`mn=${(w/60).toFixed(1)}|q=${esc(rotClk(i))}→${esc(rotClk(o))}|p=${pt}|r=${rb}|t=${tp}|a=${as}|f=${fl}|cf=${cf}|pm=${pm}`;
-      return`<div class="st ${pm>0?'pos':pm<0?'neg':'zero'}" style="left:${pct(i)}%;width:${pct(w)}%" data-tip="${tip}">${fl?'FC'+fl+' ':''}<b>${pm>0?'+':''}${pm}</b></div>`}).join('');
+      return`<div class="st ${pm>0?'pos':pm<0?'neg':'zero'}" style="left:${pct(i)}%;width:${pct(w)}%" data-tip="${tip}">${fl?`<i>FC${fl}</i>`:''}<b${Math.abs(pm)>9?' class=w':''}>${pm>0?'+':''}${pm}</b></div>`}).join('');
     const dds=qd.map(q=>`<span class="qd" style="left:${pct(q)}%"></span>`).join('');
     const pmc=p.pm>0?'pos':p.pm<0?'neg':'';
     const h1=(p.s||[]).reduce((a,s)=>a+Math.max(0,Math.min(s[1],1440)-s[0]),0)/60;
@@ -1572,7 +1571,7 @@ function renderMates(){
 }
 function niceStep(t){const raw=t/4,pw=10**Math.floor(Math.log10(raw||1)),n=raw/pw;return Math.max(1,(n<=1?1:n<=2?2:n<=5?5:10)*pw)}
 const oppAllowed=(t,p)=>{const x=DEF&&DEF[t]&&(DEF[t].posv||{})[p.pos];return x?mkd()[2](x):null};
-const logoUrl=t=>TID[t]?`https://cdn.nba.com/logos/nba/${TID[t]}/${t==='HOU'?'primary':'global'}/L/logo.svg`:''; // HOU: o global passou a ser o triângulo (2026), o R é o primary
+const logoUrl=t=>TID[t]?`https://cdn.nba.com/logos/nba/${TID[t]}/${t==='HOU'?'primary':'global'}/D/logo.svg`:''; // HOU: o global passou a ser o triângulo (2026), o R é o primary
 function draw(){
   const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   const p=player(),m=mkd(),L=line(),gl=gamesFor(p),o=opp(p);

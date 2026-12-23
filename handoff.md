@@ -43,6 +43,7 @@ Comandos de recolha forçada:
 - `index.html` — todo o site (HTML/CSS/JS). Zonas principais das Projeções: `PJMK`, `PJK`, `pjProj`, `pjAll(allMk)`, `pjShort`, `window.BLpicks` (export para o registo), `pjHist` (Histórico), `pjRow`, `pjCard`, `renderPJ`.
   - Projeções em tabela compacta (prefixo `lx`), Histórico simples (prefixo `lh`).
   - Radar (prefixos `rd`, `rb`, `rm`): `renderHoje` com 4 separadores, `rdGames` (Por jogo), `rdPlayers` (Por jogador), `bestMatchups` (Matchups) e `rdBooks`/`bkDiffs` (22bet vs FanDuel). A projeção vem de `pjAll` (`rdMod`), por isso é igual à da página Projeções. O ✓ (`rdYes`) quer dizer que o modelo dá mais de 50% a esse lado na linha mostrada; não quer dizer que a odd compensa, e uma projeção disparada nunca leva ✓.
+  - On/Off: em "Por jogo" a tabela de baixo mostra o ritmo com os filtros nos minutos que o jogador costuma jogar (`ooRow(a,nm)`); "Min filtros" é a amostra. Logos sempre na versão para fundo escuro (`/D/`). Explicações dentro de `<details class="nt">`.
 - `scripts/disp_store.mjs` — regista as projeções disparadas em `picks.json` (`disp`), à parte dos picks, 1 por jogador e dia.
 - `scripts/record_picks.mjs` — abre o site num Chrome sem janela (playwright-core, Chrome do runner), lê `window.BLpicks()` e junta em `data/picks.json` (`f` = entrada, `z` = última antes do jogo, `f22`/`z22` = 22bet). Teste local: `CHROME_PATH=/caminho/chrome node scripts/record_picks.mjs`.
 - `.github/workflows/lines.yml` — linhas FanDuel + lesões + registo de picks (cron `*/15 * * * *`).

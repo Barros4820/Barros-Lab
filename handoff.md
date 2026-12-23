@@ -41,6 +41,9 @@ Comandos de recolha forçada:
 
 ## Ficheiros
 - `index.html` — todo o site (HTML/CSS/JS). Zonas principais das Projeções: `PJMK`, `PJK`, `pjProj`, `pjAll(allMk)`, `pjShort`, `window.BLpicks` (export para o registo), `pjHist` (Histórico), `pjRow`, `pjCard`, `renderPJ`.
+  - Projeções em tabela compacta (prefixo `lx`), Histórico simples (prefixo `lh`).
+  - Radar (prefixos `rd`, `rb`, `rm`): `renderHoje` com 4 separadores, `rdGames` (Por jogo), `rdPlayers` (Por jogador), `bestMatchups` (Matchups) e `rdBooks`/`bkDiffs` (22bet vs FanDuel). A projeção vem de `pjAll` (`rdMod`), por isso é igual à da página Projeções. O ✓ (`rdYes`) quer dizer que o modelo dá mais de 50% a esse lado na linha mostrada; não quer dizer que a odd compensa, e uma projeção disparada nunca leva ✓.
+- `scripts/disp_store.mjs` — regista as projeções disparadas em `picks.json` (`disp`), à parte dos picks, 1 por jogador e dia.
 - `scripts/record_picks.mjs` — abre o site num Chrome sem janela (playwright-core, Chrome do runner), lê `window.BLpicks()` e junta em `data/picks.json` (`f` = entrada, `z` = última antes do jogo, `f22`/`z22` = 22bet). Teste local: `CHROME_PATH=/caminho/chrome node scripts/record_picks.mjs`.
 - `.github/workflows/lines.yml` — linhas FanDuel + lesões + registo de picks (cron `*/15 * * * *`).
 - `scripts/fetch_lines.py` — FanDuel via SharpAPI; escolhe a linha mais equilibrada; histórico `[abertura, fecho, odd over, odd under]` (odds de fecho só desde 21 dez). A abertura só passa para `history.json` quando o jogo começa; antes disso está em `lines.json` (`open`, `open_at`).

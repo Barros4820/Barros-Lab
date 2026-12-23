@@ -27,7 +27,7 @@ Comandos de recolha forçada:
 ## Estado atual
 - Projeções a funcionar e publicadas, com **registo de picks e Histórico** ativos desde 21 dez. Os primeiros ~70 picks (jogos de 21 dez) estão à espera de resultado — aparecem avaliados depois da próxima recolha de estatísticas no PC/Mac.
 - Modelo atual (`pjProj` em `index.html`):
-  - minutos: média ponderada (meia-vida 5 jogos) + minutos extra por colega habitual OUT (por par, encolhido k=6) − blowout (−1.5%/ponto de spread acima de 7, para ≥24 min);
+  - minutos: média ponderada (meia-vida 5 jogos) + minutos extra por colega habitual OUT (por par, encolhido k=6; se for da mesma posição, encolhe para o normal dessa situação em vez de zero: `PJSM`, desde 23 dez) − blowout (−1.5%/ponto de spread acima de 7, para ≥24 min);
   - ritmo por minuto ponderado (meia-vida 20) × ritmo do jogo (posses de `league.json`);
   - matchup por posição a **25%**;
   - triplos = tentativas × %3 almofadada `(Σ3PM + 250·0.357)/(Σ3PA + 250)`;
@@ -64,6 +64,7 @@ Comandos de recolha forçada:
 
 ## Tentativas falhadas (testadas e não melhoram)
 - Matchup a 50% (0% ≈ 25% > 50%).
+- Minutos do colega OUT, testado a 23 dez: usar os jogos da época passada sem ele não ajuda; passar minutos também a outras posições não é melhor do que só à mesma posição (esta ficou no modelo).
 - Redistribuição genérica de minutos por lesão e "usage boost" (pioram); filtro de minutos mínimos (piora).
 - Testadas a 22 dez contra 7151 linhas de fecho, sem melhoria clara: época passada no ritmo, minutos por regressão, total esperado da equipa, probabilidades pelos erros passados. A vigiar: unders do modelo com spread ≥10 (20-8, só 10 jogos).
 - Ressaltos por rebound chances × conversão (pior do que o ritmo normal).

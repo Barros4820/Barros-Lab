@@ -100,8 +100,13 @@ def run():
         log("git pull falhou: " + r.stderr.strip()[:300])
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_injuries.py")], capture_output=True, text=True, **NOWIN)
     lines_backup()
+    try:  # cincos iniciais: só se o GitHub não os tiver conseguido recolher
+        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_cincos.py"), "--reserva"], capture_output=True, text=True, timeout=60, **NOWIN)
+    except subprocess.TimeoutExpired:
+        pass
+    cincos = ["data/cincos"] if os.path.isdir(os.path.join(ROOT, "data", "cincos")) else []
     if not force and not needed(now):
-        git("add", "data/injuries.json", "data/lines.json", "data/history.json")
+        git("add", "data/injuries.json", "data/lines.json", "data/history.json", *cincos)
         if git("diff", "--cached", "--quiet").returncode:
             git("commit", "-q", "-m", f"lesoes {now:%H:%M}")
             for _ in range(3):
@@ -131,7 +136,7 @@ def run():
     except subprocess.TimeoutExpired:
         log("Rotações interrompidas (passou de 30 min).")
     git("add", *[f for f in ("data/stats.json", "data/league.json", "data/pbp_assists.json", "data/zones_all.json", "data/shots_raw.json", "data/pbp_stints.json", "data/onoff", "data/pbp_diag.json", "data/potast.json", "data/rebch.json", "data/rotations.json", "data/injuries.json", "data/lines.json", "data/history.json")
-                 if os.path.exists(os.path.join(ROOT, f))])
+                 if os.path.exists(os.path.join(ROOT, f))], *cincos)
     if git("diff", "--cached", "--quiet").returncode == 0:
         log("Sem alterações.")
         return

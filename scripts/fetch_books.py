@@ -139,6 +139,10 @@ def flip(name):
 def mkey(text, period):
     """Nome do mercado da OddsPapi -> mercado da página (pts, reb, ..., q1pts)."""
     t, p = (text or "").lower(), (period or "").lower()
+    if p == "result" and "players_double_double" in t:
+        return "dd"
+    if p == "result" and "players_triple_double" in t:
+        return "td"
     if t.startswith("player first") or "over under" not in t:
         return None
     t = t.replace("first quarter", "")
@@ -209,7 +213,7 @@ def parse(body, M, unk):
                     continue
                 for oid, o in (m.get("outcomes") or {}).items():
                     side = (d["o"].get(oid) or "").lower()
-                    side = "o" if side.startswith("over") else "u" if side.startswith("under") else None
+                    side = "o" if side.startswith(("over", "yes")) else "u" if side.startswith(("under", "no")) else None
                     if not side:
                         continue
                     for pid, x in (o.get("players") or {}).items():
@@ -218,10 +222,15 @@ def parse(body, M, unk):
                         name = flip(x["playerName"])
                         k = f"{norm(name)}|{mk}"
                         c = cand.setdefault(k, {"name": name, "start": fx["startTime"], "ls": {}})
-                        c["ls"].setdefault(float(d["h"]), {})[side] = american(x.get("priceAmerican"))
+                        c["ls"].setdefault(0.5 if mk in ("dd", "td") else float(d["h"]), {})[side] = american(x.get("priceAmerican"))
     out = {}
     imp = lambda a: (-a / (-a + 100)) if a < 0 else 100 / (a + 100)
     for k, c in cand.items():
+        yes = c["ls"].get(0.5, {})
+        if k.endswith(("|dd", "|td")):  # sim/não: serve mesmo que só haja o "sim"
+            if yes.get("o") is not None:
+                out[k] = {"l": 0.5, "o": yes["o"], "u": yes.get("u"), "name": c["name"], "start": c["start"]}
+            continue
         both = [(abs(imp(v["o"]) - imp(v["u"])), l, v) for l, v in c["ls"].items() if v.get("o") is not None and v.get("u") is not None]
         if not both:
             continue

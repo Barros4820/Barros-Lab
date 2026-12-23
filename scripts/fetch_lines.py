@@ -56,6 +56,9 @@ def market(t, segment):
     return ("q1" + base) if (base and q1) else base
 
 
+YESNO = {"player_double_double": "dd", "player_triple_double": "td"}  # mercados de sim/não: ficam com linha 0.5 (sim = over)
+
+
 def _base(t):
     if "three" in t or "3pt" in t or "3_pt" in t:
         return "tpm"
@@ -169,16 +172,19 @@ def main():
             continue
         if not o.get("is_player_prop") and not str(o.get("market_type", "")).startswith("player"):
             continue
+        yn = YESNO.get(mt)
         side = (o.get("selection_type") or str(o.get("selection", "")).lower())
+        if yn:
+            side = {"yes": "over", "no": "under"}.get(side, side)
         if side not in ("over", "under"):
             continue
-        if o.get("is_main_line") is False or o.get("line") is None or o.get("is_active") is False:
+        if o.get("is_main_line") is False or (o.get("line") is None and not yn) or o.get("is_active") is False:
             continue
-        mk = market(o.get("market_type"), o.get("market_segment"))
+        mk = yn or market(o.get("market_type"), o.get("market_segment"))
         if not mk or not o.get("player_name"):
             continue
         k = f'{o.get("event_id")}|{norm(o["player_name"])}|{mk}'
-        line = float(o["line"])
+        line = 0.5 if yn else float(o["line"])
         if not sample:
             sample.update({kk: o[kk] for kk in list(o)[:60]})
         # A SharpAPI pode devolver VÁRIAS linhas "principais" para o mesmo jogador/mercado (escadas e alternativas).

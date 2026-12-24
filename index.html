@@ -481,7 +481,7 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 .tmc.with{border-color:var(--hit)}.tmc.without{border-color:var(--miss)}
 .tmc .st{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px;color:#fff;white-space:nowrap;z-index:2}
 .inj{display:inline-block;font:700 11px Barlow,sans-serif;padding:1px 5px;border-radius:4px;color:#fff;vertical-align:2px;margin-left:5px}
-.inj.out{background:var(--miss)}.inj.q{background:#f0a03c}.inj.out,.inj.q{color:#000}
+.inj.out{background:var(--miss)}.inj.q{background:#f0a03c}.inj.out,.inj.q,.inj.pb{color:#000}.inj.pb{background:var(--hit)}
 .tmc.xo{cursor:default;opacity:.85}
 .tmc .tg{font-size:11px;color:var(--mut)}
 .fsl .clr{border:0;background:none;color:var(--mut);font:600 13px Barlow,sans-serif;cursor:pointer;padding:4px 0}
@@ -497,9 +497,10 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 </style>
 <style>
 /* lista de jogadores: nome, posição e estado em cima; linha e odds da 22bet por baixo */
-.pi{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:8px 7px}.pi .av{width:38px;height:38px}.pi .c{display:grid;gap:5px}.pi b .inj{flex:none;margin-left:auto;font:700 10.5px/1.5 Inter,sans-serif;letter-spacing:.01em;text-transform:none}.pi .inj.pb{background:var(--hit);color:#000}
+.pi{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:8px 7px}.pi .av{width:38px;height:38px}.pi .c{display:grid;gap:5px}.pi b .inj{flex:none;margin-left:auto;font:700 10.5px/1.5 Inter,sans-serif;letter-spacing:.01em;text-transform:none}
 .pi .ps{font:600 11px Inter,sans-serif;color:var(--mut);background:rgba(255,255,255,.07);border-radius:4px;padding:1px 5px;margin:0 6px;flex:none}
 .pi .li{display:flex;align-items:center;gap:5px;min-height:23px;white-space:nowrap}.pi b.n{display:inline;font:700 15px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}.pi .bkl.bki{margin:0;flex:none}.pi .li small{margin-left:auto;font:500 12px Inter,sans-serif;color:var(--mut)}
+.pi .old .bkl{overflow:visible}.pi .old .bkl::after{content:'';position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--ora);box-shadow:0 0 0 2px var(--pn)}.inj,.tmc .st.inj,#head h2 .inj{font:700 10.5px/1.5 Inter,sans-serif;letter-spacing:.01em}.lnage{margin-top:5px;font:500 12.5px/1.35 Barlow,sans-serif;color:var(--mut)}.lnage b{color:var(--ora);font-weight:600}
 .pi .mv{font:700 12px/1 Inter,sans-serif}.pi .mv.up{color:var(--hit)}.pi .mv.dn{color:var(--miss)}
 .pi .li.ln3{display:grid;grid-template-columns:18px 35px 94px auto;justify-content:start;gap:5px}.pi .ou{display:grid;grid-template-columns:1fr 1fr;gap:4px;font:600 11.5px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mut);background:rgba(255,255,255,.06);border-radius:6px;padding:5px 6px}.pi .ou b{display:inline;font:700 11.5px/1 Inter,sans-serif}.pi .ou .ov{color:var(--hit)}.pi .ou .un{color:var(--miss)}
 </style>
@@ -831,6 +832,9 @@ const fdLine=p=>p.lines[S.mk];
 const avgAll=(p,f)=>{const r=LOG[p.team].map(G=>G.rows[p.id]).filter(Boolean).map(f).filter(v=>v!=null&&!isNaN(v));return r.length?r.reduce((s,x)=>s+x,0)/r.length:0};
 // linha principal da lista, do cabeçalho e do gráfico: a da 22bet; se não houver, a da FanDuel. As projeções e os picks não passam por aqui (usam p.lines)
 const mainLn=p=>{const x=bkLine(p,'22bet',S.mk);if(x&&x.l!=null&&(!isDT()||x.o!=null))return {cur:x.l,open:x.op?x.op[0]:x.l,o:x.o,u:x.u,bk:'22bet'};const l=fdLine(p);return l?{...l,bk:'fanduel'}:null};
+// a FanDuel mexeu depois da última leitura da 22bet e as duas ficaram diferentes: a linha da 22bet pode já não ser esta
+const lnOld=(p,l)=>{const f=l&&l.bk==='22bet'&&!isDT()?fdLine(p):null,at=f&&BK['22bet']?Date.parse(BK['22bet'].at):NaN;if(!f||!f.hist||isNaN(at)||f.cur===l.cur)return null;
+  const T=h=>Date.parse(h[0]),a=f.hist.filter(h=>T(h)<=at).pop(),b=f.hist.filter(h=>T(h)>at).pop();return a&&b&&a[1]!==f.cur?{de:a[1],para:f.cur,as:b[0]}:null};
 const lnIco=l=>l.bk==='22bet'?bkIco('22bet','22','#0d6b57','bkl bki'):bkIco('fanduel','FD','#1b6ef3','bkl bki');
 const line=()=>{const p=player(),k=p.id+'|'+S.mk;if(k in S.ln)return S.ln[k];if(isDT())return 0.5;const l=mainLn(p);return l?l.cur:Math.max(0.5,Math.floor(avgAll(p,mkd()[2]))+0.5)};
 const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
@@ -906,16 +910,17 @@ const dtN=p=>{const g=LOG[p.team].filter(G=>G.rows[p.id]);return [g.filter(G=>mk
 const liIn=p=>{const l=mainLn(p);
   if(isDT()){const [a,n]=dtN(p);return `<span class="li">${l&&l.o!=null?`${lnIco(l)}<b class="n">${sgn(l.o)}</b>`:'<span class="meta">sem odd</span>'}<small>${a} em ${n} jogos</small></span>`}
   if(!l)return '<span class="li"><span class="meta">sem linha</span></span>';
-  const d=l.open!=null?+(l.cur-l.open).toFixed(1):0;
-  return `<span class="li ln3">${lnIco(l)}<b class="n">${fmt(l.cur)}</b><span class="ou"><span>O <b class="ov">${sgn(l.o)}</b></span><span>U <b class="un">${sgn(l.u)}</b></span></span>${d?`<span class="mv ${d>0?'up':'dn'}" title="abriu ${fmt(l.open)}">${d>0?'▲':'▼'}${fmt(Math.abs(d))}</span>`:''}</span>`};
+  let d=l.open!=null?+(l.cur-l.open).toFixed(1):0;if(Math.abs(d)>=7)d=0; // salto de 7 ou mais: abertura mal lida (ex.: a linha de PRA no lugar dos pontos)
+  const od=lnOld(p,l);
+  return `<span class="li ln3${od?' old':''}"${od?` title="A FanDuel mexeu depois desta leitura: ${fmt(od.de)} → ${fmt(od.para)} às ${hhmm(od.as)}"`:''}>${lnIco(l)}<b class="n">${fmt(l.cur)}</b><span class="ou"><span>O <b class="ov">${sgn(l.o)}</b></span><span>U <b class="un">${sgn(l.u)}</b></span></span>${d?`<span class="mv ${d>0?'up':'dn'}" title="abriu ${fmt(l.open)}">${d>0?'▲':'▼'}${fmt(Math.abs(d))}</span>`:''}</span>`};
 // a ESPN só diz "Day-To-Day"; questionable/doubtful/probable vem no texto da notícia, e só conta se falar do dia do jogo dele
 const WDS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
-const liInj=p=>{const i=injOf(p);if(!i)return '';let t=injLab(i.status),c=injCls(i.status);
-  if(c!=='out'){const s=(i.detail||'').toLowerCase(),g=GAMES.find(g=>g.a===p.team||g.h===p.team),wd=g&&g.utc?WDS[new Date(etDate(g.utc)+'T12:00:00').getDay()]:null,dd=WDS.filter(w=>s.includes(w)),m=/\b(?:to|as|is) (questionable|doubtful|probable)\b/.exec(s)||/\b(questionable|doubtful|probable)\b/.exec(s);
+const injSt=(i,team)=>{let t=injLab(i.status),c=injCls(i.status);
+  if(c!=='out'){const s=(i.detail||'').toLowerCase(),g=GAMES.find(g=>g.a===team||g.h===team),wd=g&&g.utc?WDS[new Date(etDate(g.utc)+'T12:00:00').getDay()]:null,dd=WDS.filter(w=>s.includes(w)),m=/\b(?:to|as|is) (questionable|doubtful|probable)\b/.exec(s)||/\b(questionable|doubtful|probable)\b/.exec(s);
     if(m&&(!dd.length||!wd||dd.includes(wd)))t={questionable:'QUES',doubtful:'DUV',probable:'PROB'}[m[1]];else if(t==='Q')t='QUES';if(t==='PROB')c='pb'}
-  return `<span class="inj ${c}" title="${esc(i.status)}${i.detail?' — '+esc(i.detail):''}">${t}</span>`};
+  return {t,c}};
 const prow=p=>{const iq=injOf(p),out=iq&&/out/i.test(iq.status);
-  return `<button class="pi${out?' isout':''}" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span class="c"><b><span class="nm">${esc(p.name)}</span><span class="ps">${esc(p.pos)}</span>${liInj(p)}</b>${liIn(p)}</span></button>`};
+  return `<button class="pi${out?' isout':''}" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${av(p)}<span class="c"><b><span class="nm">${esc(p.name)}</span><span class="ps">${esc(p.pos)}</span>${injB(p)}</b>${liIn(p)}</span></button>`};
 // ---- página "Hoje": radar de spots do dia (Overs / Unders / Jogos) e melhores matchups ----
 let LG=null,LGP=null;
 function loadLeague(){if(LG)return;LG='a';fetch('data/league.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{LG=L;const C=L.cols_p,iT=C.indexOf('team'),iG=C.indexOf('gid'),iA=C.indexOf('ast'),T=L.cols_t,tT=T.indexOf('team'),tG=T.indexOf('gid'),tD=T.indexOf('date'),tO=T.indexOf('opp'),tP=T.indexOf('pts');
@@ -1016,8 +1021,8 @@ function ooDefaults(){S.oo.sel={};const T=OO&&OO.data?OO.data[S.oo.t]:null;if(!T
 const LUD={},LUMIN=50;S.lu={g:'',sel:{},v:'',b:{}};S.luoff=true; // começa sempre escondido
 function luTeam(t){if(LUD[t]===undefined){LUD[t]=null;fetch(`data/onoff/${t}.json`,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{LUD[t]=d}).catch(()=>{LUD[t]=false}).then(renderLU)}return LUD[t]}
 function luAgg(T,sel){const o=S.oo,k=o.sel,n=o.n;o.sel=sel;o.n=0;try{return ooAgg(T)}finally{o.sel=k;o.n=n}}
-function luGroups(t){const T=TEAMS[t],c=CIN[t],five=c?c[3].map(String):[],D=LUD[t]||{mins:{},ids:[],names:[]},mn=x=>D.mins[x.id]||0,no=x=>{const i=injOf(x);return !!i&&/out|doubt/i.test(i.status)};
-  const ex=Object.values(INJ).filter(i=>i.team&&i.team.endsWith(T.name)&&/out|doubt/i.test(i.status)&&!T.p.some(x=>nkey(x.name)===nkey(i.name))).map(i=>{const j=D.names.findIndex(n=>nkey(n||'')===nkey(i.name));return {id:j<0?'':D.ids[j],name:i.name,pos:'',x:1}});
+function luGroups(t){const T=TEAMS[t],c=CIN[t],five=c?c[3].map(String):[],D=LUD[t]||{mins:{},ids:[],names:[]},mn=x=>D.mins[x.id]||0,no=x=>{const i=injOf(x);return !!i&&['OUT','DUV'].includes(injSt(i,t).t)};
+  const ex=Object.values(INJ).filter(i=>i.team&&i.team.endsWith(T.name)&&['OUT','DUV'].includes(injSt(i,t).t)&&!T.p.some(x=>nkey(x.name)===nkey(i.name))).map(i=>{const j=D.names.findIndex(n=>nkey(n||'')===nkey(i.name));return {id:j<0?'':D.ids[j],name:i.name,pos:'',x:1}});
   const ps=[...T.p].sort((a,b)=>mn(b)-mn(a)),ok=ps.filter(x=>!no(x));
   return {st:five.map(id=>ok.find(x=>x.id===id)).filter(Boolean).sort((a,b)=>'GFC'.indexOf(a.pos[0])-'GFC'.indexOf(b.pos[0])),bn:ok.filter(x=>!five.includes(x.id)),out:[...ps.filter(no),...ex],c:!!c&&c[1]==='C'}}
 function luBox(t,p){const T=TEAMS[t],D=luTeam(t),mine=t===p.team,hd=`<div class="luh">${TID[t]?`<img src="${logoUrl(t)}" alt="" onerror="this.remove()">`:''}${esc(FULL[t]||T.name)}<small>${mine?'Colegas':'Adversário'}</small></div>`;
@@ -1026,7 +1031,7 @@ function luBox(t,p){const T=TEAMS[t],D=luTeam(t),mine=t===p.team,hd=`<div class=
   const any=Object.keys(sel).length>0,R=luAgg(D,sel),B=any?luAgg(D,{}).A:R.A,G=luGroups(t),mk=S.mk;
   const nm=v=>Object.keys(sel).filter(i=>sel[i]===v).map(i=>lastName(D.names[i]||'')).join(', '),wo=nm('off'),wi=nm('on');
   const row=x=>{const i=ix(x),a=R.A[i],b=B[i],m=a?a.secs/60:0,s=sel[i],cur=x.id===p.id,has=s!=='off'&&m>=LUMIN,v=has?ooRowPM(a)[mk]*36:null,d=has&&any?v-ooRowPM(b)[mk]*36:0,w=x.name.split(' '),sn=w.length>1?w[0][0]+'. '+w.slice(1).join(' '):x.name;
-    return `<div class="lur${cur?' cur':''}${has&&m<OOLOW?' low':''}"><div class="lun">${av(x)}${x.id&&!cur&&!x.x?`<button data-p="${x.id}" title="Abrir ${esc(x.name)}">${esc(sn)}</button>`:`<span class="nm">${esc(sn)}</span>`}<small>${esc(x.pos)}</small>${injB(x)}</div><div class="v">${v==null?(s==='off'?'':'–'):v.toFixed(1)}${Math.abs(d)>=.05?`<small class="${d>0?'good':'bad'}">${d>0?'+':''}${d.toFixed(1)}</small>`:''}</div><div class="m">${s==='off'?'':m>=LUMIN?Math.round(m)+' min':m>0?`&lt;${LUMIN} min`:'–'}</div>${cur?'<div class="luo vw">a ver</div>':i<0?'<div></div>':`<div class="luo" role="group" aria-label="${esc(x.name)}"><button data-lui="${i}" data-lut="${t}" data-luv="on" aria-pressed="${s==='on'}">On</button><button data-lui="${i}" data-lut="${t}" data-luv="off" aria-pressed="${s==='off'}">Off</button></div>`}</div>`};
+    return `<div class="lur${cur?' cur':''}${has&&m<OOLOW?' low':''}"><div class="lun">${av(x)}${x.id&&!cur&&!x.x?`<button data-p="${x.id}" title="Abrir ${esc(x.name)}">${esc(sn)}</button>`:`<span class="nm">${esc(sn)}</span>`}<small>${esc(x.pos)}</small>${injB(x,t)}</div><div class="v">${v==null?(s==='off'?'':'–'):v.toFixed(1)}${Math.abs(d)>=.05?`<small class="${d>0?'good':'bad'}">${d>0?'+':''}${d.toFixed(1)}</small>`:''}</div><div class="m">${s==='off'?'':m>=LUMIN?Math.round(m)+' min':m>0?`&lt;${LUMIN} min`:'–'}</div>${cur?'<div class="luo vw">a ver</div>':i<0?'<div></div>':`<div class="luo" role="group" aria-label="${esc(x.name)}"><button data-lui="${i}" data-lut="${t}" data-luv="on" aria-pressed="${s==='on'}">On</button><button data-lui="${i}" data-lut="${t}" data-luv="off" aria-pressed="${s==='off'}">Off</button></div>`}</div>`};
   const bo=!!S.lu.b[t]||!G.st.length||G.bn.some(x=>x.id===p.id),oi=G.out.map(ix).filter(i=>i>=0&&D.ids[i]!==p.id);
   return `<div class="lut">${hd}<div class="lusub"><span>Época · ${R.ng} jogos · por 36 min${wo?` · <b>sem ${esc(wo)}</b>`:''}${wi?` · <b>com ${esc(wi)}</b>`:''}${any?` · ${Math.round(R.tot/60)} min assim`:''}</span>${any?`<button class="lub" data-luclr="${t}">Limpar</button>`:''}</div>
   <div class="lur luhd"><div>Jogador</div><div class="v">${esc({pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[mk])}</div><div class="m">Amostra</div><div></div></div>
@@ -1666,7 +1671,7 @@ function renderHead(){
   if(['reb','pr','ra','pra','dd','td'].includes(S.mk)&&fr.some(r=>r.rc!=null))cols.push(['rc','REB CH',r=>r.rc??0]);
   const short={pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A',dd:'DD',td:'TD'}[S.mk];
   $('#head').innerHTML=`<div class="hwho"><span class="hav">${av(p)}<span class="tlg">${esc(p.team)}${TID[p.team]?`<img src="${logoUrl(p.team)}" alt="" onerror="this.remove()">`:''}</span></span><div><h2>${esc(p.name)}<span>${esc(p.pos)}</span>${injB(p)}</h2>
-   <div class="fdsub">${l?`<button class="cmpb" id="cmpb" title="Comparar casas">${lnIco(l)} <b>${fmt(l.cur)}</b> ${short}${l.o!=null&&(l.u!=null||isDT())?` <span class="odds">O <b class="ov">${sgn(l.o)}</b> U <b class="un">${sgn(l.u)}</b></span>`:''}${l.closed?' <span class="odds" title="O jogo já começou: esta é a última linha antes do início">fecho</span>':''}${(()=>{const w=isDT()||l.bk!=='fanduel'?'':fdSus(l);return w?` <span class="fdsus" title="Linha da FanDuel suspeita: ${esc(w)}. Provavelmente é uma linha alternativa e não a principal — o hit rate pode não ser fiável.">⚠</span>`:''})()}${(()=>{const n=BKS.filter(([b])=>b!==l.bk&&bkLine(p,b,S.mk)).length+(l.bk!=='fanduel'&&fdLine(p)?1:0);return n?`<span class="cmpn">+${n}</span>`:''})()}<i>⇅</i></button>`:`${isDT()?'sem odds':'sem linha · linha pela média'}${BKS.some(([b])=>bkLine(p,b,S.mk))?' · <button class="cmpb" id="cmpb">ver outras casas <i>⇅</i></button>':''}`}${edited?'<button class="reset" id="lr">repor</button>':''}</div></div></div>
+   <div class="fdsub">${l?`<button class="cmpb" id="cmpb" title="Comparar casas">${lnIco(l)} <b>${fmt(l.cur)}</b> ${short}${l.o!=null&&(l.u!=null||isDT())?` <span class="odds">O <b class="ov">${sgn(l.o)}</b> U <b class="un">${sgn(l.u)}</b></span>`:''}${l.closed?' <span class="odds" title="O jogo já começou: esta é a última linha antes do início">fecho</span>':''}${(()=>{const w=isDT()||l.bk!=='fanduel'?'':fdSus(l);return w?` <span class="fdsus" title="Linha da FanDuel suspeita: ${esc(w)}. Provavelmente é uma linha alternativa e não a principal — o hit rate pode não ser fiável.">⚠</span>`:''})()}${(()=>{const n=BKS.filter(([b])=>b!==l.bk&&bkLine(p,b,S.mk)).length+(l.bk!=='fanduel'&&fdLine(p)?1:0);return n?`<span class="cmpn">+${n}</span>`:''})()}<i>⇅</i></button>`:`${isDT()?'sem odds':'sem linha · linha pela média'}${BKS.some(([b])=>bkLine(p,b,S.mk))?' · <button class="cmpb" id="cmpb">ver outras casas <i>⇅</i></button>':''}`}${edited?'<button class="reset" id="lr">repor</button>':''}</div>${(()=>{if(!l||l.bk!=='22bet')return '';const od=lnOld(p,l);return `<div class="lnage">22bet lida às ${hhmm(BK['22bet'].at)}${od?` · <b>FanDuel mexeu às ${hhmm(od.as)}: ${fmt(od.de)} → ${fmt(od.para)}</b>`:''}</div>`})()}</div></div>
   <div class="hhr"><span>ACERTO</span><b class="num ${hr>=55?'good':hr<=45?'bad':'mid'}">${hr}%</b><small>(${hits}/${vals.length-pushes})</small></div>
   <div class="hst">${cols.map(([k,n,f])=>{const a=avgK(fr,f),s=avgK(seasonRows,f),d=a-s;return `<div class="${k===S.mk?'cur':''}"><span>${n}</span><b class="num">${k==='usg'?a.toFixed(1)+'%':a.toFixed(1)}</b><i class="${Math.abs(d)<0.05?'':d>0?'good':'bad'}">${Math.abs(d)<0.05?'—':(d>0?'+':'')+d.toFixed(1)}</i></div>`}).join('')}</div>
   <div class="match"><span class="tag">${esc(o)} vs ${esc(p.pos)} (pontos)${rk(D.pos[p.pos])}</span><span class="tag">${esc(o)} FG% em ${esc(ZN[topZ][1].toLowerCase())}${rk(D.zone[topZ].fr??D.zone[topZ].r)}</span><span class="tag">${esc(o)} vs C&amp;S${rk(shRank(o,0)??D.shot[0].r)}</span>${(()=>{const M=overallMatch(p);if(!M)return '';const f=v=>v==null?'—':v.toFixed(1);const M10=overallMatch(p,10);return `<span class="tag mtag ${M.t}">Matchup geral <b class="num">${M.v.toFixed(1)}</b> ${mLab[M.t]}</span>${M10?`<span class="tag mtag ${M10.t} m10" title="Mesma conta com os últimos 10 jogos (posição e zonas); jogadas da época. Em teste — o número principal é o da época.">L10 <b class="num">${M10.v.toFixed(1)}</b></span>`:''}<span class="tag msub">posição ${f(M.pos)} · lançamento ${f(M.z)} · jogadas ${f(M.j)}</span>`})()}</div>`;
@@ -1674,7 +1679,7 @@ function renderHead(){
 const injOf=p=>INJ[nkey(p.name)];
 const injCls=s=>/out/i.test(s)?'out':'q';
 const injLab=s=>/out/i.test(s)?'OUT':/doubt/i.test(s)?'DUV':/question/i.test(s)?'Q':/day/i.test(s)?'DTD':/prob/i.test(s)?'PROB':String(s).slice(0,4).toUpperCase();
-const injB=p=>{const i=injOf(p);return i?`<span class="inj ${injCls(i.status)}" title="${esc(i.status)}${i.detail?' — '+esc(i.detail):''}">${injLab(i.status)}</span>`:''};
+const injB=(p,team=p.team)=>{const i=injOf(p);if(!i)return '';const s=injSt(i,team);return `<span class="inj ${s.c}" title="${esc(i.status)}${i.detail?' — '+esc(i.detail):''}">${s.t}</span>`};
 function renderMates(){
   const p=player(),T=TEAMS[p.team],m=mkd(),gl=baseGames(p);
   const avgOf=g=>{const v=g.map(G=>mkV(G.rows[p.id])).filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null},base=avgOf(gl);
@@ -1683,9 +1688,9 @@ function renderMates(){
   const extra=Object.values(INJ).filter(i=>i.team&&T.name&&i.team.endsWith(T.name)&&nkey(i.name)!==nkey(p.name)&&!T.p.some(x=>nkey(x.name)===nkey(i.name))).sort((a,b)=>(/out/i.test(b.status))-(/out/i.test(a.status)));
   const cards=mates.map(x=>{const st=S.mates[x.id]||'',wo=gl.filter(G=>G.out.has(x.id)),a=avgOf(wo),d=a==null?0:a-base,i=injOf(x);
     const short=x.name.split(' ');const nm=short.length>1?short[0][0]+'. '+short.slice(1).join(' '):x.name;
-    return `<button class="tmc ${st}" data-m="${x.id}" title="${esc(x.name)} — sem ele: ${wo.length} jogos">${i?`<span class="st inj ${injCls(i.status)}">${injLab(i.status)}</span>`:''}${av(x)}<span class="nm">${esc(nm)}</span><span class="dl ${d>0.05?'good':d<-0.05?'bad':''}">${d>0?'+':''}${mkF(d)}</span><span class="tg">${st==='with'?'com ele':st==='without'?'sem ele':wo.length?`sem: ${wo.length} j`:'nunca faltou'}</span></button>`});
+    return `<button class="tmc ${st}" data-m="${x.id}" title="${esc(x.name)} — sem ele: ${wo.length} jogos">${i?`<span class="st inj ${injSt(i,p.team).c}">${injSt(i,p.team).t}</span>`:''}${av(x)}<span class="nm">${esc(nm)}</span><span class="dl ${d>0.05?'good':d<-0.05?'bad':''}">${d>0?'+':''}${mkF(d)}</span><span class="tg">${st==='with'?'com ele':st==='without'?'sem ele':wo.length?`sem: ${wo.length} j`:'nunca faltou'}</span></button>`});
   const ex=extra.map(i=>{const w=i.name.split(' '),nm=w.length>1?w[0][0]+'. '+w.slice(1).join(' '):i.name;
-    return `<div class="tmc xo" title="${esc(i.name)} — ${esc(i.status)}${i.detail?': '+esc(i.detail):''}"><span class="st inj ${injCls(i.status)}">${injLab(i.status)}</span><span class="av">${esc(ini(i.name))}${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nm">${esc(nm)}</span><span class="dl">—</span><span class="tg">sem jogos</span></div>`});
+    return `<div class="tmc xo" title="${esc(i.name)} — ${esc(i.status)}${i.detail?': '+esc(i.detail):''}"><span class="st inj ${injSt(i,p.team).c}">${injSt(i,p.team).t}</span><span class="av">${esc(ini(i.name))}${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nm">${esc(nm)}</span><span class="dl">—</span><span class="tg">sem jogos</span></div>`});
   const outFirst=[...cards.filter((_,j)=>sr(mates[j])===0),...ex.filter((_,j)=>/out/i.test(extra[j].status)),...cards.filter((_,j)=>sr(mates[j])!==0),...ex.filter((_,j)=>!/out/i.test(extra[j].status))];
   $('#mates').innerHTML=outFirst.join('');renderLU();
 }
@@ -2167,7 +2172,7 @@ function fromReal(st,ln,hi){
   if(!GG.length)return false;
   const props=Object.values((ln&&ln.props)||{}).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
   for(const t in TT)for(const p of TT[t].p){
-    for(const x of props)if(x.key===p.key&&!p.lines[x.mk])p.lines[x.mk]={cur:x.cur,open:x.open,o:x.o??null,u:x.u??null,start:x.start||null};
+    for(const x of props)if(x.key===p.key&&!p.lines[x.mk])p.lines[x.mk]={cur:x.cur,open:x.open,o:x.o??null,u:x.u??null,start:x.start||null,hist:x.hist};
     const h=hi&&hi[p.key];
     // jogo de hoje já começou: a linha sai do feed, mas o fecho ficou guardado → usa-o (marcado como fecho)
     if(h){const g=GG.find(x=>x.a===t||x.h===t);if(g&&Date.parse(g.utc)<=Date.now()){const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(g.utc));

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T13:01+00:00",
+ "at": "2026-12-24T13:30+00:00",
  "types": {
   "player_assists | -": 86,
   "player_blocks | -": 4,
@@ -12,7 +12,7 @@
   "player_rebounds | -": 90,
   "player_rebounds_+_assists | -": 86,
   "player_steals | -": 22,
-  "player_triple_double | -": 17,
+  "player_triple_double | -": 19,
   "point_spread | -": 10,
   "total_points | -": 10
  },
@@ -37,7 +37,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-24T13:01:05.429930403Z",
+  "timestamp": "2026-12-24T13:30:53.792266853Z",
   "price_updated_at": "2026-12-24T12:55:52.931470Z",
   "player_name": "Dylan Harper",
   "player_id": "basketball_nba_dylan_harper",

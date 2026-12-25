@@ -1018,7 +1018,8 @@ function ooRowPM(a){const[pts,reb,ast,fgm,fga,tpm,tpa,ftm,fta,tov]=a.s,f=60/a.se
   return {usg:a.tp?100*(fga+0.44*fta+tov)/a.tp:0,pts:pts*f,reb:reb*f,ast:ast*f,tpm:tpm*f,tpa:tpa*f,tp:tpa?100*tpm/tpa:0,fgm:fgm*f,fga:fga*f,fg:fga?100*fgm/fga:0,ftm:ftm*f,fta:fta*f,pra:(pts+reb+ast)*f,pr:(pts+reb)*f,pa:(pts+ast)*f,ra:(reb+ast)*f}}
 function ooDefaults(){S.oo.sel={};const T=OO&&OO.data?OO.data[S.oo.t]:null;if(!T)return;T.ids.forEach((id,i)=>{const iq=INJ[nkey(T.names[i]||'')];if(iq&&/out/i.test(iq.status)&&(T.mins[id]||0)>=20)S.oo.sel[i]='off'});S.oo.pm={}}
 // ---- painel "Lineups e Impacto" por baixo do gráfico: o mercado aberto por 36 min, com/sem os jogadores escolhidos. Só informação: não mexe no gráfico nem na projeção ----
-const LUD={},LUMIN=50;S.lu={g:'',sel:{},v:'',b:{}};S.luoff=true; // começa sempre escondido
+const LUD={},LUMIN=50,LUOUT=300,LUDIF=200; // LUOUT: min na época para um OUT vir já desligado; LUDIF: abaixo disto a diferença fica a cinzento
+const luNew=g=>({g,sel:{},v:'',b:{},own:{}});S.lu=luNew('');S.luoff=true; // começa sempre escondido
 function luTeam(t){if(LUD[t]===undefined){LUD[t]=null;fetch(`data/onoff/${t}.json`,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{LUD[t]=d}).catch(()=>{LUD[t]=false}).then(renderLU)}return LUD[t]}
 function luAgg(T,sel){const o=S.oo,k=o.sel,n=o.n;o.sel=sel;o.n=0;try{return ooAgg(T)}finally{o.sel=k;o.n=n}}
 function luGroups(t){const T=TEAMS[t],c=CIN[t],five=c?c[3].map(String):[],D=LUD[t]||{mins:{},ids:[],names:[]},mn=x=>D.mins[x.id]||0,no=x=>{const i=injOf(x);return !!i&&['OUT','DUV'].includes(injSt(i,t).t)};
@@ -1027,11 +1028,15 @@ function luGroups(t){const T=TEAMS[t],c=CIN[t],five=c?c[3].map(String):[],D=LUD[
   return {st:five.map(id=>ok.find(x=>x.id===id)).filter(Boolean).sort((a,b)=>'GFC'.indexOf(a.pos[0])-'GFC'.indexOf(b.pos[0])),bn:ok.filter(x=>!five.includes(x.id)),out:[...ps.filter(no),...ex],c:!!c&&c[1]==='C'}}
 function luBox(t,p){const T=TEAMS[t],D=luTeam(t),mine=t===p.team,hd=`<div class="luh">${TID[t]?`<img src="${logoUrl(t)}" alt="" onerror="this.remove()">`:''}${esc(FULL[t]||T.name)}<small>${mine?'Colegas':'Adversário'}</small></div>`;
   if(!D)return `<div class="lut">${hd}<p class="hint">${D===false?'Sem dados para esta equipa.':'A carregar…'}</p></div>`;
-  const sel=S.lu.sel[t]||(S.lu.sel[t]={}),ix=x=>x.id?D.ids.indexOf(x.id):-1;delete sel[ix(p)];
-  const any=Object.keys(sel).length>0,R=luAgg(D,sel),B=any?luAgg(D,{}).A:R.A,G=luGroups(t),mk=S.mk;
+  const ix=x=>x.id?D.ids.indexOf(x.id):-1,E=luAgg(D,{}).A,L=S.lu;
+  // abre com os OUT de hoje já desligados; "Limpar" volta à época
+  if(!L.sel[t]){const s=L.sel[t]={};for(const x of luGroups(t).out){const i=ix(x),j=injOf(x);if(i>=0&&j&&injSt(j,t).t==='OUT'&&E[i]&&E[i].secs/60>=LUOUT)s[i]='off'}}
+  // o jogador aberto não se filtra a si próprio; a escolha volta quando se abre outro
+  const sel=L.sel[t],pi=ix(p),w=L.own[t];if(w&&w[0]!==pi){if(!(w[0] in sel))sel[w[0]]=w[1];delete L.own[t]}if(pi>=0&&sel[pi]){L.own[t]=[pi,sel[pi]];delete sel[pi]}
+  const any=Object.keys(sel).length>0,R=luAgg(D,sel),B=E,G=luGroups(t),mk=S.mk;
   const nm=v=>Object.keys(sel).filter(i=>sel[i]===v).map(i=>lastName(D.names[i]||'')).join(', '),wo=nm('off'),wi=nm('on');
   const row=x=>{const i=ix(x),a=R.A[i],b=B[i],m=a?a.secs/60:0,s=sel[i],cur=x.id===p.id,has=s!=='off'&&m>=LUMIN,v=has?ooRowPM(a)[mk]*36:null,d=has&&any?v-ooRowPM(b)[mk]*36:0,w=x.name.split(' '),sn=w.length>1?w[0][0]+'. '+w.slice(1).join(' '):x.name;
-    return `<div class="lur${cur?' cur':''}${has&&m<OOLOW?' low':''}"><div class="lun">${av(x)}${x.id&&!cur&&!x.x?`<button data-p="${x.id}" title="Abrir ${esc(x.name)}">${esc(sn)}</button>`:`<span class="nm">${esc(sn)}</span>`}<small>${esc(x.pos)}</small>${injB(x,t)}</div><div class="v">${v==null?(s==='off'?'':'–'):v.toFixed(1)}${Math.abs(d)>=.05?`<small class="${d>0?'good':'bad'}">${d>0?'+':''}${d.toFixed(1)}</small>`:''}</div><div class="m">${s==='off'?'':m>=LUMIN?Math.round(m)+' min':m>0?`&lt;${LUMIN} min`:'–'}</div>${cur?'<div class="luo vw">a ver</div>':i<0?'<div></div>':`<div class="luo" role="group" aria-label="${esc(x.name)}"><button data-lui="${i}" data-lut="${t}" data-luv="on" aria-pressed="${s==='on'}">On</button><button data-lui="${i}" data-lut="${t}" data-luv="off" aria-pressed="${s==='off'}">Off</button></div>`}</div>`};
+    return `<div class="lur${cur?' cur':''}${has&&m<OOLOW?' low':''}"><div class="lun">${av(x)}${x.id&&!cur&&!x.x?`<button data-p="${x.id}" title="Abrir ${esc(x.name)}">${esc(sn)}</button>`:`<span class="nm">${esc(sn)}</span>`}<small>${esc(x.pos)}</small>${injB(x,t)}</div><div class="v">${v==null?(s==='off'?'':'–'):v.toFixed(1)}${Math.abs(d)>=.05?`<small class="${m<LUDIF?'':d>0?'good':'bad'}">${d>0?'+':''}${d.toFixed(1)}</small>`:''}</div><div class="m">${s==='off'?'':m>=LUMIN?Math.round(m)+' min':m>0?`&lt;${LUMIN} min`:'–'}</div>${cur?'<div class="luo vw">a ver</div>':i<0?'<div></div>':`<div class="luo" role="group" aria-label="${esc(x.name)}"><button data-lui="${i}" data-lut="${t}" data-luv="on" aria-pressed="${s==='on'}">On</button><button data-lui="${i}" data-lut="${t}" data-luv="off" aria-pressed="${s==='off'}">Off</button></div>`}</div>`};
   const bo=!!S.lu.b[t]||!G.st.length||G.bn.some(x=>x.id===p.id),oi=G.out.map(ix).filter(i=>i>=0&&D.ids[i]!==p.id);
   return `<div class="lut">${hd}<div class="lusub"><span>Época · ${R.ng} jogos · por 36 min${wo?` · <b>sem ${esc(wo)}</b>`:''}${wi?` · <b>com ${esc(wi)}</b>`:''}${any?` · ${Math.round(R.tot/60)} min assim`:''}</span>${any?`<button class="lub" data-luclr="${t}">Limpar</button>`:''}</div>
   <div class="lur luhd"><div>Jogador</div><div class="v">${esc({pts:'Pts',reb:'Reb',ast:'Ast',tpm:'3PM',pra:'PRA',pr:'P+R',pa:'P+A',ra:'R+A'}[mk])}</div><div class="m">Amostra</div><div></div></div>
@@ -1039,14 +1044,14 @@ function luBox(t,p){const T=TEAMS[t],D=luTeam(t),mine=t===p.team,hd=`<div class=
   ${G.bn.length?`<div class="lug4">${G.st.length?`<button class="lub t" data-lub="${t}" aria-expanded="${bo}">Banco (${G.bn.length}) ${bo?'▴':'▾'}</button>`:'Disponíveis'}</div>${bo?G.bn.map(row).join(''):''}`:''}
   ${G.out.length?`<div class="lug4">Não devem jogar${oi.length?`<button class="lub" data-luall="${t}" data-ix="${oi.join(',')}">Todos off</button>`:''}</div>${G.out.map(row).join('')}`:''}</div>`}
 function renderLU(){const el=$('#lu');if(!el||!GAMES.length)return;const ok=PJMK.some(x=>x[0]===S.mk),p=player(),o=opp(p);el.hidden=!ok;if(!ok)return;
-  const g=game().a+'|'+game().h;if(S.lu.g!==g)S.lu={g,sel:{},v:'',b:{}};
+  const g=game().a+'|'+game().h;if(S.lu.g!==g)S.lu=luNew(g);
   const top=`<div class="ch"><h2>Lineups e Impacto</h2><button class="luhide" data-luhide aria-expanded="${!S.luoff}">${S.luoff?'Mostrar ▾':'Esconder ▴'}</button></div>`;
   if(S.luoff){el.innerHTML=top;return}
   const ts=S.lu.v&&S.lu.v!==p.team&&S.lu.v!==o?[p.team,o]:S.lu.v?[S.lu.v]:[p.team,o];
-  el.innerHTML=top+`<div class="lutop"><div class="seg" role="group" aria-label="Equipas">${[['','Ambas'],[p.team,p.team],[o,o]].map(([v,l])=>`<button data-luw="${v}" aria-pressed="${S.lu.v===v}">${esc(l)}</button>`).join('')}</div><span class="hint">On = com ele em campo. Off = sem ele. A cinzento: menos de ${OOLOW} min.</span></div><div class="lug${ts.length===1?' one':''}" style="margin-top:12px">${ts.map(t=>luBox(t,p)).join('')}</div>`}
+  el.innerHTML=top+`<div class="lutop"><div class="seg" role="group" aria-label="Equipas">${[['','Ambas'],[p.team,p.team],[o,o]].map(([v,l])=>`<button data-luw="${v}" aria-pressed="${S.lu.v===v}">${esc(l)}</button>`).join('')}</div><span class="hint">On = com ele em campo. Off = sem ele. A diferença é face à época; a cinzento, menos de ${LUDIF} min.</span></div><div class="lug${ts.length===1?' one':''}" style="margin-top:12px">${ts.map(t=>luBox(t,p)).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('#lu button');if(!b||b.dataset.p)return;const d=b.dataset,L=S.lu;
   if(d.lui!==undefined){const s=L.sel[d.lut];if(s[d.lui]===d.luv)delete s[d.lui];else s[d.lui]=d.luv}
-  else if(d.luclr)L.sel[d.luclr]={};
+  else if(d.luclr){L.sel[d.luclr]={};delete L.own[d.luclr]}
   else if(d.luall){const s=L.sel[d.luall],ix=d.ix.split(','),all=ix.every(i=>s[i]==='off');for(const i of ix)if(all)delete s[i];else s[i]='off'}
   else if(d.lub)L.b[d.lub]=!L.b[d.lub];
   else if(d.luw!==undefined)L.v=d.luw;

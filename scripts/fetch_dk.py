@@ -11,7 +11,7 @@ import requests
 from fetch_lines import API, DATA, load, market, norm, price
 
 OUT, BOOKS = os.path.join(DATA, "dk.json"), os.path.join(DATA, "books.json")
-FRESH, PAGES, LIMIT = 12, 30, 200  # min desde a 22bet; máximo de páginas; segundos no total
+FRESH, PAGES, LIMIT = 12, 45, 300  # min desde a 22bet; máximo de páginas; segundos no total
 # nomes exatos: a DraftKings também manda props de dois jogadores somados (combo, each, either, h2h), que não servem
 TYPES = {"player_points", "player_rebounds", "player_assists", "player_made_threes", "player_points_+_rebounds", "player_points_+_assists",
          "player_rebounds_+_assists", "player_points_+_rebounds_+_assists"}

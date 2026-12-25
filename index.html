@@ -1244,7 +1244,7 @@ const PJPOIS={reb:1,ast:1,tpm:1,ra:1};
 // backtest 7–20 dez (8030 linhas de fecho): a confiança "crua" exagera muito → encolhe-se para o que acertou de facto
 const PJK0={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38};  // pesos usados no registo de picks desde 21 dez: não mudar, para a amostra do Histórico ser sempre a mesma
 const PJK=Object.fromEntries(Object.entries(PJK0).map(([k,v])=>[k,v/2]));  // metade (22 dez): com os pesos inteiros as listas previam 57.3% e acertavam 55.0%; com metade 53.6% e 55.5% (7–20 dez)
-const PJVER='2026-12-23e';  // versão do modelo, gravada com cada projeção em data/proj: mudar esta data sempre que mudar a projeção ou os pesos
+const PJVER='2026-12-25a';  // versão do modelo, gravada com cada projeção em data/proj: mudar esta data sempre que mudar a projeção ou os pesos
 const PJ_LG3=.357,PJ_LGA=.549;  // liga 26/27: % de 3 e conversão de assistências potenciais (para 'almofadar' amostras pequenas)
 S.pjm='all';S.pjsel=null;S.pjfresh=false;S.pjh=false;S.pjq='';S.pjg='';S.pjlive=false;S.pjneg=false;try{S.pjneg=localStorage.getItem('bl-pjneg')==='1'}catch(e){}S.pjd='';S.pjcal=false;S.pjcm='';S.pjn=20;S.pjst=false;S.pjdisp=false;S.pjrec='';S.pjtop='m';S.pj22=false;try{S.pj22=localStorage.getItem('bl-pj22')==='1'}catch(e){}var HIS={},PKS=null;S.pjmin={};  // minutos escolhidos à mão, por jogador
 function pjLg(){if(pjLg.c)return pjLg.c;const o={};for(const pos of 'GFC'){o[pos]={};for(const st of ['pts','reb','ast','tpm']){const v=Object.values(DEF).map(D=>((D.posv||{})[pos]||{})[st]).filter(x=>x!=null);o[pos][st]=v.length?v.reduce((a,x)=>a+x,0)/v.length:null}}return pjLg.c=o}
@@ -1259,9 +1259,10 @@ let PJX=false;const pjAlt=f=>{PJX=true;try{return f()}finally{PJX=false}};
 const PJSM=[.116,.064,.032,0],pjSm=m=>PJSM[m<14?0:m<22?1:m<30?2:3];
 // pontaria: nos pontos conta quanto ele lança (FGA + 0,44 FTA) e a eficiência é puxada para a da liga (200 lançamentos a 1,164), para um jogo de 10 triplos não valer como habitual
 const PJEF=1.1643967,PJEN=200;
+// nos triplos a role aplica-se aos tentados (os marcados dependem muito da sorte)
 // role: ritmo ∝ (bola que ele e os outros quatro costumam usar por minuto)^-g. Com criadores em campo sobra menos bola, sem eles sobra mais. g e h aprendidos em 2025-26, confirmados em 2026-27 e contra as linhas de dezembro
 let PJV0=false;  // true = modelo de antes da role (até 23 dez), só para o registo diário em data/proj
-const PJRO={pts:['use',1.5,.2],reb:['reb',.5,0],ast:['ast',1,.1]},PJRP={use:.40,reb:.18,ast:.105};
+const PJRO={pts:['use',1.5,.2],reb:['reb',.5,0],ast:['ast',1,.1],tpm:['use',.75,.2]},PJRP={use:.40,reb:.18,ast:.105};
 function pjTeam(t){const c=pjTeam.c=pjTeam.c||{};if(c[t]&&c[t].L===LOG[t]&&c[t].I===INJ)return c[t];const TG=LOG[t],T={},th={use:{},reb:{},ast:{}},avg={};
   for(const G of TG)for(const q in G.rows){const r=G.rows[q];if(!(r.min>0))continue;const x=T[q]=T[q]||{n:0,min:0,use:0,reb:0,ast:0};x.n++;x.min+=r.min;x.use+=(r.fga||0)+.44*(r.fta||0);x.reb+=r.reb||0;x.ast+=r.ast||0}
   for(const q in T){avg[q]=T[q].min/T[q].n;for(const k in th)th[k][q]=(T[q][k]+150*PJRP[k])/(T[q].min+150)}
@@ -1271,8 +1272,8 @@ function pjTeam(t){const c=pjTeam.c=pjTeam.c||{};if(c[t]&&c[t].L===LOG[t]&&c[t].
   return c[t]={L:TG,I:INJ,T,th,avg,on,pr:Object.fromEntries(on.map(q=>[q.id,pj(q)])),R:{}}}
 function pjRole(p,s,TGs){const R=PJRO[s];if(!R)return 1;const X=pjTeam(p.team),[k,g,h]=R,me=X.th[k][p.id],ck=p.id+s;if(me==null)return 1;if(X.R[ck])return X.R[ck];
   const D=v=>{let a=0,m=0;for(const [q,x] of v)if(String(q)!==String(p.id)){m+=x;a+=x*(X.th[k][q]??PJRP[k])}return m?4*a/m:4*PJRP[k]},now=D(X.on.map(q=>[q.id,X.avg[q.id]*X.pr[q.id]])),G=TGs.filter(G=>G.rows[p.id]&&G.rows[p.id].min>0);
-  let v0=0,m0=0,v1=0,m1=0,u0=0,su=0;const pt=s==='pts';G.forEach((x,i)=>{const r=x.rows[p.id],w=Math.pow(.5,(G.length-1-i)/20),d=D(Object.entries(x.rows).filter(([,z])=>z.min>0).map(([q,z])=>[q,z.min])),w1=w*(h?.25+.75*Math.exp(-.5*((d-now)/h)**2):1);
-    const u=(r.fga||0)+.44*(r.fta||0);u0+=w*u;su+=u;v0+=w*(r[s]||0);m0+=w*r.min;v1+=w1*(pt?u:r[s]||0);m1+=w1*r.min*Math.pow(me+d,-g)});
+  let v0=0,m0=0,v1=0,m1=0,u0=0,su=0;const pt=s==='pts',f=s==='tpm'?'tpa':s;G.forEach((x,i)=>{const r=x.rows[p.id],w=Math.pow(.5,(G.length-1-i)/20),d=D(Object.entries(x.rows).filter(([,z])=>z.min>0).map(([q,z])=>[q,z.min])),w1=w*(h?.25+.75*Math.exp(-.5*((d-now)/h)**2):1);
+    const u=(r.fga||0)+.44*(r.fta||0);u0+=w*u;su+=u;v0+=w*(r[f]||0);m0+=w*r.min;v1+=w1*(pt?u:r[f]||0);m1+=w1*r.min*Math.pow(me+d,-g)});
   const ef=pt?(v0/Math.max(u0,1e-6)*su+PJEN*PJEF)/(su+PJEN):1;return X.R[ck]=v0>0&&m1>0?ef*(v1/m1*Math.pow(me+now,-g))/(v0/m0):1}
 // minutos: regressão treinada em 2023-24 a 2025-26 (69 748 jogos). Desconta os jogos em que ele jogou mais por faltar alguém que hoje deve jogar. base = minutos recentes, add = extra por colegas OUT, outs = ids dos OUT habituais
 const PJMC=[-.3721617,-.844876,.513922,-.100464,-.084303,.140406,.108344,-.206096,.059005,.035284,.037349,-.085836,-.079274,-.042884];

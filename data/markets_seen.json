@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T05:30+00:00",
+ "at": "2026-12-25T05:52+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 33,
   "1st_quarter_player_points | 1st_quarter": 67,
@@ -41,7 +41,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-25T05:30:51.099057795Z",
+  "timestamp": "2026-12-25T05:52:09.341635768Z",
   "price_updated_at": "2026-12-25T05:14:52.373706Z",
   "player_name": "Dylan Harper",
   "player_id": "basketball_nba_dylan_harper",

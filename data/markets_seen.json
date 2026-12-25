@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T07:30+00:00",
+ "at": "2026-12-25T08:01+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 33,
   "1st_quarter_player_points | 1st_quarter": 67,
@@ -8,8 +8,8 @@
   "player_assists | -": 85,
   "player_blocks | -": 4,
   "player_double_double | -": 48,
-  "player_made_threes | -": 97,
-  "player_points | -": 129,
+  "player_made_threes | -": 98,
+  "player_points | -": 130,
   "player_points_+_assists | -": 85,
   "player_points_+_rebounds | -": 121,
   "player_points_+_rebounds_+_assists | -": 92,
@@ -41,8 +41,8 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-25T07:30:58.419372135Z",
-  "price_updated_at": "2026-12-25T07:03:44.073308Z",
+  "timestamp": "2026-12-25T08:01:02.217243112Z",
+  "price_updated_at": "2026-12-25T07:43:07.711249Z",
   "player_name": "Dylan Harper",
   "player_id": "basketball_nba_dylan_harper",
   "stat_category": "assists",

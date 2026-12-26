@@ -5,8 +5,9 @@
 // falta = minutos que faltavam para o jogo; pover/cover = probabilidade de over do modelo e a mostrada no site;
 // l22/oo22/ou22 = linha principal da 22bet; oo22f/ou22f = odds da 22bet na linha da FanDuel, quando a principal dela é outra;
 // fora: 1 = linha muito longe (outro papel), 2 = muito perto da linha, 4 = estava nas listas (somam-se); v = versão do modelo;
-// mu0/min0/pover0 = o mesmo com o modelo de antes da role (até 23 dez), para comparar os dois em jogos que nenhum viu.
-export const PROJ_COLS = ['falta', 'l', 'oo', 'ou', 'mu', 'min', 'pover', 'cover', 'minOut', 'l22', 'oo22', 'ou22', 'oo22f', 'ou22f', 'fora', 'v', 'mu0', 'min0', 'pover0'];
+// mu0/min0/pover0 = o mesmo com o modelo de antes da role (até 23 dez), para comparar os dois em jogos que nenhum viu;
+// cin = minutos que vieram do cinco da NBA (desde 2026-12-26a), já incluídos em min: sem ele, mu seria mu·(min−cin)/min.
+export const PROJ_COLS = ['falta', 'l', 'oo', 'ou', 'mu', 'min', 'pover', 'cover', 'minOut', 'l22', 'oo22', 'ou22', 'oo22f', 'ou22f', 'fora', 'v', 'mu0', 'min0', 'pover0', 'cin'];
 export const MID = 600, LAST = 90;
 
 export function mergeProj(db, d, rows, now) {

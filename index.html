@@ -1078,7 +1078,7 @@ function bkDiffs(under){const X=BK['22bet'],out=[],hid=[];if(!X||!X.props||!Obje
 const RDT=[['g','Por jogo'],['j','Por jogador'],['mt','Matchups'],['bk','22bet vs FanDuel']];
 Object.assign(S,{rv:'',rs:'o',rg:-1,rgm:'',rmk:'',rbm:'',rba:false,rbo:false});
 const rdNm=t=>esc((TEAMS[t]||{}).name||t),rdLg=t=>TID[t]?`<img class="rdl" src="${logoUrl(t)}" alt="" onerror="this.remove()">`:'';
-const rdN=m=>m.n.split(' — ')[0].replace(/ (permitid|concedid|sofrid)[oa]s(\/j)?/,'').replace('PnR ball-handler','Bloqueio direto (com bola)').replace('PnR roll man','Bloqueio direto (a cortar)').replace('< 10 pés','Perto do cesto').replace('Catch & shoot','Receber e lançar').replace('Pull-up','Lançar após drible').replace('Garrafão (fora da RA)','Garrafão');
+const rdN=m=>m.n.split(' — ')[0].replace(/ (permitid|concedid|sofrid)[oa]s(\/j)?/,'').replace('PnR ball-handler','Bloqueio direto (com bola)').replace('PnR roll man','Bloqueio direto (a cortar)').replace('< 10 pés','Perto do cesto').replace('Catch & shoot','C&S').replace('Pull-up','Lançar após drible').replace('Garrafão (fora da RA)','Garrafão');
 const rdKey=m=>m.id.replace(/^sh[fm]/,'sh').replace(/^z[am]/,'z'),rdPc=p=>(p>0?'+':'−')+Math.abs(Math.round(p))+'%';
 // a mesma zona ou lançamento aparece uma só vez (tentativas e cestos mostravam os mesmos jogadores): fica a maior diferença
 function rdRows(def,att,u){const K=new Set();return radarSide(def,att,u,99).filter(r=>!K.has(rdKey(r.m))&&K.add(rdKey(r.m)))}

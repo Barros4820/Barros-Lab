@@ -34,7 +34,7 @@ jobs:
       # DraftKings (plano grátis da SharpAPI): só quando a 22bet acabou de ser recolhida; serve só a lista Consenso, em teste
       - run: python scripts/fetch_dk.py
         continue-on-error: true
-        timeout-minutes: 4
+        timeout-minutes: 6
         env:
           SHARPAPI_KEY: ${{ secrets.SHARPAPI_KEY }}
       # cincos iniciais da NBA (esperado e confirmado), só para registo e para mostrar banco/titular

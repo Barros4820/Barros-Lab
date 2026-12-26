@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T12:01+00:00",
+ "at": "2026-12-26T12:30+00:00",
  "types": {
   "1st_3_minutes_player_points | -": 79,
   "1st_quarter_player_assists | 1st_quarter": 43,
@@ -44,7 +44,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-26T12:01:02.629927789Z",
+  "timestamp": "2026-12-26T12:30:54.650144252Z",
   "price_updated_at": "2026-12-26T11:36:27.786063Z",
   "player_name": "Anthony Davis",
   "player_id": "basketball_nba_anthony_davis",

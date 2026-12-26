@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T10:01+00:00",
+ "at": "2026-12-26T10:30+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 13,
   "1st_quarter_player_points | 1st_quarter": 28,
@@ -15,7 +15,7 @@
   "player_points_+_rebounds_+_assists | -": 148,
   "player_rebounds | -": 177,
   "player_rebounds_+_assists | -": 143,
-  "player_triple_double | -": 15,
+  "player_triple_double | -": 13,
   "point_spread | -": 16,
   "total_points | -": 16
  },
@@ -40,7 +40,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-26T10:01:00.518838201Z",
+  "timestamp": "2026-12-26T10:30:55.020160989Z",
   "price_updated_at": "2026-12-26T09:22:39.266980Z",
   "player_name": "Anthony Davis",
   "player_id": "basketball_nba_anthony_davis",

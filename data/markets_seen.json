@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T09:27+00:00",
+ "at": "2026-12-27T09:30+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 36,
   "1st_quarter_player_points | 1st_quarter": 78,
@@ -40,7 +40,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-27T09:27:38.237790891Z",
+  "timestamp": "2026-12-27T09:30:45.713283344Z",
   "price_updated_at": "2026-12-27T08:57:33.997086Z",
   "player_name": "Kevin Durant",
   "player_id": "basketball_nba_kevin_durant",

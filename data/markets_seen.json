@@ -1,9 +1,99 @@
 {
- "at": "2026-12-28T04:31+00:00",
+ "at": "2026-12-28T05:01+00:00",
  "types": {
-  "point_spread | -": 4,
-  "total_points | -": 4
+  "first_basket_including_ft | -": 19,
+  "first_basket_including_ft_yes_no | -": 19,
+  "player_assists | -": 9,
+  "player_double_double | -": 4,
+  "player_made_threes | -": 7,
+  "player_points | -": 10,
+  "player_points_+_assists | -": 10,
+  "player_points_+_rebounds | -": 10,
+  "player_points_+_rebounds_+_assists | -": 10,
+  "player_rebounds | -": 10,
+  "player_rebounds_+_assists | -": 9,
+  "player_triple_double | -": 2,
+  "point_spread | -": 8,
+  "total_points | -": 8
  },
  "varias_linhas": 0,
- "sample": {}
+ "sample": {
+  "id": "163825683062848",
+  "sportsbook": "fanduel",
+  "event_id": "nba_pelicans_raptors_2026-12-28_b3",
+  "event_uuid": "9a90457911be2a8c",
+  "sport": "basketball",
+  "league": "nba",
+  "home_team": "Toronto Raptors",
+  "away_team": "New Orleans Pelicans",
+  "market_type": "player_assists",
+  "selection": "Under",
+  "selection_type": "under",
+  "odds_american": -130,
+  "odds_decimal": 1.769,
+  "odds_probability": 0.5652,
+  "line": 7.5,
+  "event_start_time": "2026-12-29T00:30Z",
+  "is_live": false,
+  "is_active": true,
+  "season_type": "Regular Season",
+  "timestamp": "2026-12-28T05:01:06.89609914Z",
+  "price_updated_at": "2026-12-28T04:53:30.817370Z",
+  "player_name": "Immanuel Quickley",
+  "player_id": "basketball_nba_immanuel_quickley",
+  "stat_category": "assists",
+  "deep_link": "https://api.sharpapi.io/api/v1/deeplink/163825683062848",
+  "market_id": "720.204240029",
+  "selection_id": "38389173",
+  "external_market_id": "42.637254229",
+  "is_alternate_line": false,
+  "is_main_line": true,
+  "is_stale_pregame_price": false,
+  "is_player_prop": true,
+  "is_impossible_scoreline": false,
+  "home": {
+   "id": "toronto_raptors",
+   "numerical_id": 400,
+   "name": "Toronto Raptors",
+   "abbreviation": "TOR",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/400.png",
+   "city": "Toronto",
+   "mascot": "Raptors",
+   "conference": "Eastern",
+   "division": "Atlantic Division"
+  },
+  "away": {
+   "id": "new_orleans_pelicans",
+   "numerical_id": 265,
+   "name": "New Orleans Pelicans",
+   "abbreviation": "NOP",
+   "logo": "https://cdn.sharpapi.io/teams/basketball/265.png",
+   "city": "New Orleans",
+   "mascot": "Pelicans",
+   "conference": "Western",
+   "division": "Southwest Division"
+  },
+  "sport_ref": {
+   "id": "basketball",
+   "name": "Basketball",
+   "numerical_id": 4
+  },
+  "league_ref": {
+   "id": "nba",
+   "label": "NBA",
+   "numerical_id": 364
+  },
+  "market_ref": {
+   "id": "player_assists",
+   "label": "Player Assists",
+   "numerical_id": 906
+  },
+  "sportsbook_ref": {
+   "id": "fanduel",
+   "label": "FanDuel",
+   "numerical_id": 19
+  },
+  "external_event_id": "36472951",
+  "grouping_key": "immanuel_quickley:7.5"
+ }
 }

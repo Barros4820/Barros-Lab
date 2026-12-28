@@ -428,6 +428,16 @@ def main():
         "giannis antetokounmpo": "F",
         "sidy cissoko": "F",
         "evan mobley": "F",
+        # titulares que jogam noutra posição (cincos oficiais da NBA, 28 dez 2026); Brandon Miller, Avdija, Dybantsa e Jaylen Brown ficam como na lista da NBA
+        "adem bona": "C", "charles bassey": "C", "daniel gafford": "C", "domantas sabonis": "C", "isaiah jackson": "C",
+        "jalen smith": "C", "jaren jackson jr.": "C", "john collins": "C", "karlo matković": "C", "moussa diabaté": "C",
+        "onyeka okongwu": "C", "oso ighodaro": "C", "paul reed": "C",
+        "ajay mitchell": "F", "alex caruso": "F", "ausar thompson": "F", "bilal coulibaly": "F", "devin vassell": "F",
+        "dillon brooks": "F", "dyson daniels": "F", "grayson allen": "F", "jaime jaquez jr.": "F", "jaylon tyson": "F",
+        "josh green": "F", "josh hart": "F", "kenrich williams": "F", "kevin huerter": "F", "luguentz dort": "F",
+        "matisse thybulle": "F", "micah peavy": "F", "naz reid": "F", "pelle larsson": "F", "peyton watson": "F",
+        "sam merrill": "F", "sion james": "F", "tyrese proctor": "F",
+        "cooper flagg": "G", "danny wolf": "G", "herbert jones": "G", "luka dončić": "G",
     }
     pos = {}
     cur_team = {}  # equipa atual do plantel (reflete trocas assim que a NBA.com as regista)

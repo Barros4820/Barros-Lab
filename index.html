@@ -1256,7 +1256,7 @@ const PJPOIS={reb:1,ast:1,tpm:1,ra:1};
 // backtest 7–20 dez (8030 linhas de fecho): a confiança "crua" exagera muito → encolhe-se para o que acertou de facto
 const PJK0={pts:.19,reb:.38,ast:.37,tpm:.55,pra:.05,pr:.13,pa:.13,ra:.38};  // pesos usados no registo de picks desde 21 dez: não mudar, para a amostra do Histórico ser sempre a mesma
 const PJK=Object.fromEntries(Object.entries(PJK0).map(([k,v])=>[k,v/2]));  // metade (22 dez): com os pesos inteiros as listas previam 57.3% e acertavam 55.0%; com metade 53.6% e 55.5% (7–20 dez)
-const PJVER='2026-12-26a';  // versão do modelo, gravada com cada projeção em data/proj: mudar esta data sempre que mudar a projeção ou os pesos
+const PJVER='2026-12-28a';  // versão do modelo, gravada com cada projeção em data/proj: mudar esta data sempre que mudar a projeção ou os pesos
 const PJ_LG3=.357,PJ_LGA=.549;  // liga 26/27: % de 3 e conversão de assistências potenciais (para 'almofadar' amostras pequenas)
 S.pjm='all';S.pjsel=null;S.pjfresh=false;S.pjh=false;S.pjq='';S.pjg='';S.pjlive=false;S.pjneg=false;try{S.pjneg=localStorage.getItem('bl-pjneg')==='1'}catch(e){}S.pjd='';S.pjcal=false;S.pjcm='';S.pjn=20;S.pjst=false;S.pjdisp=false;S.pjrec='';S.pjtop='m';S.pj22=false;try{S.pj22=localStorage.getItem('bl-pj22')==='1'}catch(e){}var HIS={},PKS=null;S.pjmin={};  // minutos escolhidos à mão, por jogador
 function pjLg(){if(pjLg.c)return pjLg.c;const o={};for(const pos of 'GFC'){o[pos]={};for(const st of ['pts','reb','ast','tpm']){const v=Object.values(DEF).map(D=>((D.posv||{})[pos]||{})[st]).filter(x=>x!=null);o[pos][st]=v.length?v.reduce((a,x)=>a+x,0)/v.length:null}}return pjLg.c=o}

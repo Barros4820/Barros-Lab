@@ -34,6 +34,7 @@ Comandos de recolha forçada:
   - **role nos triplos** (`PJRO.tpm`, `2026-12-25a`): aplicada aos tentados (expoente 0.75, h 0.2, igual nas 4 épocas). Os tentados melhoram em todas as épocas; contra 14 dias de linhas fica neutro. Exceção combinada ao "não mexer até janeiro", que se mantém para o resto. Em janeiro, nos triplos, separar por `PJVER`;
   - **cinco da NBA nos minutos** (`pjCin`, `2026-12-26a`): quem passa do banco a titular ganha minutos e quem vai para o banco perde. Peso 1 no cinco confirmado e 0.5 no esperado (`PJCW`). Usa `data/titulares.json` (`scripts/titulares.py`, corre depois da recolha das estatísticas no `local_run.py`). Aprendido em 2025-26, testado em 2026-27 com o cinco verdadeiro: suplente que sobe a titular com uma estrela fora, erro nos minutos 5.9 → 4.5 (195 casos) e pontos também melhoram; ressaltos, assistências e triplos iguais; nos picks não há diferença provada. O meio peso foi escolhido com trocas simuladas em 26% das equipas (só há dois dias de cincos gravados). `BLpicks()` só responde depois de os cincos carregarem (`CINOK`); sem os ficheiros, a projeção fica igual à de antes. `data/proj` tem a coluna `cin` = minutos que vieram do cinco. Segunda exceção ao "não mexer até janeiro". Em janeiro: medir com cincos reais e tirar se não ajudar.
   - painel **Lineups e Impacto** (`luBox`, só informação): abre com os OUT de hoje já em "Off" se tiverem 300+ min na época (`LUOUT`); diferença face à época a cinzento abaixo de 200 min (`LUDIF`); "Limpar" volta à época. "Off" junta minutos no banco e jogos falhados;
+    - Desde 28 dez os valores são nos minutos esperados de hoje (`luMin`: modelo; OUT ou sem linha = média da época), não por 36, e o ritmo com filtros é misturado com o da época (`ooMix`).
   - aviso "7.6 com Dončić e Reaves" (`pjCom`): só informação, não entra na conta (sozinha, essa média erra mais do que a projeção);
   - `data/proj` grava também o modelo de antes (`mu0`, `min0`, `pover0`), para comparar os dois em janeiro;
   - ritmo por minuto ponderado (meia-vida 20) × ritmo do jogo (posses de `league.json`);
@@ -62,6 +63,7 @@ Comandos de recolha forçada:
 - Backtests (fora do repo, na sessão): `/tmp/bt/eval9.py` … `eval13.py`, snapshots em `/tmp/bt/snap/`. Se se perderem, reconstruir a partir de `league.json` + `history.json` + snapshots de `stats.json` tirados dos commits do git.
 
 ## O que mudou (últimos commits)
+- 28 dez — 22bet "N ou mais": `fetch_books.py` guarda em `books.json` → `22bet.ms` os `Player X` com resultados `7+` (7+ = over 6.5, só over; odds 1.20–7.00), sem pedidos extra. No site: `msAll`, `msAt`, `bkBest` (o N+ substitui o over direto quando paga mais; sem linha direta só entra na mesma linha da FanDuel), `m22`/`pjO` nas Projeções. **O registo do robô não os usa** (`bkLine` e `b22` intactos): Top 22bet só com linhas diretas até à revisão de janeiro.
 - `116414f`… `eb0d2ea` — página Projeções, minutos ponderados, lesões por par, minutos editáveis, blowout, ritmo, binomial negativa.
 - `b982187` — matchup 25%, triplos por tentativas, assistências por potenciais, recalibração, abertura e "⏳ por mexer".
 - `364cf07` — fora das listas as linhas com margem curta.

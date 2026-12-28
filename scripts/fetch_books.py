@@ -192,9 +192,15 @@ def american(x):
         return None
 
 
-def parse(body, M, unk):
-    """-> {'key|mk': {'l','o','u','name','start'}} com a linha principal (odds mais equilibradas)."""
-    cand = {}
+def parse(body, M, unk, ms=None):
+    """-> {'key|mk': {'l','o','u','name','start'}} com a linha principal (odds mais equilibradas).
+    ms (se for dado) recebe os "N ou mais", que só têm over: {'key|mk': {'start', 'ls': {'6.5': odd do 7+}}}."""
+    cand, plus = {}, {}
+
+    def add(name, mk, start, l, odd):
+        if odd is not None and -500 <= odd <= 600:  # odds entre 1.20 e 7.00: o resto não interessa
+            ls = plus.setdefault(f"{norm(name)}|{mk}", {"start": start, "ls": {}})["ls"]
+            ls[f"{l:g}"] = max(odd, ls.get(f"{l:g}", odd))
     for fx in body if isinstance(body, list) else []:
         try:
             start = datetime.fromisoformat(fx["startTime"].replace("Z", "+00:00"))
@@ -209,7 +215,19 @@ def parse(body, M, unk):
                     continue
                 mk = mkey(f"{d['n']} {d.get('s') or ''}", d.get("p"))
                 if not mk:
-                    unk[d["n"]] += 1
+                    # "Player Rebounds", com resultados "3+", "5+", "7+"...: 7+ é o mesmo que over 6.5
+                    m2 = mkey(f"over under {d['n']} {d.get('s') or ''}", d.get("p")) if (d.get("t") or "").startswith("players-") else None
+                    n0 = 0
+                    for oid, o in (m.get("outcomes") or {}).items():
+                        q = re.fullmatch(r"(\d+)\+", d["o"].get(oid) or "")
+                        if not m2 or not q:
+                            continue
+                        for pid, x in (o.get("players") or {}).items():
+                            if pid != "0" and x.get("active", True) and x.get("playerName"):
+                                add(flip(x["playerName"]), m2, fx["startTime"], int(q[1]) - .5, american(x.get("priceAmerican")))
+                                n0 += 1
+                    if not n0:
+                        unk[d["n"]] += 1
                     continue
                 for oid, o in (m.get("outcomes") or {}).items():
                     side = (d["o"].get(oid) or "").lower()
@@ -231,6 +249,10 @@ def parse(body, M, unk):
             if yes.get("o") is not None:
                 out[k] = {"l": 0.5, "o": yes["o"], "u": yes.get("u"), "name": c["name"], "start": c["start"]}
             continue
+        nm = c["name"]
+        for l, v in c["ls"].items():  # over sem under: também é um "N ou mais"
+            if v.get("o") is not None and v.get("u") is None:
+                add(nm, k.split("|")[1], c["start"], l, v["o"])
         both = [(abs(imp(v["o"]) - imp(v["u"])), l, v) for l, v in c["ls"].items() if v.get("o") is not None and v.get("u") is not None]
         if not both:
             continue
@@ -238,6 +260,8 @@ def parse(body, M, unk):
         # outras linhas perto da principal, para comparar com a FanDuel na mesma linha
         alt = {f"{a:g}": [w["o"], w["u"]] for _, a, w in sorted(both, key=lambda z: z[1]) if a != l and abs(a - l) <= 3}
         out[k] = {"l": l, "o": v["o"], "u": v["u"], "name": c["name"], "start": c["start"], **({"alt": alt} if alt else {})}
+    if ms is not None:
+        ms.update({k: {"start": x["start"], "ls": dict(sorted(x["ls"].items(), key=lambda z: float(z[0])))} for k, x in plus.items()})
     return out
 
 
@@ -260,16 +284,17 @@ def main():
     st, body = get("odds-by-tournaments", bookmaker=BOOK, tournamentIds=NBA, oddsFormat="american")
     unk, stamp = Counter(), NOW.strftime("%Y-%m-%dT%H:%MZ")
     res["_try"] = stamp
-    props = parse(body, M, unk) if st == 200 else {}
+    ms = {}
+    props = parse(body, M, unk, ms) if st == 200 else {}
     old = (res["books"].get(BOOK) or {}).get("props") or {}
     if props or (st == 200 and not any((when(x.get("start")) or NOW) > NOW for x in old.values())):
         for k, x in props.items():  # op = [linha, over, under] da 1.ª vez que vimos esta linha para este jogo
             y = old.get(k) or {}
             same = when(y.get("start")) and when(x["start"]) and abs((when(x["start"]) - when(y["start"])).total_seconds()) < 12 * 3600
             x["op"] = (y.get("op") or [y["l"], y["o"], y["u"]]) if same else [x["l"], x["o"], x["u"]]
-        res["books"] = {BOOK: {"at": stamp, "props": props}}  # só a 22bet: a Betano deixou de ser recolhida
+        res["books"] = {BOOK: {"at": stamp, "props": props, "ms": ms}}  # só a 22bet: a Betano deixou de ser recolhida
         res["_out"], res["updated"], res["_unmapped"] = outs(inj), stamp, dict(unk.most_common(40))
-        res["_diag"] = {BOOK: {"status": st, "porque": why, "jogos": len(body), "props": len(props),
+        res["_diag"] = {BOOK: {"status": st, "porque": why, "jogos": len(body), "props": len(props), "ms": len(ms),
                                "inicios": sorted({x["start"] for x in props.values()})}}
     else:
         print("22bet: resposta sem props, fico com as anteriores", st, str(body)[:300] if st != 200 else "")

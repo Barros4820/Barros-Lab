@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T08:30+00:00",
+ "at": "2026-12-28T09:01+00:00",
  "types": {
   "1st_3_minutes_player_points | -": 39,
   "1st_quarter_player_assists | 1st_quarter": 33,
@@ -17,7 +17,7 @@
   "player_points_each_quarter | -": 33,
   "player_rebounds | -": 103,
   "player_rebounds_+_assists | -": 77,
-  "player_triple_double | -": 11,
+  "player_triple_double | -": 10,
   "point_spread | -": 8,
   "total_points | -": 8
  },
@@ -42,7 +42,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-28T08:30:57.605488117Z",
+  "timestamp": "2026-12-28T09:01:08.030965143Z",
   "price_updated_at": "2026-12-28T05:01:30.231580Z",
   "player_name": "Jamal Shead",
   "player_id": "basketball_nba_jamal_shead",

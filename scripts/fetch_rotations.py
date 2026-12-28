@@ -1,4 +1,5 @@
-"""Recolhe as rotações (stints) dos últimos 3 jogos de cada equipa e grava data/rotations.json.
+"""Recolhe as rotações (stints) dos últimos 3 jogos de cada equipa e dos jogos desta época contra o próximo
+adversário (H2H), e grava data/rotations.json.
 
 Por cada jogo usa dois endpoints do NBA.com:
   - gamerotation : os intervalos em campo de cada jogador (entra/sai), pontos e +/- do intervalo
@@ -13,10 +14,10 @@ Para confirmar os campos/unidades da API na primeira vez:
     python scripts/fetch_rotations.py --diag
 """
 import json, os, re, sys, time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from nba_api.stats.endpoints import leaguegamelog, gamerotation, playbyplayv3
+from nba_api.stats.endpoints import leaguegamelog, gamerotation, playbyplayv3, scheduleleaguev2
 from nba_api.stats.library.http import NBAStatsHTTP
 from nba_api.stats.static import teams as static_teams
 
@@ -189,6 +190,39 @@ def build_game(gid):
     return teams or None
 
 
+def next_games(season):
+    """{equipa: {o: adversário, h: 1 se joga em casa, utc}} com o próximo jogo de cada equipa."""
+    d = call(scheduleleaguev2.ScheduleLeagueV2, season=season)
+    now, out = datetime.now(timezone.utc), {}
+    gs = []
+    for gd in ((d or {}).get("leagueSchedule") or {}).get("gameDates") or []:
+        for x in gd["games"]:
+            t = x.get("gameDateTimeUTC") or x.get("gameTimeUTC")
+            h, a = (x.get("homeTeam") or {}).get("teamTricode"), (x.get("awayTeam") or {}).get("teamTricode")
+            if t and h and a and x.get("gameStatus", 1) != 3:
+                t = datetime.fromisoformat(t.replace("Z", "+00:00"))
+                if t > now - timedelta(hours=4):
+                    gs.append((t, h, a))
+    for t, h, a in sorted(gs):
+        out.setdefault(h, {"o": a, "h": 1, "utc": t.isoformat()})
+        out.setdefault(a, {"o": h, "h": 0, "utc": t.isoformat()})
+    return out
+
+
+def moved(games):
+    """{id: equipa atual} dos jogadores destes jogos cujo último jogo da época já foi por outra equipa."""
+    try:
+        cur = json.load(open(os.path.join(os.path.dirname(OUT), "league.json"), encoding="utf-8"))
+        c = cur["cols_p"]
+        d, t, p = c.index("date"), c.index("team"), c.index("pid")
+        last = {g[p]: g[t] for g in sorted(cur["cur"]["p"], key=lambda g: g[d])}
+    except Exception as e:  # noqa: BLE001  (não é crítico: só não se marca quem saiu)
+        print("Sem registo de jogos para ver quem mudou de equipa:", e, file=sys.stderr)
+        return {}
+    return {str(x["id"]): last[x["id"]] for g in games.values() for ab, pls in g["teams"].items()
+            for x in pls if last.get(x["id"], ab) != ab}
+
+
 def main():
     season = season_str(datetime.now(timezone.utc).astimezone(ET))
     print("Época", season)
@@ -214,7 +248,12 @@ def main():
     for ab in by_team:
         by_team[ab].sort(reverse=True)  # data desc (YYYY-MM-DD ordena como texto)
     target = {ab: [g for _, g in by_team[ab][:NGAMES]] for ab in by_team}
-    need = sorted({g for gs in target.values() for g in gs})
+    nxt = next_games(season)
+    for ab, n in nxt.items():  # jogos desta época entre a equipa e o próximo adversário, do mais recente para o mais antigo
+        n["g"] = [[g, meta[g]["date"], meta[g].get("home"), meta[g].get("hs"), meta[g].get("as")]
+                  for _, g in by_team.get(ab, []) if n["o"] in (meta[g].get("home"), meta[g].get("away"))]
+    need = sorted({g for gs in target.values() for g in gs} | {x[0] for n in nxt.values() for x in n["g"]})
+    print(f"Próximos jogos: {len(nxt)} equipas; {len(need)} jogos a guardar.")
 
     if "--raw" in sys.argv:  # dump cru do gamerotation de um jogo, para inspeção
         ids = [a for a in sys.argv if a.isdigit() and len(a) >= 8]
@@ -253,6 +292,8 @@ def main():
 
     out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "teams": {ab: target[ab] for ab in sorted(target)},
+           "next": nxt,
+           "moved": moved(games),
            "games": games}
     if DIAG:
         print("[diag] NÃO gravei (modo diag). Jogos processados:", list(games))

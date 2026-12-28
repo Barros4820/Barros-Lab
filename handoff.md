@@ -1,5 +1,10 @@
 # Handoff — Barros Lab
 
+## Retomar no fixo (28 dez, noite)
+1. `cd %USERPROFILE%\Barros-Lab && git pull` antes de começar. Tudo o que está em baixo já está publicado no `main`; não ficou nada a meio.
+2. Hoje mudaram: Radar (Diferença na mesma linha), horas da 22bet, posições, Zonas e Tipos de lançamento, Arquétipos e Rotações. Detalhes em "O que mudou".
+3. O que ainda falta confirmar está em "Próximo passo".
+
 ## Objetivo
 Clone pessoal do PropsMadness/TheLAB para **props de jogadores da NBA**, com um modelo próprio de **projeções** que escolhe overs/unders com valor face às casas (FanDuel como referência, 22bet como casa onde se aposta).
 
@@ -25,7 +30,7 @@ Comandos de recolha forçada:
 - Respostas em português de Portugal.
 
 ## Estado atual
-- Projeções a funcionar e publicadas, com **registo de picks e Histórico** ativos desde 21 dez. Os primeiros ~70 picks (jogos de 21 dez) estão à espera de resultado — aparecem avaliados depois da próxima recolha de estatísticas no PC/Mac.
+- Projeções a funcionar e publicadas, com **registo de picks e Histórico** ativos desde 21 dez (360 picks a 28 dez). Modelo `PJVER = 2026-12-28a`.
 - Modelo atual (`pjProj` em `index.html`):
   - minutos: média ponderada (meia-vida 5 jogos) + minutos extra por colega habitual OUT (por par, encolhido k=6; se for da mesma posição, encolhe para o normal dessa situação em vez de zero: `PJSM`, desde 23 dez; jogos com menos de metade dos minutos normais não contam na comparação) − blowout (−1.5%/ponto de spread acima de 7, para ≥24 min); desde 23 dez (`2026-12-23d`) também uma regressão treinada em 2023-24 a 2025-26 (`pjMinAdj`, `PJMC`), que desconta os jogos em que ele jogou mais por faltar alguém que hoje deve jogar;
   - **role** (`pjRole`, `PJRO`, desde 23 dez): o ritmo de pts/ast/reb é ∝ (bola que os colegas costumam usar)^−g; compara cada jogo passado com o cinco esperado hoje. Cada colega conta pela probabilidade de jogar (`pr` em `pjTeam`): limpo 96%, limpo mas falhou os últimos jogos 50–62%, questionable 50%, doubtful 5%. Testado época a época (2023-24 a 2026-27) e contra 13 dias de linhas: erro da projeção 1.158 → 1.141; o acerto das picks ainda não prova nada;
@@ -51,7 +56,10 @@ Comandos de recolha forçada:
 ## Ficheiros
 - `index.html` — todo o site (HTML/CSS/JS). Zonas principais das Projeções: `PJMK`, `PJK`, `pjProj`, `pjAll(allMk)`, `pjShort`, `window.BLpicks` (export para o registo), `pjHist` (Histórico), `pjRow`, `pjCard`, `renderPJ`.
   - Projeções em tabela compacta (prefixo `lx`), Histórico simples (prefixo `lh`).
-  - Radar (prefixos `rd`, `rb`, `rm`): `renderHoje` com 4 separadores, `rdGames` (Por jogo), `rdPlayers` (Por jogador), `bestMatchups` (Matchups) e `rdBooks`/`bkDiffs` (22bet vs FanDuel). A projeção vem de `pjAll` (`rdMod`), por isso é igual à da página Projeções. O ✓ (`rdYes`) quer dizer que o modelo dá mais de 50% a esse lado na linha mostrada; não quer dizer que a odd compensa, e uma projeção disparada nunca leva ✓.
+  - Radar (prefixos `rd`, `rb`, `rm`): `renderHoje` com 5 separadores, `rdGames` (Por jogo), `rdPlayers` (Por jogador), `bestMatchups` (Matchups) , `rdBooks`/`bkDiffs` (22bet vs FanDuel) e `npList`/`rdNp` (Diferença na mesma linha). A projeção vem de `pjAll` (`rdMod`), por isso é igual à da página Projeções. O ✓ (`rdYes`) quer dizer que o modelo dá mais de 50% a esse lado na linha mostrada; não quer dizer que a odd compensa, e uma projeção disparada nunca leva ✓.
+  - Zonas e Tipos de lançamento: `renderShots` (tipos, sempre a época); filtros das zonas em `S.zd` (defesa) e `S.zp` (jogador), 0 = época, 10 e 5 = últimos jogos.
+  - Arquétipos (prefixo `arc`): `ARCH` tem as categorias e os pesos (uma linha por categoria), `ARAW` os valores da defesa, `renderArc` a página.
+  - Rotações (prefixo `rot`): `renderRot` e `rotChart`; os dados vêm de `scripts/fetch_rotations.py` → `data/rotations.json`.
   - On/Off: em "Por jogo" a tabela de baixo mostra o ritmo com os filtros nos minutos que o jogador costuma jogar (`ooRow(a,nm)`); "Min filtros" é a amostra. Logos sempre na versão para fundo escuro (`/D/`). Explicações dentro de `<details class="nt">`.
 - `scripts/disp_store.mjs` — regista as projeções disparadas em `picks.json` (`disp`), à parte dos picks, 1 por jogador e dia.
 - `scripts/record_picks.mjs` — abre o site num Chrome sem janela (playwright-core, Chrome do runner), lê `window.BLpicks()` e junta em `data/picks.json` (`f` = entrada, `z` = última antes do jogo, `f22`/`z22` = 22bet). Teste local: `CHROME_PATH=/caminho/chrome node scripts/record_picks.mjs`.
@@ -66,7 +74,9 @@ Comandos de recolha forçada:
 - **28 dez, Rotações:** próximo jogo à frente do título e botões H2H (jogos desta época entre as duas equipas), que mostram as rotações das duas. `fetch_rotations.py` grava também `next` (próximo jogo e H2H de cada equipa) e `moved` (quem já jogou por outra equipa depois: linha apagada e ⇄ com aviso; só marca depois do primeiro jogo na equipa nova).
 - **28 dez, Arquétipos:** abre no 1v1 Defense; topo numa linha (tipo + Época/L10), sem menu lateral, sem exemplos; nomes em inglês; novos 3PT Shooter (50% C&S, 25% cantos, 25% acima do arco) e Playmaker (40% assistências concedidas, 30% AST%, 30% C&S). Teste 11 nov a 27 dez (nota alta contra baixa): nenhuma categoria bateu a linha de fecho; Ressaltador (+0.9%) e Rim Finisher (semelhança 0.84 com o Paint Creator, só 8 jogadores) ficaram de fora.
 - 28 dez — Tipos de lançamento: sem botões, sempre a época no jogador e na defesa (em 4 datas de nov/dez previu melhor os 10 dias seguintes do que cerca de 10 jogos: erro da defesa 3.65 contra 4.08 pts/j, jogador 9.1 contra 9.9 pontos percentuais); os pontos sofridos por jogo passam a dividir pelos jogos que a NBA contou (`GP`), porque os últimos podem ainda faltar. Zonas: filtros por baixo (Defesa, Jogador), abrem em L10 por escolha do utilizador (no teste com os lançamentos da época, a Época bate o L10 por cerca de 1%), sem o botão FG%/Cestos.
-- 28 dez — Posições: mais 39 titulares corrigidos em `POS_FIX` pela posição em que começam os jogos (70% ou mais dos jogos e 3 dos últimos 5). `PJVER` passa a `2026-12-28a`. As posições novas só entram na recolha de estatísticas seguinte, por isso as projeções da noite de 28 dez já levam a versão nova mas ainda as posições antigas: em janeiro comparar só a partir de 29 dez. Teste da época (718 jogos): pontos melhoram um pouco, ressaltos pioram um pouco.
+- 28 dez — 22bet: a recolha das 6h passou para as 8h (às 6h só havia cerca de 75% das linhas).
+- 28 dez — Zonas: botões mais justos; Jogador/Matchup/Defesa adv. centrados por cima do campo.
+- 28 dez — Posições: mais 39 titulares corrigidos em `POS_FIX` pela posição em que começam os jogos (70% ou mais dos jogos e 3 dos últimos 5). `PJVER` passa a `2026-12-28a`. As posições novas só entram na recolha de estatísticas seguinte, por isso as projeções da noite de 28 dez já levam a versão nova mas ainda as posições antigas: em janeiro comparar só a partir de 29 dez. Ficam como a NBA os lista, por escolha do utilizador: Jaylen Brown G; Brandon Miller, Avdija, Dybantsa e Danny Wolf F. Teste da época (718 jogos): pontos melhoram um pouco, ressaltos pioram um pouco.
 - 28 dez — Posições: Evan Mobley passa de C para F em `POS_FIX` (titular a PF ao lado do Jarrett Allen). Entra na recolha de estatísticas seguinte; muda a defesa por posição e as projeções dele.
 - 28 dez — Radar, separador **Diferença na mesma linha** (`npList`, `rdNp`, `NPMIN=.1`): over direto e N+ da 22bet na mesma linha com 0.10 ou mais de diferença na odd, para qualquer dos lados. Só informação.
 - 28 dez — 22bet "N ou mais": `fetch_books.py` guarda em `books.json` → `22bet.ms` os `Player X` com resultados `7+` (7+ = over 6.5, só over; odds 1.20–7.00), sem pedidos extra. No site: `msAll`, `msAt`, `bkBest` (o N+ substitui o over direto quando paga mais; sem linha direta só entra na mesma linha da FanDuel), `m22`/`pjO` nas Projeções. **O registo do robô não os usa** (`bkLine` e `b22` intactos): Top 22bet só com linhas diretas até à revisão de janeiro.
@@ -95,11 +105,19 @@ Comandos de recolha forçada:
 - 22bet: faltam props porque o feed às vezes não traz um jogo inteiro (ex.: MIL@SAS a 21 dez) e a 22bet tem menos mercados por jogador. O utilizador **não quis** recolha extra às 23h45 nem diagnóstico por jogo.
 
 ## Próximo passo
-1. Depois da recolha de estatísticas de 22 dez, abrir Projeções → 📒 Histórico e confirmar que os picks de 21 dez ficam avaliados (ganhou/perdeu/anulado, abertura, fecho, 22bet).
-2. Deixar acumular 1–2 semanas (~300–600 picks) e analisar: CLV, acerto entrada vs abertura vs fecho, lucro na 22bet, grupos (⏳ por mexer, margem, top 20, 🩹 colega OUT).
-3. Ideia aprovada em princípio mas por fazer: **selo "🩹 colega OUT"** quando o ajuste de lesões sobe os minutos ≥2 (no teste, overs ≥60% acertaram 60.3% vs 52.3%), só com jogadores confirmados OUT. Já é registado no campo `om` dos picks.
-4. Refazer a calibração (`PJK`) e o teste do CLV com as odds de fecho que agora ficam guardadas.
-5. Meados de janeiro: rever o Top, o extra e os unders com spread ≥10.
+**A confirmar (29 dez):**
+1. Primeira recolha de estatísticas com o código novo (por volta das 00h15): posições novas (Mobley F), rankings dos Tipos de lançamento com o `GP` da NBA, e `next`/`moved` nas Rotações.
+2. Primeira recolha da 22bet às 8h.
+
+**Meados de janeiro (não mudar o modelo nem as regras antes):**
+1. Comparar o modelo atual com o de antes (`mu0`, `min0`, `pover0` em `data/proj`), por `PJVER`; `2026-12-26a` contra `2026-12-28a` só a partir de 29 dez.
+2. Cinco da NBA: quanto acerta o esperado face ao confirmado, e se `cin` ajuda nos minutos.
+3. Posições: repetir o teste (os ressaltos pioraram um pouco; talvez usar só nos pontos).
+4. Top modelo, Top 22bet e extra com o matchup a 50%; ver também se os N+ devem entrar no Top 22bet.
+5. Regra dos 40%, unders com spread ≥10, e CLV e acerto na entrada, na abertura e no fecho.
+6. Recalibrar `PJK` com as odds de fecho guardadas. Treino mensal automático a 22 de janeiro (`treino.yml`, relatório numa Issue).
+
+**Parado por decisão do utilizador:** avisos de lesões, futebol, aviso de mudança de defesa.
 
 ## Testes de 26 dez
 - Modelo contra a média dos últimos 10 jogos, linhas FanDuel de 7–25 dez: lado certo 53.6% vs 50.4% no fecho e 54.3% vs 51.5% 8h antes. O erro é igual ao da linha da FanDuel.

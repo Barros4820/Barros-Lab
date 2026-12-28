@@ -825,7 +825,7 @@ const LOG={};
 /* ---- estado ---- */
 let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='',HG={},BK={},LNU=null;
 const FULL={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GSW:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'Los Angeles Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NOP:'New Orleans Pelicans',NYK:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SAS:'San Antonio Spurs',TOR:'Toronto Raptors',UTA:'Utah Jazz',WAS:'Washington Wizards'};
-const S={zd:0,sd:0,sp:0,zmet:'mk',zp:0,ftf:0,season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'v',ln:{}};
+const S={zd:10,sd:10,sp:10,zmet:'mk',zp:10,ftf:0,season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'v',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -1884,7 +1884,7 @@ const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.
 function renderShots(){
   $('#sper').innerHTML=[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-sp="${n}" aria-pressed="${S.sp===n}" title="Lançamentos do jogador: ${n?`últimos ${n} jogos que jogou`:'época toda'}">${l}</button>`).join('');
   const sd=$('#sdef');if(sd)sd.innerHTML=[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-sd="${n}" aria-pressed="${S.sd===n}">${l}</button>`).join('');
-  const p=player(),o=opp(p),D=TEAMS[o].def,PS=S.sp&&p.sl[S.sp]||p.shot,sfb=S.sp&&PS===p.shot,usePts=PS.some(x=>x.pts!=null),sv=i=>usePts?(PS[i].pts||0):(PS[i].f||0),tot=SH.reduce((s,_,i)=>s+sv(i),0)||1;
+  const p=player(),o=opp(p),D=TEAMS[o].def,PS=S.sp&&p.sl&&p.sl[S.sp]||p.shot,sfb=S.sp&&p.sl&&PS===p.shot,usePts=PS.some(x=>x.pts!=null),sv=i=>usePts?(PS[i].pts||0):(PS[i].f||0),tot=SH.reduce((s,_,i)=>s+sv(i),0)||1;
   const met=S.zmet==='mk'?'m':'fg',sr=i=>shRank(o,i,S.sd,met)??shRank(o,i,0,met)??D.shot[i].r,sx=i=>(((D.shx||{})[String(S.sd)]||(D.shx||{})['0']||[])[i])||{};
   // tipos com menos de 5% dos pontos são amostra pequena (ex.: um poste com 1 pull-up): ficam fora da barra e a cinzento nos cartões
   const SMALL=5,seg0=SH.map(([,n],i)=>({n,i,w:100*sv(i)/tot,r:sr(i)})),seg1=seg0.filter(x=>x.w>=SMALL),segs=seg1.length?seg1:seg0.filter(x=>x.w>0),sw=segs.reduce((a,x)=>a+x.w,0)||1,seg=segs.map(x=>({...x,bw:100*x.w/sw}));
@@ -2201,7 +2201,7 @@ function fromReal(st,ln,hi){
   const TT={},LL={},GG=[];
   const dflt={pos:{G:15,F:15,C:15},zone:ZN.map(()=>({r:15,f:0})),shot:SH.map(()=>({r:15,f:0}))};
   for(const [t,T] of Object.entries(st.teams)){
-    const p=T.players.map((x,i)=>({id:String(x.id),i,name:x.name,key:x.key,pos:x.pos||'F',team:t,zone:x.zone,zl:x.zl||{},az:x.az||null,shot:x.shot,sl:x.sl||{},pt:x.pt||null,ptx:x.ptx||{},lines:{},
+    const p=T.players.map((x,i)=>({id:String(x.id),i,name:x.name,key:x.key,pos:x.pos||'F',team:t,zone:x.zone,zl:x.zl||{},az:x.az||null,shot:x.shot,sl:x.sl||null,pt:x.pt||null,ptx:x.ptx||{},lines:{},
       prevG:(x.prev||[]).map((r,j)=>({n:-1-j,prev:true,date:new Date(r[0]+'T12:00:00'),opp:r[1],home:!!r[2],margin:r[3]||1,out:new Set(),ln:{},team:r[16],rows:{[String(x.id)]:Q1({min:r[4],pts:r[5],reb:r[6],ast:r[7],tpm:r[8],tpa:r[9],fgm:r[10],fga:r[11],ftm:r[12],fta:r[13],pf:r[14],usg:r[15],q1:r[17]||null})}}))}));
     if(!p.length)continue;
     TT[t]={name:T.name||t,p,def:(st.defense||{})[t]||dflt};

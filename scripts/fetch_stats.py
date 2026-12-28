@@ -326,28 +326,6 @@ def call(cls, tries=4, **kw):
     raise SystemExit(f"O NBA.com não respondeu ({ep.endpoint}).")
 
 
-def shots_player_n(season):
-    """Tipos de lançamento do jogador nos últimos 5 e 10 jogos QUE ELE JOGOU -> {pid: {"5": [...], "10": [...]}}.
-
-    O NBA.com conta os últimos N da equipa: para quem faltou pedimos janelas maiores e fica a primeira com N jogos dele.
-    Quem não chega a N em nenhuma janela fica de fora (o site mostra a época)."""
-    out = {}
-    for n in (5, 10):
-        for w in range(n, n + 4):
-            tab = {}
-            for i, gr in enumerate(SHOTS):
-                for r in rows(call(leaguedashplayerptshot.LeagueDashPlayerPtShot, season=season, general_range_nullable=gr,
-                                   per_mode_simple="Totals", last_n_games_nullable=w)):
-                    t = tab.setdefault(r["PLAYER_ID"], [0, [{"f": 0, "fg": 0, "pts": 0} for _ in SHOTS]])
-                    t[0] = max(t[0], r.get("GP") or 0)
-                    t[1][i] = {"f": round(100 * (r["FGA_FREQUENCY"] or 0)), "fg": round(100 * (r["FG_PCT"] or 0)),
-                               "pts": 2 * (r.get("FGM") or 0) + (r.get("FG3M") or 0)}
-            for pid, (gp, v) in tab.items():
-                if gp >= n:
-                    out.setdefault(pid, {}).setdefault(str(n), v)
-    return out
-
-
 def rows(d, idx=0):
     rs = d.get("resultSets", d.get("resultSet"))
     if rs is None:
@@ -666,11 +644,6 @@ def main():
                     "f2": _fq(r, "FG2A_FREQUENCY"), "f3": _fq(r, "FG3A_FREQUENCY")}
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"  Aviso: tipo de lançamento '{gr}' indisponível: {e}", file=sys.stderr)
-    try:
-        pshot_n = shots_player_n(season)
-    except (Exception, SystemExit) as e:  # noqa: BLE001
-        pshot_n = {}
-        print(f"  Aviso: tipos de lançamento do jogador (L5/L10) indisponíveis: {e}", file=sys.stderr)
     print("Tipos de jogada (Synergy)…")
     ppts, tppp, pppx, tpppv = {}, {}, {}, {}
     tptx = {}  # tipos de jogada concedidos: pontos e posses por jogo (para comparar com o PropsMadness)
@@ -999,7 +972,7 @@ def main():
             "players": [{"id": p["id"], "name": p["name"], "key": norm(p["name"]), "pos": p["pos"],
                          "zone": pzone.get(p["id"], [{"f": 0, "fg": 0}] * 6),
                          "zl": pzone_n.get(p["id"], {}), "az": paz.get(p["id"], {}),
-                         "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3), "sl": pshot_n.get(p["id"], {}),
+                         "shot": pshot.get(p["id"], [{"f": 0, "fg": 0}] * 3),
                          "pt": {**ppts.get(p["id"], {}),
                                 "FT": round(sum(r["ftm"] for r in p["rows"].values()) / max(1, len(p["rows"])), 1)},
                          "ptx": pppx.get(p["id"], {}),

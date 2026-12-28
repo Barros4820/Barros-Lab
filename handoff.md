@@ -63,6 +63,7 @@ Comandos de recolha forçada:
 - Backtests (fora do repo, na sessão): `/tmp/bt/eval9.py` … `eval13.py`, snapshots em `/tmp/bt/snap/`. Se se perderem, reconstruir a partir de `league.json` + `history.json` + snapshots de `stats.json` tirados dos commits do git.
 
 ## O que mudou (últimos commits)
+- 28 dez — Tipos de lançamento: filtro do jogador (L5/L10 dos jogos que ele jogou, `sl` em `stats.json`, `shots_player_n`); os pontos sofridos por jogo passam a dividir pelos jogos que a NBA contou (`GP`), porque os últimos podem ainda faltar. Zonas e tipos: layout com filtros por baixo (Defesa, Jogador), tudo abre em Época (testado com os lançamentos da época: bate o L10 por cerca de 1%), sem o botão FG%/Cestos.
 - 28 dez — Posições: mais 39 titulares corrigidos em `POS_FIX` pela posição em que começam os jogos (70% ou mais dos jogos e 3 dos últimos 5). `PJVER` passa a `2026-12-28a`. As posições novas só entram na recolha de estatísticas seguinte, por isso as projeções da noite de 28 dez já levam a versão nova mas ainda as posições antigas: em janeiro comparar só a partir de 29 dez. Teste da época (718 jogos): pontos melhoram um pouco, ressaltos pioram um pouco.
 - 28 dez — Posições: Evan Mobley passa de C para F em `POS_FIX` (titular a PF ao lado do Jarrett Allen). Entra na recolha de estatísticas seguinte; muda a defesa por posição e as projeções dele.
 - 28 dez — Radar, separador **Diferença na mesma linha** (`npList`, `rdNp`, `NPMIN=.1`): over direto e N+ da 22bet na mesma linha com 0.10 ou mais de diferença na odd, para qualquer dos lados. Só informação.

@@ -230,7 +230,6 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
   <div class="glist" id="glist"></div>
   <input id="rotq" type="search" placeholder="Equipa" aria-label="Procurar equipa">
   <div class="rotmenu" id="rotmenu"></div>
-  <div class="arcmenu" id="arcmenu"></div>
 </aside>
 
 <main>
@@ -307,14 +306,10 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
  .pjrec thead{display:none}.pjrec,.pjrec tbody{display:block}.pjrec tr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:6px}.pjrec td,.pjrec td:nth-child(n){border:0;padding:0;text-align:left;font-size:13px}.pjrec td.w{grid-column:1/3;grid-row:1}.pjrec td.r{grid-column:3;grid-row:1;text-align:right}.pjrec td.m{grid-column:1/3;grid-row:2;color:var(--mut)}.pjrec td.d{grid-column:3;grid-row:2;text-align:right;color:var(--mut)}}
 .pjl5{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:8px;position:relative;border-top:1px dashed transparent}.pjl5 div{flex:1;border-radius:8px 8px 3px 3px;position:relative;min-height:4px}.pjl5 div em{position:absolute;top:-18px;left:0;right:0;text-align:center;font-style:normal;font:700 12px Inter,sans-serif;color:var(--ink)}.pjl5 .ln{position:absolute;left:0;right:0;border-top:2px dashed #4f7cff}
 .arc{display:none}#app.arc-on main>.arc{display:block}#app.arc-on main>*:not(.arc):not(.sopen){display:none!important}
-#app.arc-on .side .sbar,#app.arc-on .side #sq,#app.arc-on .side #glist{display:none}
-.arcmenu{display:none;flex-direction:column;gap:6px;margin-top:2px}#app.arc-on .side .arcmenu{display:flex}
-.arcmenu .ah{font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:8px 2px 2px}
-.arcmenu .rt{text-align:left;border:1px solid #25272e;background:#121317;color:var(--ink);border-radius:9px;padding:9px 12px;font:700 13px Barlow,sans-serif;cursor:pointer}
-.arcmenu .rt:hover{border-color:#34363e}.arcmenu .rt.on{background:rgba(16,211,95,.1);border-color:rgba(16,211,95,.5);color:var(--hit)}
+#app.arc-on{grid-template-columns:minmax(0,1fr)}#app.arc-on .side,#app.arc-on .sopen{display:none!important}body:has(#app.arc-on) :is(.vside,.vsep){display:none}
+.axtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px}.axs{padding:2px;border-radius:9px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none}.axs button{flex:none;min-height:30px;padding:0 13px;border-radius:7px;white-space:nowrap}@media(max-width:700px){.axs button{min-height:34px;padding:0 11px}}
 .arc h1{margin:2px 0 10px;font:800 44px/1 Barlow,sans-serif;letter-spacing:.01em;padding-bottom:14px;border-bottom:2px solid var(--bd)}.arc h1 span{color:var(--hit)}
 .arc .lead{margin:14px 0 4px;font-size:17px;max-width:720px}.arc .fine{color:var(--mut);font-size:12.5px;margin:0 0 14px}
-.atabs{display:flex;gap:6px;margin:0 0 14px}.atabs button{border:1px solid var(--bd);background:var(--bg);color:var(--mut);border-radius:9px;padding:8px 14px;font:700 14px Barlow,sans-serif;cursor:pointer}.atabs button.on{color:var(--ink);border-color:var(--hit);background:rgba(16,211,95,.08)}
 .actl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.actl select{background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:9px;padding:9px 12px;font:600 14px Barlow,sans-serif;min-width:150px}
 .arc .ttl{color:var(--hit);font-weight:600;margin:4px 0 6px}.arc .ex{margin:0 0 4px;font-size:14px}.arc .ex b{font-weight:700}.arc .gf{color:var(--mut);font-size:12.5px;margin:0 0 14px}
 .lavg{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:6px 10px;font-size:13px;color:var(--mut);margin:0 0 12px}.lavg b{color:var(--ink)}
@@ -764,11 +759,11 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 .leg{font-size:12px;letter-spacing:.02em}
 .oppleg{font-size:14px}
 /* estilo único: laranja = selecionado. Verde/azul e verde/vermelho ficam só onde querem dizer over/under e dentro/fora */
-.gmenu .gm.on,.arcmenu .rt.on,.atabs button.on,.pjsel button[aria-pressed=true],.pjsw button[aria-pressed=true],.seg button[aria-pressed=true],.fgs button[aria-pressed=true],.chip[aria-pressed=true]:not(.mk .chip){background:rgba(245,166,35,.14);color:var(--ora);border-color:rgba(245,166,35,.55);box-shadow:none}
+.gmenu .gm.on,.pjsel button[aria-pressed=true],.pjsw button[aria-pressed=true],.seg button[aria-pressed=true],.fgs button[aria-pressed=true],.chip[aria-pressed=true]:not(.mk .chip){background:rgba(245,166,35,.14);color:var(--ora);border-color:rgba(245,166,35,.55);box-shadow:none}
 .mtsel button[aria-pressed=true]{background:rgba(245,166,35,.14)!important;color:var(--ora)!important;border-color:rgba(245,166,35,.55)!important}
 .fc[aria-pressed=true]{border-color:var(--ora);box-shadow:0 0 0 1px var(--ora)}.mk .chip[aria-pressed=true]{border-bottom-color:var(--ora)}
 .hoje .tabs button:first-child[aria-pressed=true]{background:rgba(245,166,35,.14);color:var(--ora);border-color:rgba(245,166,35,.55)}
-.pjsel button,.atabs button,.rqtabs button,.hoje .tabs button,.mtsel button{border-radius:9px;min-height:36px}
+.pjsel button,.rqtabs button,.hoje .tabs button,.mtsel button{border-radius:9px;min-height:36px}
 .arc h1 span,.arc .ttl{color:var(--ora)}
 .ootw{background:linear-gradient(to left,rgba(245,166,35,.28),transparent) right/14px 100% no-repeat}.oot th:first-child,.oot td:first-child{position:sticky;left:0;z-index:1;background:var(--pn)}.oot th:first-child{background:#2b2e36;z-index:2}
 @media(max-width:860px){#app.oo-on .side{order:2}.ootw::before{content:"Desliza a tabela para o lado →";position:sticky;left:0;display:inline-block;font-size:12.5px;color:var(--mut);padding:2px 0 6px}}
@@ -1171,14 +1166,15 @@ function radarSide(def,att,under,max=7){const out=[],ps=radarPlayers(att);
   return out.sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct)).slice(0,max)}
 /* ===== Archetypes ===== */
 const TFULL={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GSW:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'LA Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NOP:'New Orleans Pelicans',NYK:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SAS:'San Antonio Spurs',TOR:'Toronto Raptors',UTA:'Utah Jazz',WAS:'Washington Wizards'};
-// Cada arquétipo = componentes + pesos (fórmulas tiradas do TheLAB). Para acrescentar um novo, é uma linha.
+// Cada arquétipo = componentes + pesos (os 3 primeiros são do TheLAB; 3PT Shooter e Playmaker são nossos, 28 dez). Para acrescentar um novo, é uma linha.
 const ARCH=[
-  {id:'paint',n:'Criador de garrafão',ex:'Giannis, Franz Wagner, Cooper Flagg',w:[['sc',.5],['u10',.3],['bad',.2]]},
-  {id:'star3',n:'Estrela completa',ex:'Anthony Edwards, Kevin Durant, Cade Cunningham',w:[['sc',.75],['bad',.25]]},
-  {id:'pullup',n:'Criador de pull-up',ex:'Devin Booker, Donovan Mitchell, LaMelo Ball',w:[['sc',.4],['bad',.2],['pu',.2],['pnr',.2]]},
+  {id:'paint',n:'Paint Creator',w:[['sc',.5],['u10',.3],['bad',.2]]},
+  {id:'star3',n:'3-Level Scorer',w:[['sc',.75],['bad',.25]]},
+  {id:'pullup',n:'Pull-Up Creator',w:[['sc',.4],['bad',.2],['pu',.2],['pnr',.2]]},
+  {id:'shooter',n:'3PT Shooter',w:[['cs',.5],['c3',.25],['atb',.25]]},
+  {id:'passer',n:'Playmaker',w:[['oast',.4],['astp',.3],['cs',.3]]},
 ];
-const ACOMP={sc:'Defesa 1x1',su:'Spot-up',cs:'C&S',astp:'AST%',u10:'<10 pés',pu:'Pull-up',pu2:'Pull-up 2',pu3:'Pull-up 3',c3:'Cantos 3',atb:'Acima arco 3',bad:'Defesa fraca',pnr:'PNR Handler'};
-const ATF=[['10','Últimos 10 jogos'],['5','Últimos 5 jogos'],['15','Últimos 15 jogos'],['0','Época toda']];
+const ACOMP={sc:'1v1 Defense',su:'Spot-up',cs:'C&S',astp:'AST%',u10:'<10 pés',pu:'Pull-up',pu2:'Pull-up 2',pu3:'Pull-up 3',c3:'Cantos 3',atb:'Acima arco 3',bad:'Defesa fraca',pnr:'PNR Handler',oast:'Assistências'};
 // Valor bruto de cada componente (frequência que a defesa permite). Spot-up e PnR são só da época (Synergy).
 const shxTF=(D,tf)=>(D.shx&&(D.shx[tf]||D.shx['0']))||null;
 const ARAW={
@@ -1193,6 +1189,7 @@ const ARAW={
   atb:(D,tf)=>{const z=tf==='0'?D.zone:D.zl?.[tf];return z&&z[5]&&z[5].f!=null?+z[5].f:null},
   bad:(D,tf)=>D.arx?.[tf]?.drtg??D.opp?.[tf]?.defrtg,
   pnr:D=>D.ptx?.PRBallHandler?.freq,
+  oast:(D,tf)=>D.arx?.[tf]?.oast,
 };
 // Percentil 0–1 entre as equipas: (rank−1)/(n−1), empates ficam com a média (como o TheLAB).
 function pctMap(vals){const ks=Object.keys(vals).filter(t=>vals[t]!=null&&!isNaN(vals[t])).sort((a,b)=>vals[a]-vals[b]),n=ks.length,o={};if(n<2)return o;
@@ -1218,14 +1215,10 @@ function arcTable(rows,cols,main){ // rows:[{t,vals}] cols:[[key,label,div?]]
     return `<tr><td class="${arcCls(g)}">${r.rank??'—'}</td><td class="tm">${TID[r.t]?`<img src="${logoUrl(r.t)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc(TFULL[r.t]||r.t)}</span></td>${cols.map(([k,,d])=>{
       if(k==='rating'){const [n,c]=g==null?['—','vn']:arcRating(g);return `<td class="${c}${d?' div':''}">${n}</td>`}
       const v=r.v[k];return `<td class="${arcCls(v)}${k===main?' g':''}${d?' div':''}">${arcFmt(v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
-function renderArcMenu(){const el=$('#arcmenu');if(!el||!S.arc)return;const A=S.arc;
-  el.innerHTML='<div class="ah">Tipos de jogador</div>'+ARCH.map(x=>`<button class="rt${A.tab==='arch'&&A.id===x.id?' on':''}" data-arcgo="${x.id}">${esc(x.n)}</button>`).join('')
-    +`<div class="ah">Detalhe</div><button class="rt${A.tab==='sc'?' on':''}" data-arcgo="sc">Defesa 1x1</button>`}
 function renderArc(){const el=$('#arc');if(!el)return;
-  if(!S.arc)S.arc={tab:'arch',id:ARCH[0].id,tf:'10',sk:null,sd:-1};const A=S.arc;
+  if(!S.arc)S.arc={tab:'sc',id:ARCH[0].id,tf:'10',sk:null,sd:-1};const A=S.arc;
   if(!DEF||!Object.keys(DEF).length){el.innerHTML='<h1>Arquétipos <span>NBA</span></h1><p class="hint">A carregar os dados da defesa…</p>';return}
-  const P=arcComps(A.tf),T=Object.keys(DEF),tfl=(ATF.find(x=>x[0]===A.tf)||[])[1]||'',tfs=tfl.toLowerCase();
-  const tfSel=`<select id="arctf" aria-label="Janela">${ATF.map(([k,l])=>`<option value="${k}"${k===A.tf?' selected':''}>${l}</option>`).join('')}</select>`;
+  const P=arcComps(A.tf),T=Object.keys(DEF);
   const proxy=P.astpProxy?'<p class="fine">* AST% aproximado pelas assistências concedidas até à próxima recolha de estatísticas.</p>':'';
   let body='';
   if(A.tab==='arch'){
@@ -1233,25 +1226,17 @@ function renderArc(){const el=$('#arc');if(!el)return;
     const rows=T.map(t=>{const v={};let g=0,ok=true;for(const [k,w] of ar.w){const x=P[k]?.[t];v[k]=x??null;if(x==null)ok=false;else g+=w*x}v.grade=ok?g:null;return{t,v}});
     const rk=arcRanks(Object.fromEntries(rows.map(r=>[r.t,r.v.grade])));rows.forEach(r=>r.rank=rk[r.t]);
     const cols=[['grade','Nota'],['rating','Avaliação'],...ar.w.map(([k],i)=>[k,ACOMP[k]+(k==='sc'&&P.astpProxy?'*':''),i===0])];
-    body=`<div class="actl"><select id="arcsel" aria-label="Tipo de jogador">${ARCH.map(x=>`<option value="${x.id}"${x.id===ar.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select>${tfSel}</div>
-      <p class="ttl">${esc(ar.n)}, ${tfs}</p>
-      <p class="ex">Por exemplo ${esc(ar.ex)}</p>
-      ${arcTable(rows,cols,'grade')}${proxy}<details class="nt"><summary>Como é feita a nota</summary><ul><li><b>Nota</b> ${ar.w.map(([k,w])=>`${Math.round(w*100)}% ${ACOMP[k]}`).join(', ')}.</li><li><b>Escala</b> de 0 a 1. 1 = a defesa que mais concede nessa área.</li><li><b>Spot-up e PnR</b> são sempre da época toda.</li></ul></details>`;
+    body=`${arcTable(rows,cols,'grade')}${proxy}<details class="nt"><summary>Como é feita a nota</summary><ul><li><b>Nota</b> ${ar.w.map(([k,w])=>`${Math.round(w*100)}% ${ACOMP[k]}`).join(', ')}.</li><li><b>Escala</b> de 0 a 1. 1 = a defesa que mais concede nessa área.</li><li><b>Spot-up e PnR</b> são sempre da época toda.</li></ul></details>`;
   }else{
     const keys=['su','cs','astp','u10','pu','pu2','pu3','c3','atb'];
     const rows=T.map(t=>{const v={sc:P.sc[t]??null};keys.forEach(k=>v[k]=P[k]?.[t]??null);return{t,v}});
     const rk=arcRanks(Object.fromEntries(rows.map(r=>[r.t,r.v.sc])));rows.forEach(r=>r.rank=rk[r.t]);
-    const sv=rows.map(r=>r.v.sc).filter(x=>x!=null),avg=sv.length?sv.reduce((a,b)=>a+b,0)/sv.length:null;
-    const cols=[['sc','Defesa 1x1'],...keys.map((k,i)=>[k,ACOMP[k]+(k==='astp'&&P.astpProxy?'*':''),i===0])];
-    body=`<div class="actl">${tfSel}</div>
-      <p class="ttl">Defesa 1x1, ${tfs}</p>
-      ${avg!=null?`<div class="lavg">Média da liga: <b>${avg.toFixed(3)}</b></div>`:''}
-      ${arcTable(rows,cols,'sc')}${proxy}<details class="nt"><summary>Como é feita a nota</summary><ul><li><b>Defesa 1x1</b> 50% (1 − Spot-up) + 25% (1 − C&amp;S) + 25% (1 − AST%).</li><li><b>Nota alta</b> a defesa ajuda pouco e deixa o criador em 1x1.</li><li><b>Spot-up</b> é sempre da época toda.</li></ul></details>`;
+    const cols=[['sc','1v1 Defense'],...keys.map((k,i)=>[k,ACOMP[k]+(k==='astp'&&P.astpProxy?'*':''),i===0])];
+    body=`${arcTable(rows,cols,'sc')}${proxy}<details class="nt"><summary>Como é feita a nota</summary><ul><li><b>1v1 Defense</b> 50% (1 − Spot-up) + 25% (1 − C&amp;S) + 25% (1 − AST%).</li><li><b>Nota alta</b> a defesa ajuda pouco e deixa o criador em 1x1.</li><li><b>Spot-up</b> é sempre da época toda.</li></ul></details>`;
   }
-  el.innerHTML=`<h1>Arquétipos <span>NBA</span></h1>
-    <p class="lead">Que defesas dão o melhor matchup a cada tipo de jogador. Nota mais alta = concede mais.</p>
-    <div class="atabs"><button data-atab="arch" class="${A.tab==='arch'?'on':''}">Tipos de jogador</button><button data-atab="sc" class="${A.tab==='sc'?'on':''}">Defesa 1x1</button></div>${body}`;renderArcMenu()}
-document.addEventListener('change',e=>{if(!S.arc)return;const id=e.target.id;if(id==='arcsel'){S.arc.id=e.target.value;S.arc.sk=null;S.arc.sd=-1;renderArc()}else if(id==='arctf'){S.arc.tf=e.target.value;renderArc()}});
+  const seg=(l,a)=>`<div class="seg axs" role="group" aria-label="${l}">${a.map(([at,k,n,on])=>`<button data-${at}="${k}" aria-pressed="${on}">${esc(n)}</button>`).join('')}</div>`;
+  el.innerHTML=`<div class="axtop">${seg('Tipo',[['arcgo','sc','1v1 Defense',A.tab==='sc'],...ARCH.map(x=>['arcgo',x.id,x.n,A.tab==='arch'&&A.id===x.id])])}${seg('Janela',[['0','Época'],['10','L10']].map(([k,n])=>['atf',k,n,A.tf===k]))}</div>${body}`;
+  const sg=el.querySelector('.axs'),on=sg.querySelector('[aria-pressed=true]');if(on)sg.scrollLeft=on.offsetLeft-sg.offsetLeft-(sg.clientWidth-on.offsetWidth)/2}
 /* ===== Projeções: ritmo L10 por minuto × minutos L10 × matchup (½ do efeito vs posição); hit chance calibrada com o backtest ===== */
 const PJMK=[['pts','Pontos',['pts']],['reb','Ressaltos',['reb']],['ast','Assistências',['ast']],['tpm','Triplos',['tpm']],['pra','PRA',['pts','reb','ast']],['pr','Pts+Reb',['pts','reb']],['pa','Pts+Ast',['pts','ast']],['ra','Reb+Ast',['reb','ast']]];
 const PJPOIS={reb:1,ast:1,tpm:1,ra:1};
@@ -2121,8 +2106,8 @@ document.addEventListener('click',e=>{
   if(b.id==='hojeb'){$('#app').classList.remove('oo-on');const on=$('#app').classList.toggle('hoje-on');if(on){renderHoje()}else requestAnimationFrame(draw);return}
   if(b.id==='oob'){$('#app').classList.remove('hoje-on');const on=$('#app').classList.toggle('oo-on');if(on)renderOO();else requestAnimationFrame(draw);return}
   if(b.dataset.view){setView(b.dataset.view);return}
-  if(b.dataset.arcgo){const v=b.dataset.arcgo;if(v==='sc')S.arc.tab='sc';else{S.arc.tab='arch';S.arc.id=v}S.arc.sk=null;S.arc.sd=-1;renderArc();window.scrollTo(0,0);return}
-  if(b.dataset.atab){S.arc.tab=b.dataset.atab;S.arc.sk=null;S.arc.sd=-1;renderArc();return}
+  if(b.dataset.arcgo){const v=b.dataset.arcgo;if(v==='sc')S.arc.tab='sc';else{S.arc.tab='arch';S.arc.id=v}S.arc.sk=null;S.arc.sd=-1;renderArc();return}
+  if(b.dataset.atf){S.arc.tf=b.dataset.atf;renderArc();return}
   if(b.dataset.asort){const k=b.dataset.asort,A=S.arc,cur=A.sk||(A.tab==='arch'?'grade':'sc');if(k===cur)A.sd=-(A.sd||-1);else{A.sk=k;A.sd=k==='team'||k==='rank'?1:-1}renderArc();return}
   if(b.dataset.rt){S.rotTeam=b.dataset.rt;renderRotMenu();renderRot();window.scrollTo(0,0);return}
   if(b.dataset.oon!==undefined){S.oo.n=+b.dataset.oon;renderOO();return}

@@ -63,6 +63,7 @@ Comandos de recolha forçada:
 - Backtests (fora do repo, na sessão): `/tmp/bt/eval9.py` … `eval13.py`, snapshots em `/tmp/bt/snap/`. Se se perderem, reconstruir a partir de `league.json` + `history.json` + snapshots de `stats.json` tirados dos commits do git.
 
 ## O que mudou (últimos commits)
+- 28 dez — Radar, separador **Diferença na mesma linha** (`npList`, `rdNp`, `NPMIN=.1`): over direto e N+ da 22bet na mesma linha com 0.10 ou mais de diferença na odd, para qualquer dos lados. Só informação.
 - 28 dez — 22bet "N ou mais": `fetch_books.py` guarda em `books.json` → `22bet.ms` os `Player X` com resultados `7+` (7+ = over 6.5, só over; odds 1.20–7.00), sem pedidos extra. No site: `msAll`, `msAt`, `bkBest` (o N+ substitui o over direto quando paga mais; sem linha direta só entra na mesma linha da FanDuel), `m22`/`pjO` nas Projeções. **O registo do robô não os usa** (`bkLine` e `b22` intactos): Top 22bet só com linhas diretas até à revisão de janeiro.
 - `116414f`… `eb0d2ea` — página Projeções, minutos ponderados, lesões por par, minutos editáveis, blowout, ritmo, binomial negativa.
 - `b982187` — matchup 25%, triplos por tentativas, assistências por potenciais, recalibração, abertura e "⏳ por mexer".

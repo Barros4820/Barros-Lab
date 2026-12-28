@@ -21,7 +21,7 @@ OUT, MKF, LINES, INJ, STATS, PICKS = (os.path.join(DATA, f) for f in (
     "books.json", "oddspapi_markets.json", "lines.json", "injuries.json", "stats.json", "picks.json"))
 NOW = datetime.now(timezone.utc)
 LX = ZoneInfo("Europe/Lisbon")  # decidimos pela hora LOCAL: muda sozinho com a hora de verão/inverno
-SLOTS = [(6, 0), (10, 0), (12, 0), (17, 0), (22, 30)]  # às 2h30 só 39% das props estavam abertas; as 12h foram a melhor troca (105 jogos, 6–21 dez; rever em janeiro)
+SLOTS = [(8, 0), (10, 0), (12, 0), (17, 0), (22, 30)]  # às 2h30 só 39% das props estavam abertas e às 6h 75% das que há às 10h (6 dias, 22–28 dez): passou para as 8h; as 12h foram a melhor troca (105 jogos, 6–21 dez; rever em janeiro)
 MAX_DAY, MAX_MONTH = 8, 245
 EVENT_FROM, EVENT_GAP, MOVED = 12, 75, 3  # alarmes: só das 12h à meia-noite, com 75 min de intervalo, e com 3+ jogadores das listas a mexer
 

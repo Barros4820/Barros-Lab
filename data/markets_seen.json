@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T10:30+00:00",
+ "at": "2026-12-28T11:01+00:00",
  "types": {
   "1st_3_minutes_player_points | -": 39,
   "1st_quarter_player_assists | 1st_quarter": 33,
@@ -42,7 +42,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-28T10:30:31.223693952Z",
+  "timestamp": "2026-12-28T11:01:06.314949744Z",
   "price_updated_at": "2026-12-28T10:22:24.027936Z",
   "player_name": "Jamal Shead",
   "player_id": "basketball_nba_jamal_shead",

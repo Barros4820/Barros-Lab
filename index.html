@@ -504,7 +504,7 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 <section class="card cw" id="cw">
 <div>
   <div class="ctl">
-    <label class="ovs">Linha azul <select id="ov"></select></label>
+    <label class="ovs">Estatística extra <select id="ov"></select></label>
     <button class="fbtn" id="fopen">Filtros<i id="fcnt" hidden></i></button>
   </div>
   <div class="fbar" id="fbar" hidden></div>
@@ -862,7 +862,7 @@ function oppRank(t,p,k,tf=0){
   if(k==='mk'){const c=S.mk+'|'+p.pos;if(!RKC[c]){const m=isDT()?MK.find(x=>x[0]==='pra'):mkd(),v={};for(const [a,d] of Object.entries(DEF)){const x=(d.posv||{})[p.pos];if(x)v[a]=m[2](x)}const o=Object.keys(v).sort((a,b)=>v[a]-v[b]);RKC[c]={};o.forEach((a,i)=>RKC[c][a]=i+1)}if(!Object.keys(RKC[c]).length&&S.mk==='pts')return DEF[t]?.pos?.[p.pos]??null;return RKC[c][t]??null}
   return ((DEF[t]||{}).opp||{})['0']?.[k]??null;
 }
-const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op'){if(x.startsWith('sh'))return OPX.sh[+x.slice(2)];if(x.startsWith('pt'))return PTS[x.slice(2)]||x;if(/^z\d$/.test(x))return OPX.z[+x.slice(1)];if(/^az\d$/.test(x))return 'Assist. '+['RA','meia-dist.','canto E','canto D','acima arco'][+x.slice(2)];return x==='mk'?`${({pts:'Pontos',reb:'Ressaltos',ast:'Assist.',tpm:'Triplos',pra:'PRA',pr:'PR',pa:'PA',ra:'RA',q1pts:'1Q Pts',q1tpm:'1Q 3PM',dd:'PRA',td:'PRA'})[S.mk]||'Stat'} vs posição (${esc(p.pos)})`:OPS[x]}if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
+const fName=(k,p)=>{const [t,x]=k.split(':');if(t==='op'){if(x.startsWith('sh'))return OPX.sh[+x.slice(2)];if(x.startsWith('pt'))return PTS[x.slice(2)]||x;if(/^z\d$/.test(x))return OPX.z[+x.slice(1)];if(/^az\d$/.test(x))return 'Assist. '+['RA','meia-dist.','canto E','canto D','acima arco'][+x.slice(2)];return x==='mk'?`${({pts:'Pontos',reb:'Ressaltos',ast:'Assist.',tpm:'Triplos',pra:'PRA',pr:'PR',pa:'PA',ra:'RA',q1pts:'1Q Pts',q1tpm:'1Q 3PM',dd:'PRA',td:'PRA'})[S.mk]||'Stat'} vs posição (${esc(p.pos)})`:OPS[x]}if(t==='st')return STN[x];if(t==='gm')return {margin:'Margem V/D',total:'Total de pontos do jogo',clspread:'Spread de fecho',cltotal:'Total de fecho',clpts:'Linha de fecho (jogador)'}[x];return {h:'Casa',a:'Fora',w:'Vitórias',l:'Derrotas',h2h:'H2H',b2b1:'B2B 1.º jogo',b2b2:'B2B 2.º jogo',nob2b:'Sem B2B',blow:'Blowout (15+)',noblow:'Sem blowout'}[x]};
 function fBounds(k,p){if(k.startsWith('op:'))return [1,30];if(k.startsWith('gm:')){const v=baseGames(p).map(G=>gameVal(G,p,k.slice(3))).filter(x=>x!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:null}const x=k.slice(3),v=LOG[p.team].map(G=>G.rows[p.id]&&G.rows[p.id][x]).filter(v=>v!=null);return v.length?[Math.floor(Math.min(...v)),Math.ceil(Math.max(...v))]:[0,1]}
 function gameVal(G,p,k){
   if(k==='margin')return G.margin;
@@ -884,7 +884,7 @@ function gamesFor(p){
     if(f.sp.has('h')&&!G.home||f.sp.has('a')&&G.home)return false;
     if(f.sp.has('w')&&G.margin<=0||f.sp.has('l')&&G.margin>0)return false;
     if(f.sp.has('h2h')&&G.opp!==o)return false;
-    if(f.sp.has('b2b1')&&!G.b2b1||f.sp.has('b2b2')&&!G.b2b2)return false;
+    if(f.sp.has('b2b1')&&!G.b2b1||f.sp.has('b2b2')&&!G.b2b2||f.sp.has('nob2b')&&(G.b2b1||G.b2b2))return false;
     if(f.sp.has('blow')&&Math.abs(G.margin)<15||f.sp.has('noblow')&&Math.abs(G.margin)>=15)return false;return true});
   for(const [id,m] of Object.entries(S.mates)){if(id===p.id)continue;if(m==='with')gl=gl.filter(G=>!G.out.has(id));if(m==='without')gl=gl.filter(G=>G.out.has(id))}
   return S.n?gl.slice(-S.n):gl;
@@ -2046,9 +2046,9 @@ function renderFilt(){
   const zf=(p.az&&p.az['0'])||null,topA=zf?AZ.map(([,,ix],j)=>[ix.reduce((a,i)=>a+(zf[i]||0),0),j]).sort((a,b)=>b[0]-a[0]).slice(0,1).map(x=>'op:az'+x[1]):[];
   SUG.dd=SUG.td=['st:min','op:mk','sp:h2h',...topPt.slice(0,1),...topZ.slice(0,1),'op:paint','op:defrtg','op:pace','st:usg','op:ast','op:rall','st:pa','st:rc',...topA];
   const sugList=SUG[mk]||generic;
-  let keys={sug:sugList,opp:Object.values(OPGRP()).flat().filter(k=>(oppRel(k)&&useOf(k))||k in f.r),spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
+  let keys={sug:sugList,opp:Object.values(OPGRP()).flat().filter(k=>(oppRel(k)&&useOf(k))||k in f.r),spl:['sp:h2h','sp:h','sp:a','sp:w','sp:l','sp:b2b1','sp:b2b2','sp:nob2b','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts'],st:Object.keys(STN).map(k=>'st:'+k)}[S.ftab];
   keys=[...new Set(keys)].filter(k=>!(k==='st:pa'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].pa!=null))&&!(k==='st:rc'&&!LOG[p.team].some(G=>G.rows[p.id]&&G.rows[p.id].rc!=null))&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)));
-  if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...[...Object.values(OPGRP()).flat(),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h','sp:b2b1','sp:b2b2','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)))}
+  if(S.fq){const q=S.fq.toLowerCase();keys=[...new Set([...[...Object.values(OPGRP()).flat(),...Object.keys(STN).map(k=>'st:'+k),'sp:h','sp:a','sp:w','sp:l','sp:h2h','sp:b2b1','sp:b2b2','sp:nob2b','sp:blow','sp:noblow','gm:margin','gm:total','gm:clspread','gm:cltotal','gm:clpts']])].filter(k=>(fName(k,p)||'').toLowerCase().includes(q)&&!(k.startsWith('op:')&&(!DEF||oppRank(o,p,k.slice(3),S.ftf)==null)))}
   const chip=k=>{const sp=k.startsWith('sp:'),on=sp?f.sp.has(k.slice(3)):k in f.r;let tag='';let nm=S.ftab==='sug'&&/^op:(pt|z|sh|az)/.test(k)?'Def vs '+fName(k,p):fName(k,p);if(S.ftab==='opp'&&S.ftf&&k.startsWith('op:')&&tfHas(o,p,k.slice(3)))nm=`L${S.ftf} `+nm;else if(!S.ftf&&k.startsWith('op:sh'))nm='L10 '+nm;
     if(k.startsWith('op:')){const r=oppRank(o,p,k.slice(3),S.ftf);if(r)tag=rk(r)}
     if(k==='sp:h2h')tag=`<b>${esc(o)}</b>`;
@@ -2125,7 +2125,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.nol){S.nol.add(b.dataset.nol);renderSide();return}
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}updSide();requestAnimationFrame(draw);return}
   if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();renderLineSl();return}
-  if(b.dataset.fk){const k=b.dataset.fk;if(k.startsWith('sp:')){const x=k.slice(3),sp=S.f.sp;if(sp.has(x))sp.delete(x);else{sp.add(x);if(x==='h')sp.delete('a');if(x==='a')sp.delete('h');if(x==='w')sp.delete('l');if(x==='l')sp.delete('w');if(x==='blow')sp.delete('noblow');if(x==='noblow')sp.delete('blow')}S.sel=null;upd()}else{S.fsel=k;renderFilt()}return}
+  if(b.dataset.fk){const k=b.dataset.fk;if(k.startsWith('sp:')){const x=k.slice(3),sp=S.f.sp;if(sp.has(x))sp.delete(x);else{sp.add(x);if(x==='h')sp.delete('a');if(x==='a')sp.delete('h');if(x==='w')sp.delete('l');if(x==='l')sp.delete('w');if(x==='blow')sp.delete('noblow');if(x==='noblow')sp.delete('blow');if(/b2b/.test(x))for(const y of ['b2b1','b2b2','nob2b'])if(y!==x)sp.delete(y)}S.sel=null;upd()}else{S.fsel=k;renderFilt()}return}
   if(b.dataset.ftf!==undefined){S.ftf=+b.dataset.ftf;S.sel=null;upd();renderZones();renderShots();return}
   if(b.dataset.ft){S.ftab=b.dataset.ft;renderFilt();return}
   if(b.dataset.fse){S.season=b.dataset.fse;S.sel=null;upd();return}
@@ -2199,8 +2199,11 @@ function fromReal(st,ln,hi){
       for(const mk in h){const v=h[mk][d];if(v&&!p.lines[mk])p.lines[mk]={cur:v[1],open:v[0],o:v[2]??null,u:v[3]??null,start:g.utc,closed:true}}}}
     if(h)for(const G of LL[t]){const d=ymd(G.date);for(const mk in h){const v=h[mk][d];if(v)(G.ln[p.id]||(G.ln[p.id]={}))[mk]={o:v[0],c:v[1]}}}
   }
-  const markB2B=gl=>{const ds=new Set(gl.map(G=>ymd(G.date)));for(const G of gl){const a=new Date(G.date),b=new Date(G.date);a.setDate(a.getDate()-1);b.setDate(b.getDate()+1);G.b2b2=ds.has(ymd(a));G.b2b1=ds.has(ymd(b))}};
-  for(const t in LL)markB2B(LL[t]);for(const t in TT)for(const p of TT[t].p)markB2B(p.prevG);
+  // B2B pelas datas dos jogos da equipa: conta também o jogo de hoje e, na época passada, os jogos em que o jogador descansou (vistos pelos colegas)
+  const markB2B=(gl,has)=>{for(const G of gl||[]){const a=new Date(G.date),b=new Date(G.date);a.setDate(a.getDate()-1);b.setDate(b.getDate()+1);G.b2b2=has(G,ymd(a));G.b2b1=has(G,ymd(b))}};
+  for(const t in LL){const ds=new Set(LL[t].map(G=>ymd(G.date)));for(const g of GG)if((g.a===t||g.h===t)&&g.utc)ds.add(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(g.utc)));markB2B(LL[t],(G,d)=>ds.has(d))}
+  const pvd=new Set();for(const t in TT)for(const p of TT[t].p)for(const G of p.prevG||[])pvd.add(G.team+'|'+ymd(G.date));
+  for(const t in TT)for(const p of TT[t].p)markB2B(p.prevG,(G,d)=>pvd.has(G.team+'|'+d));
   // época passada: quem dos colegas atuais NÃO jogou cada jogo (não estava na equipa ou não jogou) → filtros Com/Sem também funcionam lá
   for(const t in TT){const ps=TT[t].p,played=new Map(ps.map(m=>[m.id,new Set((m.prevG||[]).map(G=>G.team+'|'+ymd(G.date)))]));
     for(const p of ps)for(const G of p.prevG||[]){const k=G.team+'|'+ymd(G.date);G.out=new Set(ps.filter(m=>m.id!==p.id&&!played.get(m.id).has(k)).map(m=>m.id))}}

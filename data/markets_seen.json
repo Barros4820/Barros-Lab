@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T16:31+00:00",
+ "at": "2026-12-29T16:46+00:00",
  "types": {
   "1st_3_minutes_player_points | -": 69,
   "1st_quarter_player_assists | 1st_quarter": 68,
@@ -44,7 +44,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-29T16:31:00.363352311Z",
+  "timestamp": "2026-12-29T16:46:31.243450968Z",
   "price_updated_at": "2026-12-28T23:14:51.818118Z",
   "player_name": "Matas Buzelis",
   "player_id": "basketball_nba_matas_buzelis",

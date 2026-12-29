@@ -624,8 +624,8 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 
 <style>
 .ptt .ch{display:flex;align-items:baseline;justify-content:space-between}#ptm{font:600 13px Barlow,sans-serif;color:var(--mut)}#ptm b{font-size:16px;margin:0 2px}
-.pj{display:grid;grid-template-columns:118px minmax(0,1fr) 34px 38px 40px;gap:8px;align-items:center;min-height:34px;font:600 14.5px Barlow,sans-serif;font-variant-numeric:tabular-nums}.pj>span{white-space:nowrap}.pj .t{height:12px;border-radius:4px;background:#131418;overflow:hidden}.pj .t i{display:block;height:100%;border-radius:4px}.pj b,.pj em{text-align:right;font-style:normal}.pj em{color:var(--mut);font-weight:500;font-size:13px}
-@media(max-width:600px){.pj{grid-template-columns:114px minmax(0,1fr) 28px 32px 34px;gap:6px;font-size:14px}}
+.jgb{display:grid;grid-template-columns:118px minmax(0,1fr) 34px 38px 40px;gap:8px;align-items:center;min-height:34px;font:600 14.5px Barlow,sans-serif;font-variant-numeric:tabular-nums}.jgb>span{white-space:nowrap}.jgb .t{height:12px;border-radius:4px;background:#131418;overflow:hidden}.jgb .t i{display:block;height:100%;border-radius:4px}.jgb b,.jgb em{text-align:right;font-style:normal}.jgb em{color:var(--mut);font-weight:500;font-size:13px}
+@media(max-width:600px){.jgb{grid-template-columns:114px minmax(0,1fr) 28px 32px 34px;gap:6px;font-size:14px}}
 </style>
 
 <style>
@@ -1911,7 +1911,7 @@ function renderPlayTypes(){
   // cor = ranking da defesa (5 cores, como o PropsMadness); comprimento da barra = pontos do jogador
   const pc=r=>r==null?null:r>=26?ZC.g:r>=19?ZC.lg:r>=13?ZC.y:r>=7?ZC.o:ZC.r;
   $('#ptm').innerHTML=pm?`Matchup <b class="${pm.t}">${pm.wr.toFixed(1)}</b> ${mLab[pm.t]}`:'';
-  $('#ptt').innerHTML=items.length?items.map(x=>`<div class="pj" title="${esc(x.n)}: ${x.v.toFixed(1)} pontos por jogo · ${x.r?`defesa ${esc(o)} #${x.r}`:'sem ranking da defesa'}"><span>${esc(x.n)}</span><div class="t"><i style="width:${x.v/mx*100}%;background:${pc(x.r)||'#3a3d45'}"></i></div><b>${x.v.toFixed(1)}</b><em>${Math.round(x.v/tot*100)}%</em><b style="color:${pc(x.r)||'var(--mut)'}">${x.r?'#'+x.r:'N/A'}</b></div>`).join(''):'<p class="hint">Sem dados de tipos de jogada para este jogador.</p>';
+  $('#ptt').innerHTML=items.length?items.map(x=>`<div class="jgb" title="${esc(x.n)}: ${x.v.toFixed(1)} pontos por jogo · ${x.r?`defesa ${esc(o)} #${x.r}`:'sem ranking da defesa'}"><span>${esc(x.n)}</span><div class="t"><i style="width:${x.v/mx*100}%;background:${pc(x.r)||'#3a3d45'}"></i></div><b>${x.v.toFixed(1)}</b><em>${Math.round(x.v/tot*100)}%</em><b style="color:${pc(x.r)||'var(--mut)'}">${x.r?'#'+x.r:'N/A'}</b></div>`).join(''):'<p class="hint">Sem dados de tipos de jogada para este jogador.</p>';
 }
 function renderCtx(){
   const el=$('#ctx');if(!el)return;const p=player();if(!p){el.innerHTML='';return}

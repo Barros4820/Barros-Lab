@@ -260,7 +260,7 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 .match{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .tag{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
 .tag b{margin-left:4px}
-.zsl{font:600 13px Barlow,sans-serif;color:var(--mut);align-self:center}.zg{display:inline-flex;align-items:center;gap:7px}.zf{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--hair)}#zmode{width:fit-content;margin:0 auto 12px;padding:2px;border-radius:9px}#zmode button{min-height:27px;padding:0 16px;border-radius:7px}@media(max-width:700px){#zmode button{min-height:32px}}.zf .zg{display:block}.zf .zsl{display:block;margin-bottom:4px;font-size:12px}.zf .seg.zp{width:fit-content;padding:2px;gap:0;border-radius:8px}.zf .seg.zp button{min-height:22px;padding:0 9px;border-radius:6px}.zf .seg.zp button:hover:not([aria-pressed=true]){color:var(--ink)}@media(max-width:700px){.zf .seg.zp button{min-height:28px}}.zt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.zt h2{font-size:17px}.seg.zp button{min-height:26px;padding:0 9px;font-size:12px}.mtag.m10{font-weight:600;opacity:.85;border-style:dashed}
+.zsl{font:600 13px Barlow,sans-serif;color:var(--mut);align-self:center}.zg{display:inline-flex;align-items:center;gap:7px}#zmode{width:fit-content;margin:0 auto 12px;padding:2px;border-radius:9px}#zmode button{min-height:27px;padding:0 16px;border-radius:7px}@media(max-width:700px){#zmode button{min-height:32px}}.zt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.zt h2{font-size:17px}.seg.zp button{min-height:26px;padding:0 9px;font-size:12px}.mtag.m10{font-weight:600;opacity:.85;border-style:dashed}
 .hojeb{width:100%;display:flex;align-items:baseline;gap:8px;justify-content:center;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.45);color:var(--ora);font:800 15px Inter,sans-serif;border-radius:10px;padding:9px;margin-bottom:8px;cursor:pointer}.hojeb small{font-weight:500;font-size:11px;color:var(--mut)}
 #app.hoje-on #hojeb{background:var(--ora);color:#000}
 .hoje,.oo{display:none}#app.hoje-on main>.hoje{display:block}#app.hoje-on main>*:not(.hoje):not(.sopen){display:none!important}
@@ -604,16 +604,15 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
     </g>
     <g id="zlabels"></g>
   </svg>
-  <div class="zf"><span class="zg"><span class="zsl">Defesa</span><div class="seg zp" id="zdef" role="group" aria-label="Período da defesa"></div></span><span class="zg"><span class="zsl">Jogador</span><div class="seg zp" id="zper" role="group" aria-label="Período do jogador"></div></span></div>
 </section>
 <section class="card ptt">
-  <div class="ch"><h2>Tipos de jogada</h2></div>
+  <div class="ch"><h2>Tipos de jogada</h2><span id="ptm"></span></div>
   <div id="ptt"></div>
 </section>
 </div>
 <div class="gcol">
 <section class="card">
-  <div class="ch"><h2>Tipos de lançamento</h2><span class="hint" style="font-size:12px">jogador % | ranking da defesa · época</span></div>
+  <div class="ch"><h2 id="sttl">Tipos de lançamento</h2><span class="hint" style="font-size:12px">jogador % | ranking da defesa</span></div>
   <div class="st" id="shots"></div>
 </section>
 <section class="card sim">
@@ -624,14 +623,9 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 </div>
 
 <style>
-.ptt table{width:100%;border-collapse:collapse;font-size:15px}
-.ptt th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--bd)}
-.ptt td{padding:8px;border-bottom:1px solid var(--bd)}
-.ptt .n{text-align:right;white-space:nowrap}.ptt td small{color:var(--mut);margin-left:6px}
-.ptt .bar{height:6px;margin-top:5px}
-.rkp{display:inline-block;min-width:46px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700;color:#000}
-.rkp.na{background:var(--bd);color:var(--mut)}
-@media(max-width:600px){.ptt td,.ptt th{padding:7px 4px;font-size:14px}}
+.ptt .ch{display:flex;align-items:baseline;justify-content:space-between}#ptm{font:600 13px Barlow,sans-serif;color:var(--mut)}#ptm b{font-size:16px;margin:0 2px}
+.pj{display:grid;grid-template-columns:118px minmax(0,1fr) 34px 38px 40px;gap:8px;align-items:center;min-height:34px;font:600 14.5px Barlow,sans-serif;font-variant-numeric:tabular-nums}.pj>span{white-space:nowrap}.pj .t{height:12px;border-radius:4px;background:#131418;overflow:hidden}.pj .t i{display:block;height:100%;border-radius:4px}.pj b,.pj em{text-align:right;font-style:normal}.pj em{color:var(--mut);font-weight:500;font-size:13px}
+@media(max-width:600px){.pj{grid-template-columns:114px minmax(0,1fr) 28px 32px 34px;gap:6px;font-size:14px}}
 </style>
 
 <style>
@@ -821,7 +815,7 @@ const LOG={};
 /* ---- estado ---- */
 let VS=null,AVG={},HI={},DEF=null,INJ={},SEAS='',HG={},BK={},LNU=null;
 const FULL={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GSW:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'Los Angeles Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NOP:'New Orleans Pelicans',NYK:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SAS:'San Antonio Spurs',TOR:'Toronto Raptors',UTA:'Utah Jazz',WAS:'Washington Wizards'};
-const S={zd:10,zmet:'mk',zp:10,ftf:0,season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'v',ln:{}};
+const S={zmet:'mk',ftf:0,season:'cur',f:{r:{},sp:new Set()},fsel:'st:min',ftab:'sug',fq:'',gf:-1,q:'',open:new Set([0]),nol:new Set(),tf:0,sm:'perfil',simAll:false,g:0,side:0,pid:'SAS2',mk:'pts',n:0,ov:'min',mates:{},sel:null,zm:'v',ln:{}};
 const game=()=>GAMES[S.g];
 const teamCode=()=>S.side?game().h:game().a;
 const player=()=>TEAMS[teamCode()].p.find(p=>p.id===S.pid)||TEAMS[teamCode()].p[0];
@@ -1820,7 +1814,7 @@ function azDef(tf){AZR=AZR||{};const k=String(tf);if(AZR[k])return AZR[k];const 
     v.sort((x,y)=>x[1]-y[1]||String(x[0]).localeCompare(String(y[0])));v.forEach(([t,m],n)=>{(R[t]||(R[t]=[]))[j]={m,r:rk1(v,n)}})}
   return AZR[k]=R}
 function renderAZones(){
-  const p=player(),o=opp(p),ptf=S.zp,dtf=S.zd,P=p.az[String(ptf)]||p.az['0'],pfb=ptf&&!p.az[String(ptf)];
+  const p=player(),o=opp(p),dtf=S.ftf,P=p.az['0'];  // jogador sempre na época; a defesa segue o Período dos filtros
   let Dz=azDef(dtf)[o];const dfb=dtf&&!Dz;if(!Dz)Dz=azDef(0)[o]||[];
   const PZ=AZ.map(([,,ix])=>ix.reduce((s,i)=>s+(P[i]||0),0));
   let lab='';
@@ -1832,11 +1826,9 @@ function renderAZones(){
     const cls=S.zm==='v'?(f>=15?' strong':f<5?' faint':''):'';
     lab+=`<g class="zl${cls}"><title>${esc(tt)}</title><rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text></g>`});
   $('#zlabels').innerHTML=lab;
-  $('#zper').innerHTML=[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-zp="${n}" aria-pressed="${S.zp===n}">${l}</button>`).join('');
-  $('#zdef').innerHTML=[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-zd="${n}" aria-pressed="${S.zd===n}">${l}</button>`).join('');
   const s=PZ.reduce((a,b)=>a+b,0),wr=s?PZ.reduce((a,f,j)=>a+f*((Dz[j]||{}).r||15),0)/s:null,wt=mTier(wr);
   const top=PZ.map((f,j)=>[f,j]).sort((a,b)=>b[0]-a[0])[0][1],r=(Dz[top]||{}).r||15;
-  const vs=S.zm==='v'&&wr!=null?`<span class="mscore"><span>Matchup de assistências <small style="font-weight:500">(jogador ${ptf?'L'+ptf:'época'} · defesa ${dtf?'L'+dtf:'época'})</small></span><b class="num ${wt}">${wr.toFixed(1)}</b><em class="${wt}">${mLab[wt]}</em></span>`:'';
+  const vs=S.zm==='v'&&wr!=null?`<span class="mscore"><span>Matchup de assistências <small style="font-weight:500">(jogador época · defesa ${dtf?'L'+dtf:'época'})</small></span><b class="num ${wt}">${wr.toFixed(1)}</b><em class="${wt}">${mLab[wt]}</em></span>`:'';
 }
 function renderZones(){
   // ressaltos: zonas, tipos de lançamento e de jogada não dizem nada — fica só a secção dos jogadores semelhantes
@@ -1845,9 +1837,9 @@ function renderZones(){
   // assistências e reb+ast: só zonas de assistência + semelhantes (tipos de lançamento/jogada medem pontos, não passes)
   $('#lowgrid').classList.toggle('astonly',['ast','q1ast','ra'].includes(S.mk));
   const isA=['ast','q1ast','ra'].includes(S.mk)&&player()&&player().az&&player().az['0'];
-  $('#zttl').textContent=isA?'Zonas de assistência':'Zonas de lançamento';
+  const dl=S.ftf&&(!isA||azDef(S.ftf)[opp(player())])?` (L${S.ftf})`:'';$('#zttl').textContent=(isA?'Zonas de assistência':'Zonas de lançamento')+dl;
   if(isA)return renderAZones();
-  const p=player(),o=opp(p),D=TEAMS[o].def,ptf=S.zp,dtf=S.zd,PZ=pZ(p,ptf),pfb=ptf&&PZ===p.zone,dfb=dtf&&dZ(D,dtf,0).fb,per=`jogador ${ptf?'L'+ptf:'época'} · defesa ${dtf?'L'+dtf:'época'}`;
+  const p=player(),o=opp(p),D=TEAMS[o].def,dtf=S.ftf,PZ=p.zone,dfb=dtf&&dZ(D,dtf,0).fb,per=`jogador época · defesa ${dtf?'L'+dtf:'época'}`;
   let lab='';
   ZN.forEach(([k],i)=>{
     const pz=PZ[i],d=dZ(D,dtf,i,S.zmet,o);
@@ -1859,10 +1851,8 @@ function renderZones(){
     lab+=`<g class="zl${cls}"><title>${esc(tt)}</title><rect class="pill" x="${x-w/2}" y="${y-ph/2}" width="${w}" height="${ph}" rx="5"/><text class="pt" x="${x}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px">${txt}</text></g>`;
   });
   $('#zlabels').innerHTML=lab;
-  $('#zper').innerHTML=[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-zp="${n}" aria-pressed="${S.zp===n}" title="Zonas do jogador: ${n?`últimos ${n} jogos`:'época toda'}">${l}</button>`).join('');
-  $('#zdef').innerHTML=[[0,'Época'],[10,'L10'],[5,'L5']].map(([n,l])=>`<button data-zd="${n}" aria-pressed="${S.zd===n}" title="Defesa adversária: ${n?`últimos ${n} jogos`:'época toda'}">${l}</button>`).join('');
   const top=PZ.map((z,i)=>[z.f,i]).sort((a,b)=>b[0]-a[0])[0][1],r=dZ(D,dtf,top,S.zmet,o).fr;
-  const wr=zoneMatch(p,ptf,S.zmet,dtf),wt=mTier(wr);
+  const wr=zoneMatch(p,0,S.zmet,dtf),wt=mTier(wr);
   // eficácia esperada: FG% do jogador em cada zona ajustado pelo FG% que esta defesa concede face à média da liga
   let eff='';
   if(DEF&&dZ(D,dtf,0).fg!=null){const V=[2,2,2,3,3,3],L=ZN.map((_,i)=>{const v=Object.values(DEF).map(d=>d.zone&&dZ(d,dtf,i).fg).filter(x=>x!=null);return v.reduce((a,b)=>a+b,0)/(v.length||1)});
@@ -1873,9 +1863,10 @@ function renderZones(){
 // cor do matchup (como o PropsMadness): pesa o ranking da defesa pela importância da zona para o jogador
 // impacto = % dos lançamentos × (ranking − 15.5); vermelho ≤ −400, laranja ≤ −200, verde-claro ≥ +300 (ou ≥ +120 com ranking #23+), verde forte ≥ +600, resto neutro
 const mImp=(f,r)=>f*(r-15.5),mColor=(f,r)=>{const s=mImp(f,r);return s<=-400?ZC.r:s<=-200?ZC.o:s>=600?ZC.g:(s>=300||(s>=120&&r>=23))?ZC.lg:ZC.y};
-function renderShots(){  // sempre a época, no jogador e na defesa
+function renderShots(){  // jogador sempre na época; a defesa segue o Período dos filtros (S.ftf), como as zonas
+  $('#sttl').textContent='Tipos de lançamento'+(S.ftf?` (L${S.ftf})`:'');
   const p=player(),o=opp(p),D=TEAMS[o].def,usePts=p.shot.some(x=>x.pts!=null),sv=i=>usePts?(p.shot[i].pts||0):(p.shot[i].f||0),tot=SH.reduce((s,_,i)=>s+sv(i),0)||1;
-  const met=S.zmet==='mk'?'m':'fg',sr=i=>shRank(o,i,0,met)??D.shot[i].r,sx=i=>(((D.shx||{})['0']||[])[i])||{};
+  const met=S.zmet==='mk'?'m':'fg',sr=i=>shRank(o,i,S.ftf,met)??shRank(o,i,0,met)??D.shot[i].r,sx=i=>(((D.shx||{})[S.ftf]||(D.shx||{})['0']||[])[i])||{};
   // tipos com menos de 5% dos pontos são amostra pequena (ex.: um poste com 1 pull-up): ficam fora da barra e a cinzento nos cartões
   const SMALL=5,seg0=SH.map(([,n],i)=>({n,i,w:100*sv(i)/tot,r:sr(i)})),seg1=seg0.filter(x=>x.w>=SMALL),segs=seg1.length?seg1:seg0.filter(x=>x.w>0),sw=segs.reduce((a,x)=>a+x.w,0)||1,seg=segs.map(x=>({...x,bw:100*x.w/sw}));
   $('#shots').innerHTML=`<div class="stkh">${seg.map(x=>`<div style="width:${x.bw}%">${x.bw>=12?esc(x.n):''}</div>`).join('')}</div>
@@ -1912,13 +1903,15 @@ function ptMatch(p){
 }
 function renderPlayTypes(){
   const p=player(),o=opp(p),D=(TEAMS[o].def||{}).pt||{};
-  if(!p.pt){$('#ptt').innerHTML='<p class="hint">Disponível com os dados reais do NBA.com.</p>';return}
+  if(!p.pt){$('#ptm').innerHTML='';$('#ptt').innerHTML='<p class="hint">Disponível com os dados reais do NBA.com.</p>';return}
   const all=PTN.map(([k,n])=>({k,n,v:p.pt[k]||0,r:D[k]})).filter(x=>x.v>=0.1).sort((a,b)=>b.v-a.v);
   const tot=all.reduce((s,x)=>s+x.v,0)+(p.pt.Misc||0)||1;
   const items=all.slice(0,6),mx=Math.max(...items.map(x=>x.v),1);  // só os 6 com mais pontos, como o PropsMadness
   const pm=ptMatch(p);
-  const box=pm?`<span class="mscore"><span>Matchup de jogadas</span><b class="num ${pm.t}">${pm.wr.toFixed(1)}</b><em class="${pm.t}">${mLab[pm.t]}</em></span>`:'';
-  $('#ptt').innerHTML=box+(items.length?`<table><thead><tr><th>Tipo de jogada</th><th class="n">Pontos do jogador</th><th class="n">Defesa ${esc(o)}</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.n)}<div class="bar"><i style="width:${x.v/mx*100}%;background:var(--ora)"></i></div></td><td class="n num">${x.v.toFixed(1)}<small>(${Math.round(x.v/tot*100)}%)</small></td><td class="n">${x.r?`<span class="rkp" style="background:${TIERC[tier(x.r)]}">#${x.r}</span>`:'<span class="rkp na">N/A</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Sem dados de tipos de jogada para este jogador.</p>');
+  // cor = ranking da defesa (5 cores, como o PropsMadness); comprimento da barra = pontos do jogador
+  const pc=r=>r==null?null:r>=26?ZC.g:r>=19?ZC.lg:r>=13?ZC.y:r>=7?ZC.o:ZC.r;
+  $('#ptm').innerHTML=pm?`Matchup <b class="${pm.t}">${pm.wr.toFixed(1)}</b> ${mLab[pm.t]}`:'';
+  $('#ptt').innerHTML=items.length?items.map(x=>`<div class="pj" title="${esc(x.n)}: ${x.v.toFixed(1)} pontos por jogo · ${x.r?`defesa ${esc(o)} #${x.r}`:'sem ranking da defesa'}"><span>${esc(x.n)}</span><div class="t"><i style="width:${x.v/mx*100}%;background:${pc(x.r)||'#3a3d45'}"></i></div><b>${x.v.toFixed(1)}</b><em>${Math.round(x.v/tot*100)}%</em><b style="color:${pc(x.r)||'var(--mut)'}">${x.r?'#'+x.r:'N/A'}</b></div>`).join(''):'<p class="hint">Sem dados de tipos de jogada para este jogador.</p>';
 }
 function renderCtx(){
   const el=$('#ctx');if(!el)return;const p=player();if(!p){el.innerHTML='';return}
@@ -2062,7 +2055,7 @@ function renderFilt(){
     if(k.startsWith('gm:')&&!fBounds(k,p))tag='<b style="color:var(--mut)">sem dados</b>';
     return `<button class="fc${on?' on':''}" data-fk="${k}" aria-pressed="${!sp&&S.fsel===k}">${esc(nm)}${tag}</button>`};
   if(S.ftab==='opp'&&!S.fq&&DEF){const G=OPGRP(),ok=k=>keys.includes(k);
-    $('#fchips').innerHTML=`<div class="fper"><span>Período</span><div class="fgs">${[[0,'All'],[5,'L5'],[10,'L10'],[15,'L15']].map(([n,l])=>`<button data-ftf="${n}" aria-pressed="${S.ftf===n}" title="${n?`Rankings dos últimos ${n} jogos do adversário`:'Rankings da época toda'}">${l}</button>`).join('')}</div></div>`+(()=>{const grp=([n,ks])=>{const c=ks.filter(ok).map(chip).join('');return c?`<div class="fgh">${n}</div>${c}`:''};const sc=[['Defesa da equipa',G.def],...(S.ftf?[]:[['Tipos de jogada',G.pt]]),['Zonas de lançamento (FG% concedido)',G.z]].map(grp).join('');return sc?`<div class="fscroll">${sc}</div>`:''})();}
+    $('#fchips').innerHTML=`<div class="fper"><span>Período</span><div class="fgs">${[[0,'All'],[5,'L5'],[10,'L10'],[15,'L15']].map(([n,l])=>`<button data-ftf="${n}" aria-pressed="${S.ftf===n}" title="${n?`Defesa do adversário nos últimos ${n} jogos (também nas zonas e nos tipos de lançamento)`:'Defesa do adversário na época toda'}">${l}</button>`).join('')}</div></div>`+(()=>{const grp=([n,ks])=>{const c=ks.filter(ok).map(chip).join('');return c?`<div class="fgh">${n}</div>${c}`:''};const sc=[['Defesa da equipa',G.def],...(S.ftf?[]:[['Tipos de jogada',G.pt]]),['Zonas de lançamento (FG% concedido)',G.z]].map(grp).join('');return sc?`<div class="fscroll">${sc}</div>`:''})();}
   else $('#fchips').innerHTML=keys.map(chip).join('')||'<p class="hint">Nenhum filtro com esse nome.</p>';
   const k=S.fsel;
   if(k&&!k.startsWith('sp:')&&(!k.startsWith('op:')||DEF)){
@@ -2133,7 +2126,7 @@ document.addEventListener('click',e=>{
   if(b.id==='sclose'||b.id==='sopen'){const c=$('#app').classList.toggle('noside');try{localStorage.setItem('bl-noside',c?'1':'')}catch(e){}updSide();requestAnimationFrame(draw);return}
   if(b.dataset.p){const tm=b.dataset.p.replace(/\d+$/,'');const pl=Object.values(TEAMS).flatMap(T=>T.p).find(x=>x.id===b.dataset.p);const gi=GAMES.findIndex(g=>pl&&(g.a===pl.team||g.h===pl.team));if(gi>=0&&(gi!==S.g||teamCode()!==pl.team)){S.g=gi;S.side=GAMES[gi].a===pl.team?0:1;S.mates={}}S.pid=b.dataset.p;S.sel=null;S.simAll=false;renderHead();renderPlayers();renderMates();draw();renderDetail();renderZones();renderShots();renderOpp();renderPlayTypes();renderSimilar();renderFilt();renderLineSl();return}
   if(b.dataset.fk){const k=b.dataset.fk;if(k.startsWith('sp:')){const x=k.slice(3),sp=S.f.sp;if(sp.has(x))sp.delete(x);else{sp.add(x);if(x==='h')sp.delete('a');if(x==='a')sp.delete('h');if(x==='w')sp.delete('l');if(x==='l')sp.delete('w');if(x==='blow')sp.delete('noblow');if(x==='noblow')sp.delete('blow')}S.sel=null;upd()}else{S.fsel=k;renderFilt()}return}
-  if(b.dataset.ftf!==undefined){S.ftf=+b.dataset.ftf;S.sel=null;upd();return}
+  if(b.dataset.ftf!==undefined){S.ftf=+b.dataset.ftf;S.sel=null;upd();renderZones();renderShots();return}
   if(b.dataset.ft){S.ftab=b.dataset.ft;renderFilt();return}
   if(b.dataset.fse){S.season=b.dataset.fse;S.sel=null;upd();return}
   if(b.dataset.fn!==undefined){S.n=+b.dataset.fn;renderMarkets();upd();return}
@@ -2146,8 +2139,6 @@ document.addEventListener('click',e=>{
   if(b.dataset.sm){S.sm=b.dataset.sm;renderSimilar();return}
   if(b.id==='simmore'){S.simAll=!S.simAll;renderSimilar();return}
   if(b.dataset.mk){S.mk=b.dataset.mk;ovDefault();renderMarkets();upd();renderZones();return}
-  if(b.dataset.zp!==undefined){S.zp=+b.dataset.zp;renderZones();return}
-  if(b.dataset.zd!==undefined){S.zd=+b.dataset.zd;renderZones();return}
   if(b.dataset.m&&b.closest('#zmode')){S.zm=b.dataset.m;renderMarkets();renderZones();return}
   if(b.classList.contains('tmc')||b.classList.contains('mate')){const id=b.dataset.m,c=S.mates[id],pp=player(),miss=baseGames(pp).some(G=>G.out.has(id));S.mates[id]=!c?'with':c==='with'&&miss?'without':'';if(!S.mates[id])delete S.mates[id];upd();return}
   if(b.id==='lm'||b.id==='lp'){if(isDT())return;const k=player().id+'|'+S.mk;S.ln[k]=Math.max(0.5,Math.floor(line()+(b.id==='lp'?1:-1))+0.5);upd();return}

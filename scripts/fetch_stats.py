@@ -297,11 +297,11 @@ def assists_by_zone(season, plog, team_games, max_new=450):
     return G
 
 def q1_logs(season):
-    """Estatísticas do 1.º período de todos os jogos: (jogador, jogo) -> [pts, reb, ast, 3pm, min, fga]."""
+    """Estatísticas do 1.º período de todos os jogos: (jogador, jogo) -> [pts, reb, ast, 3pm, min, fga, faltas]."""
     out = {}
     try:
         for r in rows(call(playergamelogs.PlayerGameLogs, season_nullable=season, period_nullable="1")):
-            out[(r["PLAYER_ID"], r["GAME_ID"])] = [r["PTS"], r["REB"], r["AST"], r["FG3M"], round(float(r["MIN"] or 0), 1), r["FGA"]]
+            out[(r["PLAYER_ID"], r["GAME_ID"])] = [r["PTS"], r["REB"], r["AST"], r["FG3M"], round(float(r["MIN"] or 0), 1), r["FGA"], r["PF"]]
     except (Exception, SystemExit) as e:  # noqa: BLE001
         print(f"  Aviso: 1.º período ({season}) indisponível: {e}", file=sys.stderr)
     return out
@@ -486,7 +486,7 @@ def main():
             pl["team"], pl["last"] = a, tg["date"]
         players[pid]["rows"][gid] = {"min": round(mins), "pts": r["PTS"], "reb": r["REB"], "ast": r["AST"],
             "tpm": r["FG3M"], "tpa": r["FG3A"], "fgm": r["FGM"], "fga": r["FGA"], "ftm": r["FTM"], "fta": r["FTA"],
-            "pf": r["PF"], "usg": round(usg, 1)}
+            "pf": r["PF"], "usg": round(usg, 1), "or": r["OREB"]}  # or = ressaltos ofensivos (defensivos = reb - or)
         if (pid, gid) in q1:
             players[pid]["rows"][gid]["q1"] = q1[(pid, gid)]
         vs_rows.setdefault(tg["opp"], []).append([tg["date"], a, pid, r["PLAYER_NAME"], pos.get(pid, "F"), round(mins),
@@ -885,7 +885,7 @@ def main():
             m = r["MATCHUP"]
             prev_rows.setdefault(r["PLAYER_ID"], []).append([r["GAME_DATE"][:10], m.split(" ")[-1], 1 if " vs. " in m else 0,
                 int(tg["PLUS_MINUS"] or 0), round(mins), r["PTS"], r["REB"], r["AST"], r["FG3M"], r["FG3A"], r["FGM"], r["FGA"],
-                r["FTM"], r["FTA"], r["PF"], round(usg, 1), r["TEAM_ABBREVIATION"], pq1.get((r["PLAYER_ID"], r["GAME_ID"]))])
+                r["FTM"], r["FTA"], r["PF"], round(usg, 1), r["TEAM_ABBREVIATION"], pq1.get((r["PLAYER_ID"], r["GAME_ID"])), r["OREB"]])
         for v in prev_rows.values():
             v.sort(key=lambda x: x[0])
     except (Exception, SystemExit) as e:  # noqa: BLE001

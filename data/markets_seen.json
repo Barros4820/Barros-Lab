@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T08:31+00:00",
+ "at": "2026-12-30T09:01+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 46,
   "1st_quarter_player_points | 1st_quarter": 98,
@@ -41,7 +41,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-30T08:30:59.825066726Z",
+  "timestamp": "2026-12-30T09:01:04.836186497Z",
   "price_updated_at": "2026-12-30T07:22:43.019511Z",
   "player_name": "Daniss Jenkins",
   "player_id": "basketball_nba_daniss_jenkins",

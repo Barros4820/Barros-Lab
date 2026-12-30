@@ -2,7 +2,8 @@
 
 Um pedido traz a NBA inteira. Corre a seguir a cada recolha da FanDuel (lines.yml) e decide se vale a pena gastar um:
   - horas fixas (SLOTS): apanhar as aberturas da manhã e acompanhar o dia;
-  - alarme: a linha da FanDuel mexeu em picks das listas, ou um jogador habitual passou a OUT (ou deixou de estar).
+  - alarme: a linha da FanDuel mexeu em picks das listas, ou um jogador habitual passou a OUT (ou deixou de estar);
+  - repetição: a última recolha perdeu de repente muitas linhas de jogos por começar (falha da OddsPapi); repete uma só vez.
 Nunca passa de MAX_DAY pedidos por dia (plano grátis: 250 por mês). Precisa de ODDSPAPI_KEY (Secrets). Nunca grava a chave.
 """
 import json, os, re, sys, time, unicodedata
@@ -24,6 +25,7 @@ LX = ZoneInfo("Europe/Lisbon")  # decidimos pela hora LOCAL: muda sozinho com a 
 SLOTS = [(8, 0), (10, 0), (12, 0), (17, 0), (22, 30)]  # às 2h30 só 39% das props estavam abertas e às 6h 75% das que há às 10h (6 dias, 22–28 dez): passou para as 8h; as 12h foram a melhor troca (105 jogos, 6–21 dez; rever em janeiro)
 MAX_DAY, MAX_MONTH = 8, 245
 EVENT_FROM, EVENT_GAP, MOVED = 12, 75, 3  # alarmes: só das 12h à meia-noite, com 75 min de intervalo, e com 3+ jogadores das listas a mexer
+DROP, DROP_MIN = .30, 60  # repetir: faltam 30% (e 60+) das linhas de jogos por começar; em 61 recolhas (20–30 dez) a falha de 29 dez perdeu 52% e a maior quebra normal foi 17%
 
 
 def when(s):
@@ -43,6 +45,12 @@ def used(res, now):
 def spend(res, now):
     n, nm = used(res, now)
     res["_quota"] = {"d": now.astimezone(LX).strftime("%Y-%m-%d"), "n": n + 1, "nm": nm + 1}
+
+
+def dropped(old, new, now):
+    """Quantas linhas de jogos por começar se perderam desde a recolha anterior, se forem demasiadas; senão 0."""
+    a, b = (sum((when(x.get("start")) or now) > now for x in p.values()) for p in (old, new))
+    return a - b if a - b >= max(DROP_MIN, DROP * a) else 0
 
 
 def outs(inj):
@@ -81,8 +89,13 @@ def decide(now, res, lines, inj, stats, picks):
         lo = timedelta(hours=8) if past[-1].hour < 12 else timedelta(0)  # de madrugada interessam os jogos do dia seguinte, não os que estão a decorrer
         if any(lo < t - now < timedelta(hours=28) for t in starts):
             return f"hora fixa {past[-1]:%H:%M}"
-    # alarmes: sem gastar os pedidos reservados para as horas fixas que faltam hoje
-    if loc.hour < EVENT_FROM or n + left + 1 > MAX_DAY or now - tried < timedelta(minutes=EVENT_GAP):
+    # daqui para baixo, sem gastar os pedidos reservados para as horas fixas que faltam hoje
+    if n + left + 1 > MAX_DAY:
+        return None
+    rep = res.get("_rep") or {}
+    if when(rep.get("at")) and now - when(rep["at"]) < timedelta(minutes=100):
+        return f"repetir: faltaram {rep.get('n')} linhas"
+    if loc.hour < EVENT_FROM or now - tried < timedelta(minutes=EVENT_GAP):
         return None
     if "_out" in res:
         ch = sorted((set(res["_out"]) ^ set(outs(inj))) & regulars(stats, now))
@@ -284,9 +297,14 @@ def main():
     st, body = get("odds-by-tournaments", bookmaker=BOOK, tournamentIds=NBA, oddsFormat="american")
     unk, stamp = Counter(), NOW.strftime("%Y-%m-%dT%H:%MZ")
     res["_try"] = stamp
+    res.pop("_rep", None)  # a repetição é só uma, corra bem ou mal
     ms = {}
     props = parse(body, M, unk, ms) if st == 200 else {}
     old = (res["books"].get(BOOK) or {}).get("props") or {}
+    lost = dropped(old, props, NOW) if props and not why.startswith("repetir") else 0
+    if lost:
+        res["_rep"] = {"at": stamp, "n": lost}
+        print(f"22bet: faltam {lost} linhas face à recolha anterior, repito na próxima")
     if props or (st == 200 and not any((when(x.get("start")) or NOW) > NOW for x in old.values())):
         for k, x in props.items():  # op = [linha, over, under] da 1.ª vez que vimos esta linha para este jogo
             y = old.get(k) or {}

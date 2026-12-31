@@ -14,6 +14,8 @@ from nba_api.stats.endpoints import (leaguegamelog, leaguedashplayershotlocation
 from nba_api.stats.library.http import NBAStatsHTTP
 from nba_api.stats.static import teams as static_teams
 
+import tipos_dia
+
 ET = ZoneInfo("America/New_York")
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stats.json")
 PA_CACHE = os.path.join(os.path.dirname(__file__), "..", "data", "potast.json")
@@ -695,6 +697,15 @@ def main():
         pos_pts.setdefault((d, gid), {})[pp] = v
     opp_rank = {}
     dzone_n = {}  # FG% e frequência concedidos por zona nos últimos n jogos
+    print("Tipos de lançamento por dia (com cache)…")
+
+    def ask_day(d):
+        day = f"{d[5:7]}/{d[8:10]}/{d[:4]}"
+        return [{r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"]): r
+                 for r in rows(call(leaguedashoppptshot.LeagueDashOppPtShot, season=season, general_range_nullable=gr,
+                                    per_mode_simple="Totals", date_from_nullable=day, date_to_nullable=day))} for gr in SHOTS]
+    tcache = tipos_dia.update(tipos_dia.load(), team_games, ask_day)
+    tipos_dia.save(tcache)
     arx = {}  # valores brutos para os Archetypes (AST% concedido, DefRtg), por janela
     for n in (0, 5, 10, 15):
         vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint", "rG", "rF", "rC", "miss", "orebp", "drebp", "rall", "orall", "drall", "aG", "aF", "aC", "astp")}
@@ -765,10 +776,13 @@ def main():
                                                               "m": round(r["z"][z]["fgm"] / gp, 2)} for z in ZONES]
             except (Exception, SystemExit) as e:  # noqa: BLE001
                 print(f"  Aviso: zonas (L{n}) indisponíveis: {e}", file=sys.stderr)
+            # tipos de lançamento: somados por nós, jogo a jogo; a NBA só serve para o que ainda falta (equipas sem jogos que cheguem e a divisão 2/3)
+            own = tipos_dia.window(tcache, team_games, n)
+            full = len(own) == len(team_games) and all("f2" in x for v in own.values() for x in v)
             for i, gr in enumerate(SHOTS):
                 try:
                     vals[f"sh{i}"] = {}
-                    for r in rows(call(leaguedashoppptshot.LeagueDashOppPtShot, season=season, general_range_nullable=gr,
+                    for r in [] if full else rows(call(leaguedashoppptshot.LeagueDashOppPtShot, season=season, general_range_nullable=gr,
                                        per_mode_simple="Totals", last_n_games_nullable=n)):
                         a = r.get("TEAM_ABBREVIATION") or abbr_by_id.get(r["TEAM_ID"])
                         if a:
@@ -781,6 +795,10 @@ def main():
                                 "f2": _fq(r, "FG2A_FREQUENCY"), "f3": _fq(r, "FG3A_FREQUENCY")}
                 except (Exception, SystemExit) as e:  # noqa: BLE001
                     print(f"  Aviso: '{gr}' (L{n}) indisponível: {e}", file=sys.stderr)
+                for a, v in own.items():
+                    base = shx.setdefault(str(n), {}).setdefault(a, [None] * len(SHOTS))
+                    base[i] = {"f2": None, "f3": None, **(base[i] or {}), **v[i]}
+                    vals[f"sh{i}"][a] = v[i]["f"]
         for f, v in vals.items():
             for a, rk in rank_asc(v).items():
                 opp_rank.setdefault(a, {}).setdefault(str(n), {})[f] = rk

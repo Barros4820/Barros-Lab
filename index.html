@@ -424,7 +424,7 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 .tip .tr{padding:3px 0}
 .tip .badge{font-size:11px;padding:1px 6px;border-radius:5px;color:#fff;white-space:nowrap}
 .tip .rw{display:flex;justify-content:space-between;padding:2px 9px}.tip .rw span{color:var(--mut)}.tip .rw b{font-weight:600}
-.tip .nxh{color:var(--mut);font-weight:600}.tip .nxs{padding:5px 9px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--mut)}.tip .nxr{display:inline-block;min-width:34px;text-align:center;font-style:normal;font-size:11.5px;font-weight:700;color:#111;border-radius:5px;padding:0 5px}
+.tip .nxh{color:var(--mut);font-weight:600}.tip .nxs{padding:5px 9px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--mut)}.tip .nxr{display:inline-block;margin-left:10px;min-width:34px;text-align:center;font-style:normal;font-size:11.5px;font-weight:700;color:#111;border-radius:5px;padding:0 5px}
 .tip .hl{background:color-mix(in srgb,#4a7dff 22%,transparent)}
 .tip .dn{border-top:1px solid var(--bd);padding:5px 9px;font-size:12px;color:var(--mut)}.tip .dn em{width:0;min-width:100%;display:block;font-style:normal;font-size:11px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}.tip .dn div{display:flex;justify-content:space-between;color:var(--ink)}
 @media(hover:hover) and (pointer:fine){#detail{display:none}}
@@ -1787,7 +1787,7 @@ function gameTip(G){
   ${out.length?`<div class="dn"><em>Não jogaram (${isDT()?'% de':'méd.'} ${esc(m[1].toLowerCase())})</em>${out.slice(0,4).map(x=>`<div><span>${esc(sn(x.name))}</span><b>${mkF(avg(x))}</b></div>`).join('')}${out.length>4?`<div><span>+${out.length-4}</span></div>`:''}</div>`:''}`;
 }
 // caixa do jogo de hoje: spread, total, minutos esperados e rankings da defesa nos últimos 10 jogos
-// no máximo 7 linhas; o que depende do jogador (tipo de lançamento, zonas, jogada) é só o que ele mais usa
+// no máximo 8 linhas; o que depende do jogador (tipo de lançamento, zonas, jogada) é só o que ele mais usa
 const NXR={pts:['defrtg','pace'],reb:['rall','orall','drall','miss','pace'],ast:['ast','astp','pace'],tpm:['fg3a','pace'],pra:['defrtg','pace','ast','rall'],pr:['defrtg','pace','rall'],pa:['defrtg','pace','ast'],ra:['ast','rall','orall','drall','pace'],q1pts:['defrtg','pace','paint','fg3a'],q1tpm:['fg3a','pace']};
 function nextTip(){
   const p=player(),o=opp(p),g=game(),h=g.h===p.team,gl=g.gl||{},sp=gl.spread!=null?(h?gl.spread:-gl.spread):null,N=10;
@@ -1798,8 +1798,9 @@ function nextTip(){
   const k0=S.mk,one=k0==='pr'||k0==='pa',topN=(v,n)=>v.filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,n),add=(n,r)=>{if(r!=null)L.push([n,r])},az=(p.az||{})['0'];
   if(k0==='pts'||k0==='tpm')topN((p.shot||[]).map((x,i)=>[k0==='tpm'&&i===1?0:x.f,i]),1).forEach(([,i])=>add(esc(OPX.sh[i]),shRank(o,i,N)));
   if(k0==='pts'||k0==='tpm'||one)topN((p.zone||[]).map((z,i)=>[k0==='tpm'&&i<3?0:z.f,i]),one?1:2).forEach(([,i])=>add('FG% '+esc(OPX.z[i]),mk['z'+i]));
-  if(k0==='ast'&&az)topN(AZ.map(([,,ix],j)=>[ix.reduce((a,i)=>a+(az[i]||0),0),j]),2).forEach(([,j])=>add(esc(fName('op:az'+j,p)),((azDef(N)[o]||[])[j]||{}).r));
-  if(k0==='pts'||k0==='ast'||one)topN(Object.entries(p.pt||{}).filter(([k])=>PTS[k]&&k!=='FT').map(([k,v])=>[v,k]),1).forEach(([,k])=>add(esc(PTS[k])+' <small>época</small>',((DEF[o]||{}).pt||{})[k]));  // jogadas: a NBA só dá a época
+  if(k0==='ast'&&az)topN(AZ.map(([,,ix],j)=>[ix.reduce((a,i)=>a+(az[i]||0),0),j]),2).forEach(([v,j])=>add(`${esc(fName('op:az'+j,p))} <small>(Jogador ${Math.round(v)}%)</small>`,((azDef(N)[o]||[])[j]||{}).r));
+  // as 2 jogadas de onde ele marca mais, com a % dos pontos dele (os LL já estão dentro das jogadas); a NBA só dá a época
+  if(k0==='pts'||one){const e=Object.entries(p.pt||{}).filter(([k])=>k!=='FT'),t=e.reduce((a,[,v])=>a+v,0);topN(e.filter(([k])=>PTS[k]).map(([k,v])=>[v,k]),2).forEach(([v,k])=>add(`${esc(PTS[k])} <small>(Jogador ${Math.round(100*v/t)}%)</small>`,((DEF[o]||{}).pt||{})[k]))}
   const sec=(t,l)=>l.length?`<div class="nxs">Defesa ${esc(o)} · ${t}</div><div class="tr">${l.map(([k,r])=>rw(k,`<i class="nxr" style="background:${zRank(r)}">#${r}</i>`)).join('')}</div>`:'';
   const d=new Date(g.utc);
   return `<div class="th">${d.getDate()}/${d.getMonth()+1} ${h?'vs':'@'} ${esc(o)}<span class="nxh">${esc(g.t||'')}</span></div>${top?`<div class="tr">${top}</div>`:''}${sec('L'+N,L)}`;

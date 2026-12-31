@@ -424,6 +424,7 @@ button.rbr{border:0;border-bottom:1px solid var(--hair);background:none;color:va
 .tip .tr{padding:3px 0}
 .tip .badge{font-size:11px;padding:1px 6px;border-radius:5px;color:#fff;white-space:nowrap}
 .tip .rw{display:flex;justify-content:space-between;padding:2px 9px}.tip .rw span{color:var(--mut)}.tip .rw b{font-weight:600}
+.tip .nxh{color:var(--mut);font-weight:600}.tip .nxs{padding:5px 9px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--mut)}.tip .nxr{display:inline-block;min-width:34px;text-align:center;font-style:normal;font-size:11.5px;font-weight:700;color:#111;border-radius:5px;padding:0 5px}
 .tip .hl{background:color-mix(in srgb,#4a7dff 22%,transparent)}
 .tip .dn{border-top:1px solid var(--bd);padding:5px 9px;font-size:12px;color:var(--mut)}.tip .dn em{width:0;min-width:100%;display:block;font-style:normal;font-size:11px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}.tip .dn div{display:flex;justify-content:space-between;color:var(--ink)}
 @media(hover:hover) and (pointer:fine){#detail{display:none}}
@@ -832,16 +833,16 @@ const lnIco=l=>l.bk==='22bet'?bkIco('22bet','22','#0d6b57','bkl bki'):bkIco('fan
 const line=()=>{const p=player(),k=p.id+'|'+S.mk;if(k in S.ln)return S.ln[k];if(isDT())return 0.5;const l=mainLn(p);return l?l.cur:Math.max(0.5,Math.floor(avgAll(p,mkd()[2]))+0.5)};
 const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 const RKC={};
-const OPN={defrtg:'DefRtg',pace:'Pace',ast:'Assist. concedidas',astp:'AST% concedido',fg3a:'3PA concedidos',fta:'LL tentados concedidos',paint:'Pts no garrafão',rall:'Ressaltos concedidos',orall:'OREB concedidos',drall:'DREB concedidos',miss:'Lançamentos falhados'};
+const OPN={defrtg:'DefRtg',pace:'Pace',ast:'Assist. concedidas',astp:'AST% concedido',fg3a:'3PA concedidos',paint:'Pts no garrafão',rall:'Ressaltos concedidos',orall:'OREB concedidos',drall:'DREB concedidos',miss:'Lançamentos falhados'};
 const STN={min:'Minutos',fga:'FGA',tpa:'3PA',tpm:'3P',usg:'Usage %',pf:'Faltas',pts:'Pontos',reb:'Ressaltos',ast:'Assistências',pa:'Assist. potenciais',rc:'Rebound chances'};
 const OPX={sh:['C&S','<10 pés','Pull-up'],z:['RA','Garrafão','Meia-dist.','Canto E 3','Canto D 3','Acima arco 3']};
 const OPS={defrtg:'DefRtg',pace:'Pace',ast:'Ast. conced.',astp:'AST% conced.',fg3a:'3PA conced.',fta:'LL conced.',paint:'Pts garrafão',rall:'Reb. conced.',orall:'OREB conced.',drall:'DREB conced.',miss:'Falhanços adv.'};
 // aba Adversário: só os filtros que têm a ver com o mercado (combinados = junção); a pesquisa continua a encontrar todos
-const OPREL={pts:['op:mk','op:defrtg','op:pace','op:fta','op:paint','op:fg3a','op:sh0','op:sh1','op:sh2','PT','Z'],ast:['op:mk','op:ast','op:astp','op:pace','op:defrtg'],reb:['op:mk','op:rall','op:orall','op:drall','op:miss','op:pace'],tpm:['op:mk','op:fg3a','op:sh0','op:sh2','op:ptSpotup','op:z3','op:z4','op:z5','op:pace']};
+const OPREL={pts:['op:mk','op:defrtg','op:pace','op:paint','op:fg3a','op:sh0','op:sh1','op:sh2','PT','Z'],ast:['op:mk','op:ast','op:astp','op:pace','op:defrtg'],reb:['op:mk','op:rall','op:orall','op:drall','op:miss','op:pace'],tpm:['op:mk','op:fg3a','op:sh0','op:sh2','op:ptSpotup','op:z3','op:z4','op:z5','op:pace']};
 const OPMK={pts:['pts'],q1pts:['pts'],reb:['reb'],ast:['ast'],q1ast:['ast'],tpm:['tpm'],q1tpm:['tpm'],pra:['pts','reb','ast'],pr:['pts','reb'],pa:['pts','ast'],ra:['reb','ast'],dd:['pts','reb','ast'],td:['pts','reb','ast']};
 function oppRel(k){const L=(OPMK[S.mk]||['pts']).flatMap(m=>OPREL[m]);return L.includes(k)||(k.startsWith('op:pt')&&L.includes('PT'))||(/^op:z\d$/.test(k)&&L.includes('Z'))}
 const PTS={Spotup:'Spot Up',Transition:'Transição',Cut:'Cut',PRBallHandler:'PnR BH',PRRollman:'PnR RM',Isolation:'Iso',Postup:'Post Up',Handoff:'Handoff',OffScreen:'Off Scr',OffRebound:'Putback',FT:'LL'};
-const OPGRP=()=>({def:['op:mk',...Object.keys(OPN).map(k=>'op:'+k),'op:sh0','op:sh1','op:sh2'],pt:PTN.map(([k])=>'op:pt'+k),z:[0,1,2,3,4,5].map(i=>'op:z'+i)});
+const OPGRP=()=>({def:['op:mk',...Object.keys(OPN).map(k=>'op:'+k),'op:sh0','op:sh1','op:sh2'],pt:PTN.filter(([k])=>k!=='FT').map(([k])=>'op:pt'+k),z:[0,1,2,3,4,5].map(i=>'op:z'+i)});
 const tfHas=(t,p,k)=>{const OT=((DEF||{})[t]?.opp||{})[String(S.ftf)];return !!OT&&(OT[k]!=null||(k==='mk'&&OT[{pts:p.pos,reb:'r'+p.pos,ast:'a'+p.pos}[S.mk]]!=null))};
 // empates partilham o ranking mais baixo (dois #9 → o seguinte é #11)
 const rk1=(v,n)=>{let i=n;while(i>0&&Math.abs(v[i-1][1]-v[n][1])<1e-9)i--;return i+1};
@@ -1745,7 +1746,7 @@ function draw(){
   });
   {const k=gl.findIndex(G=>!G.prev);if(k>0){const xd=x0+slot*k;out+=`<line x1="${xd}" x2="${xd}" y1="${pt}" y2="${pt+ih}" class="sdiv"/><text x="${xd-6}" y="${pt+10}" text-anchor="end" class="ax">época passada</text><text x="${xd+6}" y="${pt+10}" class="ax">esta época</text>`}}
   {const x=x0+slot*gl.length+(slot-bw)/2,hh=Math.max(6,ih*L/top);
-   out+=`<rect x="${x}" y="${pt+ih-hh}" width="${bw}" height="${hh}" rx="3" class="up"><title>Próximo jogo: ${esc(game().h===p.team?'vs':'@')} ${esc(o)}</title></rect>`+(bw>=10?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv">?</text>`:'')+axis(x+bw/2,o,esc(game().d||'Hoje'),true);}
+   out+=`<rect x="${x}" y="${pt+ih-hh}" width="${bw}" height="${hh}" rx="3" class="up"/>`+(bw>=10?`<text x="${x+bw/2}" y="${pt+ih-6}" text-anchor="middle" class="bv">?</text>`:'')+axis(x+bw/2,o,esc(game().d||'Hoje'),true);}
   let ovAvg=null;
   if(hasOv){
     const ov=gl.map(ovv),ok=ov.filter(v=>v!=null),t2=Math.max(...ok,1)*1.15,y2=v=>pt+ih-v/t2*ih;
@@ -1757,6 +1758,7 @@ function draw(){
     for(const f of [0,.5,1]){const v=t2/1.15*f;out+=`<text x="${W-pr+5}" y="${y2(v)+4}" class="ovax">${S.ov==='opp'?v.toFixed(0):Math.round(v)}</text>`}
   }
   gl.forEach((G,i)=>{out+=`<rect x="${x0+slot*i}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-n="${G.n}"></rect>`});
+  out+=`<rect x="${x0+slot*gl.length}" y="${pt}" width="${slot}" height="${ih}" class="hz" data-nx="1"></rect>`;
   out+=`<g class="lnh"><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="ln"/><line x1="${pl}" x2="${W-pr}" y1="${y(L)}" y2="${y(L)}" class="lnhit"/><rect x="${pl-(nr?39:47)}" y="${y(L)-11}" width="${nr?36:42}" height="22" rx="5" class="lnp"/><text x="${pl-(nr?21:26)}" y="${y(L)+5}" text-anchor="middle" class="lnt">${fmt(L)}</text><title>Arraste para mudar a linha</title></g>`;
   s.innerHTML=out;s._g={pt,ih,top};
   const ovn=OV.find(x=>x[0]===S.ov);
@@ -1783,6 +1785,24 @@ function gameTip(G){
   ${ln?`<div class="cl"><span class="fdl">FD</span> Fecho <b>${fmt(ln.c)}</b>${ln.o!==ln.c?` <i>(abriu ${fmt(ln.o)})</i>`:''}</div>`:''}
   <div class="tr">${rows}</div>
   ${out.length?`<div class="dn"><em>Não jogaram (${isDT()?'% de':'méd.'} ${esc(m[1].toLowerCase())})</em>${out.slice(0,4).map(x=>`<div><span>${esc(sn(x.name))}</span><b>${mkF(avg(x))}</b></div>`).join('')}${out.length>4?`<div><span>+${out.length-4}</span></div>`:''}</div>`:''}`;
+}
+// caixa do jogo de hoje: spread, total, minutos esperados e rankings da defesa nos últimos 10 jogos
+// no máximo 7 linhas; o que depende do jogador (tipo de lançamento, zonas, jogada) é só o que ele mais usa
+const NXR={pts:['defrtg','pace'],reb:['rall','orall','drall','miss','pace'],ast:['ast','astp','pace'],tpm:['fg3a','pace'],pra:['defrtg','pace','ast','rall'],pr:['defrtg','pace','rall'],pa:['defrtg','pace','ast'],ra:['ast','rall','orall','drall','pace'],q1pts:['defrtg','pace','paint','fg3a'],q1tpm:['fg3a','pace']};
+function nextTip(){
+  const p=player(),o=opp(p),g=game(),h=g.h===p.team,gl=g.gl||{},sp=gl.spread!=null?(h?gl.spread:-gl.spread):null,N=10;
+  const rw=(k,v)=>`<div class="rw"><span>${k}</span><b>${v}</b></div>`,iq=injOf(p),pr=iq&&/out/i.test(iq.status)?null:pjProj(p,'pts')||pjProj(p,S.mk);
+  const top=(sp!=null?rw(`Spread ${esc(p.team)}`,(sp>0?'+':'')+sp):'')+(gl.total!=null?rw('Total do jogo',gl.total):'')+(pr?rw('Minutos esperados',Math.round(pr.pmin)+"'"):'');
+  const mk=((DEF||{})[o]?.opp||{})[N]||{},PK={pts:['Pontos',p.pos],reb:['Ressaltos','r'+p.pos],ast:['Assist.','a'+p.pos]};  // por posição a recolha traz pontos, ressaltos e assistências; nos combinados aparecem em separado
+  const L=[...(S.mk==='tpm'||S.mk.startsWith('q1')?[]:OPMK[S.mk]||[]).map(x=>[PK[x][0]+' vs '+esc(p.pos),mk[PK[x][1]]]),...(NXR[S.mk]||NXR.pra).map(k=>[esc(fName('op:'+k,p)),mk[k]])].filter(x=>x[1]!=null);
+  const k0=S.mk,one=k0==='pr'||k0==='pa',topN=(v,n)=>v.filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,n),add=(n,r)=>{if(r!=null)L.push([n,r])},az=(p.az||{})['0'];
+  if(k0==='pts'||k0==='tpm')topN((p.shot||[]).map((x,i)=>[k0==='tpm'&&i===1?0:x.f,i]),1).forEach(([,i])=>add(esc(OPX.sh[i]),shRank(o,i,N)));
+  if(k0==='pts'||k0==='tpm'||one)topN((p.zone||[]).map((z,i)=>[k0==='tpm'&&i<3?0:z.f,i]),one?1:2).forEach(([,i])=>add('FG% '+esc(OPX.z[i]),mk['z'+i]));
+  if(k0==='ast'&&az)topN(AZ.map(([,,ix],j)=>[ix.reduce((a,i)=>a+(az[i]||0),0),j]),2).forEach(([,j])=>add(esc(fName('op:az'+j,p)),((azDef(N)[o]||[])[j]||{}).r));
+  if(k0==='pts'||k0==='ast'||one)topN(Object.entries(p.pt||{}).filter(([k])=>PTS[k]&&k!=='FT').map(([k,v])=>[v,k]),1).forEach(([,k])=>add(esc(PTS[k])+' <small>época</small>',((DEF[o]||{}).pt||{})[k]));  // jogadas: a NBA só dá a época
+  const sec=(t,l)=>l.length?`<div class="nxs">Defesa ${esc(o)} · ${t}</div><div class="tr">${l.map(([k,r])=>rw(k,`<i class="nxr" style="background:${zRank(r)}">#${r}</i>`)).join('')}</div>`:'';
+  const d=new Date(g.utc);
+  return `<div class="th">${d.getDate()}/${d.getMonth()+1} ${h?'vs':'@'} ${esc(o)}<span class="nxh">${esc(g.t||'')}</span></div>${top?`<div class="tr">${top}</div>`:''}${sec('L'+N,L)}`;
 }
 function renderDetail(){
   const p=player(),G=baseGames(p).find(g=>g.n===S.sel);
@@ -2168,8 +2188,8 @@ try{if(localStorage.getItem('bl-noside'))$('#app').classList.add('noside')}catch
 if(matchMedia('(max-width:860px)').matches)S.open.clear();
 {const fig=$('#fig'),tip=$('#tip');
  fig.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('.hz');if(!t){tip.hidden=true;return}
-   const p=player(),G=baseGames(p).find(g=>g.n===+t.dataset.n);if(!G){tip.hidden=true;return}
-   tip.innerHTML=gameTip(G);tip.hidden=false;const R=fig.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top,w=tip.offsetWidth,hh=tip.offsetHeight;
+   const p=player(),nx=t.dataset.nx,G=nx?null:baseGames(p).find(g=>g.n===+t.dataset.n);if(!G&&!nx){tip.hidden=true;return}
+   tip.innerHTML=nx?nextTip():gameTip(G);tip.hidden=false;const R=fig.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top,w=tip.offsetWidth,hh=tip.offsetHeight;
    tip.style.left=Math.max(0,Math.min(R.width-w,x+(x+w+16>R.width?-w-16:16)))+'px';tip.style.top=Math.max(-20,Math.min(Math.max(-20,R.height-hh+60),y-hh/2))+'px'});
  fig.addEventListener('mouseleave',()=>{tip.hidden=true})}
 

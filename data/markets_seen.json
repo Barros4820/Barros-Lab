@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T03:30+00:00",
+ "at": "2026-12-31T03:41+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 53,
   "1st_quarter_player_points | 1st_quarter": 106,
@@ -17,7 +17,7 @@
   "player_rebounds | -": 135,
   "player_rebounds_+_assists | -": 129,
   "player_steals | -": 2,
-  "player_triple_double | -": 16,
+  "player_triple_double | -": 15,
   "point_spread | -": 16,
   "total_points | -": 16
  },
@@ -42,7 +42,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2026-12-31T03:30:56.90967795Z",
+  "timestamp": "2026-12-31T03:40:59.84056386Z",
   "price_updated_at": "2026-12-31T00:33:41.632198Z",
   "player_name": "Moussa Diabate",
   "player_id": "basketball_nba_moussa_diabate",

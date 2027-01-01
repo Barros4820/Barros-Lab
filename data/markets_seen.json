@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T14:00+00:00",
+ "at": "2027-01-01T14:30+00:00",
  "types": {
   "1st_3_minutes_player_points | -": 50,
   "1st_quarter_player_assists | 1st_quarter": 34,
@@ -44,7 +44,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2027-01-01T14:00:55.754771146Z",
+  "timestamp": "2027-01-01T14:30:53.682937161Z",
   "price_updated_at": "2027-01-01T11:56:54.422582Z",
   "player_name": "Trae Young",
   "player_id": "basketball_nba_trae_young",

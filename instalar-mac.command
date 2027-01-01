@@ -40,24 +40,9 @@ if ! printf "protocol=https\nhost=github.com\n\n" | git credential-osxkeychain g
   printf "protocol=https\nhost=github.com\nusername=Barros4820\npassword=%s\n\n" "$TOKEN" | git credential-osxkeychain store
 fi
 
-PLIST="$HOME/Library/LaunchAgents/com.barroslab.stats.plist"
-mkdir -p "$HOME/Library/LaunchAgents"
-cat > "$PLIST" <<PL
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-  <key>Label</key><string>com.barroslab.stats</string>
-  <key>ProgramArguments</key><array><string>$PY</string><string>$DEST/scripts/local_run.py</string></array>
-  <key>RunAtLoad</key><true/>
-  <key>StartInterval</key><integer>3600</integer>
-  <key>StandardOutPath</key><string>/tmp/barroslab.out</string>
-  <key>StandardErrorPath</key><string>/tmp/barroslab.err</string>
-</dict></plist>
-PL
-launchctl unload "$PLIST" 2>/dev/null || true
-launchctl load "$PLIST"
+"$PY" "$DEST/scripts/agendar.py" || true
 
 echo; echo " Primeira recolha agora (2 a 5 minutos)..."; echo
 "$PY" "$DEST/scripts/local_run.py" --force || true
-echo; echo " Pronto. Este Mac passa a recolher sozinho (ao iniciar sessão e de hora a hora)."
+echo; echo " Pronto. Este Mac passa a recolher sozinho (ao ligar, ao acordar e de hora a hora)."
 echo " Registo: $DEST/local.log"; read -n1 -p " Enter para fechar"

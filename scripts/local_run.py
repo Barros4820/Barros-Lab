@@ -1,13 +1,13 @@
 """Recolha automática no computador (Windows ou Mac).
 
-Corre ao iniciar sessão e de hora a hora. Decide sozinho se deve recolher:
+Corre ao iniciar sessão, ao acordar da suspensão e de hora a hora (scripts/agendar.py). Decide sozinho se deve recolher:
   - recolhe se ainda não houve recolha hoje (hora de Lisboa);
-  - recolhe outra vez depois das 11h e depois das 14h, se a última foi antes dessa hora
+  - recolhe outra vez depois das 7h (jogos da noite acabados), das 11h e das 14h, se a última foi antes dessa hora
     (o tracking do NBA.com costuma ficar completo entre o fim da manhã e a tarde);
   - caso contrário, não faz nada.
 Use --force para recolher sempre.
 """
-import json, os, platform, subprocess, sys, time
+import json, os, platform, socket, subprocess, sys, time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 STATS = os.path.join(ROOT, "data", "stats.json")
 LOG = os.path.join(ROOT, "local.log")
 LIS = ZoneInfo("Europe/Lisbon")
-CUTOFFS = (11, 14)  # horas de Lisboa: volta a recolher depois de cada uma, se ainda não o fez
+CUTOFFS = (7, 11, 14)  # horas de Lisboa: volta a recolher depois de cada uma, se ainda não o fez
 
 
 def log(msg):
@@ -68,6 +68,19 @@ def needed(now):
     return any(u.hour < c <= now.hour for c in CUTOFFS)
 
 
+def rede(limite=180):
+    """Ao acordar, a internet demora a voltar: espera até 3 min."""
+    fim = time.time() + limite
+    while True:
+        try:
+            socket.create_connection(("github.com", 443), timeout=5).close()
+            return True
+        except OSError:
+            if time.time() >= fim:
+                return False
+            time.sleep(5)
+
+
 def locked():
     """Evita duas recolhas ao mesmo tempo no mesmo computador."""
     lock = os.path.join(ROOT, ".git", "barroslab.lock")
@@ -94,6 +107,9 @@ def main():
 
 def run():
     force = "--force" in sys.argv
+    if not rede():
+        log("Sem internet: fica para a próxima hora.")
+        return
     now = datetime.now(LIS)
     r = git("pull", "--rebase", "--autostash", "-q")
     if r.returncode:

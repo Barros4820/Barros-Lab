@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T03:01+00:00",
+ "at": "2027-01-01T03:31+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 7,
   "1st_quarter_player_points | 1st_quarter": 14,
@@ -16,8 +16,8 @@
   "player_rebounds | -": 47,
   "player_rebounds_+_assists | -": 42,
   "player_triple_double | -": 7,
-  "point_spread | -": 6,
-  "total_points | -": 6
+  "point_spread | -": 10,
+  "total_points | -": 10
  },
  "varias_linhas": 0,
  "sample": {
@@ -40,7 +40,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2027-01-01T03:00:59.620360375Z",
+  "timestamp": "2027-01-01T03:31:09.457512174Z",
   "price_updated_at": "2027-01-01T02:30:26.227068Z",
   "player_name": "Amen Thompson",
   "player_id": "basketball_nba_amen_thompson",

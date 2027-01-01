@@ -495,12 +495,13 @@ def main():
                                                   r["PTS"], r["REB"], r["AST"], r["FG3M"]])
         key = (tg["opp"], gid, pos.get(pid, "F"))
         per_game_pos[key] = per_game_pos.get(key, 0) + r["PTS"]
-        acc = pos_stats.setdefault(key, [0, 0, 0, 0])
-        for i, f in enumerate(("PTS", "REB", "AST", "FG3M")):
+        acc = pos_stats.setdefault(key, [0, 0, 0, 0, 0])
+        for i, f in enumerate(("PTS", "REB", "AST", "FG3M", "FG3A")):
             acc[i] += r[f] or 0
     posv = {}  # equipa defensora -> posição -> médias concedidas por jogo
     reb_pos = {(d, gid, pp): v[1] for (d, gid, pp), v in pos_stats.items()}  # ressaltos sofridos por posição em cada jogo
     ast_pos = {(d, gid, pp): v[2] for (d, gid, pp), v in pos_stats.items()}  # assistências sofridas por posição em cada jogo
+    tpa_pos = {(d, gid, pp): v[4] for (d, gid, pp), v in pos_stats.items()}  # triplos tentados sofridos por posição em cada jogo
     for (d, gid, pp), v in pos_stats.items():
         posv.setdefault(d, {}).setdefault(pp, []).append(v)
     posv = {d: {pp: dict(zip(("pts", "reb", "ast", "tpm"), (round(sum(x[i] for x in vs) / len(vs), 2) for i in range(4))))
@@ -708,7 +709,7 @@ def main():
     tipos_dia.save(tcache)
     arx = {}  # valores brutos para os Archetypes (AST% concedido, DefRtg), por janela
     for n in (0, 5, 10, 15):
-        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint", "rG", "rF", "rC", "miss", "orebp", "drebp", "rall", "orall", "drall", "aG", "aF", "aC", "astp")}
+        vals = {k: {} for k in ("defrtg", "ast", "fg3a", "fta", "pace", "G", "F", "C", "paint", "rG", "rF", "rC", "miss", "orebp", "drebp", "rall", "orall", "drall", "aG", "aF", "aC", "tG", "tF", "tC", "astp")}
         for a, gs in team_games.items():
             gl = sorted(gs.values(), key=lambda g: g["date"])
             gl = gl[-n:] if n else gl
@@ -734,6 +735,7 @@ def main():
                 vals[pp][a] = sum(pos_pts.get((a, g["id"]), {}).get(pp, 0) for g in gl) / len(gl)
                 vals["r" + pp][a] = sum(reb_pos.get((a, g["id"], pp), 0) for g in gl) / len(gl)
                 vals["a" + pp][a] = sum(ast_pos.get((a, g["id"], pp), 0) for g in gl) / len(gl)
+                vals["t" + pp][a] = sum(tpa_pos.get((a, g["id"], pp), 0) for g in gl) / len(gl)
             # ressaltos (#30 = melhor para o jogador que os enfrenta):
             # miss = lançamentos falhados pela própria equipa (ressaltos defensivos disponíveis);
             # orebp/drebp = OREB%/DREB% da equipa, negativos para que quem vai menos ao ressalto fique em #30

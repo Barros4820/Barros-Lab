@@ -1,7 +1,7 @@
 {
- "at": "2027-01-01T00:01+00:00",
+ "at": "2027-01-01T00:08+00:00",
  "types": {
-  "1st_3_minutes_player_points | -": 27,
+  "1st_3_minutes_player_points | -": 25,
   "1st_quarter_player_assists | 1st_quarter": 23,
   "1st_quarter_player_points | 1st_quarter": 53,
   "1st_quarter_player_rebounds | 1st_quarter": 27,
@@ -44,7 +44,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2027-01-01T00:01:04.66842407Z",
+  "timestamp": "2027-01-01T00:08:30.036219462Z",
   "price_updated_at": "2026-12-31T23:59:31.420700Z",
   "player_name": "Aday Mara",
   "player_id": "basketball_ncaab_aday_mara",

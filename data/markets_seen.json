@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T12:30+00:00",
+ "at": "2027-01-01T13:01+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 34,
   "1st_quarter_player_points | 1st_quarter": 72,
@@ -17,7 +17,7 @@
   "player_rebounds | -": 132,
   "player_rebounds_+_assists | -": 104,
   "player_steals | -": 31,
-  "player_triple_double | -": 16,
+  "player_triple_double | -": 15,
   "point_spread | -": 12,
   "total_points | -": 12
  },
@@ -42,7 +42,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2027-01-01T12:30:49.997019612Z",
+  "timestamp": "2027-01-01T13:01:13.177486955Z",
   "price_updated_at": "2027-01-01T11:56:54.422582Z",
   "player_name": "Trae Young",
   "player_id": "basketball_nba_trae_young",

@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T08:01+00:00",
+ "at": "2027-01-02T08:30+00:00",
  "types": {
   "1st_quarter_player_assists | 1st_quarter": 86,
   "1st_quarter_player_points | 1st_quarter": 184,
@@ -17,7 +17,7 @@
   "player_rebounds | -": 235,
   "player_rebounds_+_assists | -": 183,
   "player_steals | -": 6,
-  "player_triple_double | -": 28,
+  "player_triple_double | -": 27,
   "point_spread | -": 20,
   "total_points | -": 20
  },
@@ -42,7 +42,7 @@
   "is_live": false,
   "is_active": true,
   "season_type": "Regular Season",
-  "timestamp": "2027-01-02T08:00:58.083736213Z",
+  "timestamp": "2027-01-02T08:30:50.657436537Z",
   "price_updated_at": "2027-01-02T07:44:41.084939Z",
   "player_name": "Dennis Schroder",
   "player_id": "basketball_nba_dennis_schroder",
